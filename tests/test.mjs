@@ -67,6 +67,8 @@ async function newPage(ctx, width = 360) {
   return page;
 }
 async function overflow(page) {
+  // Measure the page at rest, after its slide-in has finished.
+  await page.waitForFunction(() => !document.getAnimations || document.getAnimations().every((a) => a.playState !== "running"));
   return page.evaluate(() => {
     const w = window.innerWidth, bad = [];
     if (document.documentElement.scrollWidth > w) bad.push("page scrolls sideways");
@@ -76,7 +78,8 @@ async function overflow(page) {
     });
     document.querySelectorAll("button, a.btn, a.cell, input, select").forEach((el) => {
       if (el.closest(".hidden")) return;
-      const r = el.getBoundingClientRect(); if (r.height && r.height < 43.5 && el.type !== "checkbox" && el.type !== "radio") bad.push("small tap target " + el.tagName + " " + (el.id || el.textContent.trim().slice(0, 20)) + " h=" + r.height);
+      // A field's whole labelled row is its tap target, as in iOS forms.
+      const row = el.closest("label.field"), r = (row || el).getBoundingClientRect(); if (r.height && r.height < 43.5 && el.type !== "checkbox" && el.type !== "radio") bad.push("small tap target " + el.tagName + " " + (el.id || el.textContent.trim().slice(0, 20)) + " h=" + r.height);
     });
     return bad;
   });
@@ -591,13 +594,15 @@ z.close()`);
     [".group", ["background-color", "border-top-left-radius"]],
     [".cell", ["min-height", "padding-left", "font-size", "border-top-color"]],
     [".cell-chev", ["color", "font-size"]],
+    [".bar-btn.back", ["font-size", "color", "min-height"]],
+    [".cell.with-icon .cell-icon", ["width", "height", "border-top-left-radius", "font-size", "margin-right"]],
     [".footnote", ["font-size", "color"]],
   ];
   await a.goto(BASE + "#/settings"); await a.waitForSelector(".section-label");
   await b.goto(BASE + "apps/vault/"); await b.waitForSelector(".title-row"); await b.click("[data-act=settings]"); await b.waitForSelector(".section-label");
   for (const [sel, props] of parts) { const x = await pick(a, sel, props), y = await pick(b, sel, props); ok(x && x === y, `store and Vault match: ${sel} (${x} / ${y})`); }
   await a.goto(BASE + "#/apps"); await a.waitForSelector(".title-row"); await b.goto(BASE + "apps/vault/"); await b.waitForSelector(".title-row");
-  for (const [sel, props] of [[".title-large", ["font-size", "font-weight", "letter-spacing"]], [".round-btn", ["width", "height", "background-color", "color", "border-top-left-radius"]]]) {
+  for (const [sel, props] of [[".title-large", ["font-size", "font-weight", "letter-spacing"]], [".icon-btn", ["width", "height", "background-color", "color", "font-size"]]]) {
     const x = await pick(a, sel, props), y = await pick(b, sel, props); ok(x && x === y, `store and Vault match: ${sel}`);
   }
   await a.goto(BASE + "#/backup"); await a.waitForSelector(".btn"); await b.click("[data-act=settings]"); await b.click("[data-act=export]"); await b.waitForSelector(".btn");
@@ -619,7 +624,31 @@ z.close()`);
   await page.click("#back"); await page.waitForTimeout(200); ok(page.url().startsWith(BASE), "back on a page opened directly stays in Resole");
   await page.click("#settings-btn"); await page.click("a[href='#/backup']"); await page.waitForSelector("#out");
   await page.goBack(); await page.waitForSelector("a[href='#/backup']"); ok(true, "device back goes one page back");
+  // iOS navigation: pages slide the right way, a page returned to keeps its place, the compact title appears on scroll.
+  const short = await newPage(ctx, 360); await short.setViewportSize({ width: 360, height: 400 });
+  await short.goto(BASE + "#/apps"); await short.waitForSelector(".app-row");
+  await short.evaluate(() => window.scrollTo(0, 200)); await short.waitForTimeout(100);
+  ok(await short.evaluate(() => document.body.className === "scrolled"), "compact title bar appears once the large title scrolls away");
+  await short.click(".group.list .app-row:nth-child(3) a.meta"); await short.waitForSelector("#back");
+  ok(await short.evaluate(() => document.getElementById("view").className.indexOf("go-forward") > 0), "an opened page slides in from the right");
+  await short.click("#back"); await short.waitForSelector(".app-row"); await short.waitForTimeout(100);
+  ok(await short.evaluate(() => document.getElementById("view").className.indexOf("go-back") > 0), "going back slides the other way");
+  ok(Math.abs(await short.evaluate(() => window.pageYOffset) - 200) < 2, "going back returns to the same place on the page");
   await ctx.close();
+}
+
+// ---------- 9. Icons: one licensed set, every name used exists, no hand-drawn icons left ----------
+{
+  const icons = await readFile(path.join(ROOT, "ui/icons.js"), "utf8"), names = new Set(Object.keys(JSON.parse(icons.match(/RESOLE_ICONS = (\{[\s\S]*?\});/)[1])));
+  for (const [label, file] of [["store", "index.html"], ["Vault", "apps-src/vault/index.html"]]) {
+    const src = await readFile(path.join(ROOT, file), "utf8"), used = [...src.matchAll(/resoleIcon\("([a-z0-9_]+)"/g), ...src.matchAll(/"([a-z0-9_]+)", \d\)/g), ...[...src.matchAll(/_ICONS = \{([^}]*)\}/g)].flatMap((m) => [...m[1].matchAll(/: "([a-z0-9_]+)"/g)])].map((m) => m[1]);
+    const missing = used.filter((n) => !names.has(n));
+    ok(used.length > 5 && !missing.length, `${label}: every icon it names exists (${missing.join(", ")})`);
+    ok(!/<svg viewBox="0 0 2[46]/.test(src) && !/&#8249;|&#8250;|&#8635;/.test(src), `${label}: no hand-drawn icons or text arrows left`);
+  }
+  ok(/Kharlampidi/.test(await readFile(path.join(ROOT, "vendor/framework7-icons/LICENSE"), "utf8")) && /MIT/.test(await readFile(path.join(ROOT, "apps/vault/LICENCES/Framework7-Icons-MIT.txt"), "utf8")), "Framework7 Icons licence is kept in the repository and shipped with Vault");
+  ok((await readFile(path.join(ROOT, "apps/vault/icons.js"), "utf8")) === icons && JSON.parse(await readFile(path.join(ROOT, "precache.json"), "utf8")).indexOf("ui/icons.js") >= 0, "icons ship with Vault and are cached for offline use");
+  ok(/Framework7 Icons/.test(await readFile(path.join(ROOT, "THIRD-PARTY-NOTICES.md"), "utf8")) && /Framework7 Icons/.test(await readFile(path.join(ROOT, "apps/vault/THIRD-PARTY-NOTICES.txt"), "utf8")), "Framework7 Icons are credited");
 }
 
 await browser.close(); s1.close();

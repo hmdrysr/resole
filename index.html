@@ -17,11 +17,11 @@
 <body>
 <main id="view" class="page with-tabbar" tabindex="-1"></main>
 <nav class="tabbar" id="tabbar" aria-label="Sections">
-  <button type="button" data-tab="today"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="4" y="3" width="18" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9h10M8 13h10M8 17h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Today</button>
-  <button type="button" data-tab="games"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M7 9h12a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.6L15 15h-4l-1 1.6A4 4 0 0 1 3 14v-1a4 4 0 0 1 4-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 11v4M6 13h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="12.5" r="1.3" fill="currentColor"/></svg>Games</button>
-  <button type="button" data-tab="apps"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="4" y="4" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14.5" y="4" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="14.5" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14.5" y="14.5" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>Apps</button>
-  <button type="button" data-tab="updates"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 4v12M8 11l5 5 5-5M5 21h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="upd-label">Updates</span></button>
-  <button type="button" data-tab="search"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Search</button>
+  <button type="button" data-tab="today"><span class="tab-i"></span>Today</button>
+  <button type="button" data-tab="games"><span class="tab-i"></span>Games</button>
+  <button type="button" data-tab="apps"><span class="tab-i"></span>Apps</button>
+  <button type="button" data-tab="updates"><span class="tab-i"></span><span id="upd-label">Updates</span></button>
+  <button type="button" data-tab="search"><span class="tab-i"></span>Search</button>
 </nav>
 <div id="runner" class="runner hidden" role="dialog" aria-label="App">
   <div class="bar"><div class="bar-side"><button class="bar-btn strong" type="button" id="run-done">Done</button></div><div class="bar-title" id="run-name"></div><div class="bar-side end"><button class="bar-btn" type="button" id="run-home">Home Screen</button></div></div>
@@ -31,6 +31,7 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <noscript><p>Resole needs JavaScript turned on in the browser’s settings.</p></noscript>
 
+<script src="ui/icons.js"></script>
 <script>
 /* Resole. Written in ES5 on purpose: Safari 12 on the iPhone 5s, 6 and 6 Plus must be able
    to run every line. No library, no build step, nothing loaded from another site.
@@ -46,6 +47,7 @@
   var BUILTIN = "catalogue.json";
   var APPCACHE = "appshelf-app-";        // Cache Storage name prefix for downloaded apps
   var CATEGORIES = ["Security", "Notes", "Sharing", "Tools", "Reading", "Maps", "Messaging", "Games", "Other"];
+  var CAT_ICONS = { Security: "lock_shield", Notes: "doc_text", Sharing: "square_arrow_up", Tools: "wrench", Reading: "doc_richtext", Maps: "globe", Messaging: "chat_bubble_text", Games: "gamecontroller", Other: "square_grid_2x2" };
   var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   var view = document.getElementById("view");
@@ -408,11 +410,12 @@
   });
 
   // The same gear is used for Settings in every Resole app.
-  var gearSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   function topBar(title, dateLine) {
-    return '<div class="title-row"><div class="title-text">' + (dateLine ? '<div class="title-date">' + esc(dateLine) + "</div>" : "") + '<h1 class="title-large">' + esc(title) + '</h1></div><button class="round-btn" type="button" id="settings-btn" aria-label="Settings">' + gearSvg + "</button></div>";
+    return '<div class="title-row"><div class="title-text">' + (dateLine ? '<div class="title-date">' + esc(dateLine) + "</div>" : "") + '<h1 class="title-large">' + esc(title) + '</h1></div><button class="icon-btn" type="button" id="settings-btn" aria-label="Settings">' + resoleIcon("gear_alt") + "</button></div>" +
+      '<div class="bar bar-float" aria-hidden="true"><div class="bar-side"></div><div class="bar-title">' + esc(title) + '</div><div class="bar-side end"></div></div>';
   }
-  function navBar(title, backLabel) { return '<div class="bar"><div class="bar-side"><button class="bar-btn" type="button" id="back">&#8249; ' + esc(backLabel || "Back") + '</button></div><div class="bar-title">' + esc(title || "") + '</div><div class="bar-side end"></div></div>'; }
+  function navBar(title, backLabel) { return '<div class="bar"><div class="bar-side"><button class="bar-btn back" type="button" id="back">' + resoleIcon("chevron_left") + "<span>" + esc(backLabel || "Back") + '</span></button></div><div class="bar-title">' + esc(title || "") + '</div><div class="bar-side end"></div></div>'; }
+  var CHEV = resoleIcon("chevron_right");
   function bindChrome() {
     var a = $("settings-btn"); if (a) a.onclick = function () { location.hash = "#/settings"; };
     var b = $("back"); if (b) b.onclick = goBack;
@@ -429,7 +432,9 @@
 
   /* ---------- tabs ---------- */
   var currentTab = "today", navDepth = 0, firstRoute = true;
-  function setTab(t) { currentTab = t; var b = document.querySelectorAll("#tabbar button"); for (var i = 0; i < b.length; i++) b[i].className = b[i].getAttribute("data-tab") === t ? "on" : ""; }
+  // The selected tab shows the filled form of its icon, as on iOS.
+  var TAB_ICONS = { today: "today", games: "gamecontroller", apps: "square_grid_2x2", updates: "arrow_down_circle", search: "search" };
+  function setTab(t) { currentTab = t; var b = document.querySelectorAll("#tabbar button"); for (var i = 0; i < b.length; i++) { var id = b[i].getAttribute("data-tab"), on = id === t; b[i].className = on ? "on" : ""; b[i].firstChild.innerHTML = resoleIcon(TAB_ICONS[id] + (on && RESOLE_ICONS[TAB_ICONS[id] + "_fill"] ? "_fill" : "")); if (on) b[i].setAttribute("aria-current", "page"); else b[i].removeAttribute("aria-current"); } }
 
   function screenToday() {
     setTab("today");
@@ -498,7 +503,7 @@
   var query = "";
   function screenSearch() {
     setTab("search");
-    var html = topBar("Search") + '<input type="search" class="search" id="q" placeholder="Games, apps and more" value="' + esc(query) + '" aria-label="Search" autocapitalize="none">' + '<div id="results"></div>';
+    var html = topBar("Search") + '<div class="search-wrap">' + resoleIcon("search") + '<input type="search" class="search" id="q" placeholder="Games, apps and more" value="' + esc(query) + '" aria-label="Search" autocapitalize="none"></div>' + '<div id="results"></div>';
     view.innerHTML = html; bindChrome();
     $("q").oninput = function () { query = this.value; drawResults(); };
     drawResults();
@@ -507,7 +512,7 @@
     var q = query.trim().toLowerCase(), out = "", all = allApps(), i;
     if (!q) {
       out += '<div class="section-head"><h2>Discover</h2></div><div class="group list">';
-      for (i = 0; i < CATEGORIES.length; i++) out += '<a class="cell" href="#" data-cat="' + CATEGORIES[i] + '"><div class="cell-main">' + CATEGORIES[i] + '</div><span class="cell-chev">&#8250;</span></a>';
+      for (i = 0; i < CATEGORIES.length; i++) out += '<a class="cell with-icon" href="#" data-cat="' + CATEGORIES[i] + '"><span class="cell-icon tint-' + (i % 8 + 1) + '">' + resoleIcon(CAT_ICONS[CATEGORIES[i]]) + '</span><div class="cell-main">' + CATEGORIES[i] + '</div><span class="cell-chev">' + CHEV + '</span></a>';
       out += '</div><a class="btn btn-tinted" href="#/add">Add an App That Is Not Listed</a>';
     } else {
       var hits = all.filter(function (e) { return (e.app.name + " " + (e.app.subtitle || "") + " " + (e.app.summary || "") + " " + (e.app.category || "")).toLowerCase().indexOf(q) >= 0; });
@@ -529,7 +534,8 @@
     html += '<div class="strip">' +
       '<div class="strip-cell"><div class="strip-key">This device</div><div class="strip-value ' + cv[1] + '">' + cv[0] + '</div><div class="strip-note">' + cv[2] + "</div></div>" +
       '<div class="strip-cell"><div class="strip-key">Reports</div><div class="strip-value">' + (e.reports.length ? w + "/" + e.reports.length : "0") + '</div><div class="strip-note">' + (e.reports.length ? "say it works" : "None yet") + "</div></div>" +
-      '<div class="strip-cell"><div class="strip-key">Size</div><div class="strip-value">' + (e.bundle ? size(e.bundle.size) : "—") + '</div><div class="strip-note">' + (e.bundle ? "Works offline" : "Online only") + "</div></div>" +
+      '<div class="strip-cell"><div class="strip-key">Size</div><div class="strip-value">' + (e.bundle ? size(e.bundle.size) : "—") + '</div><div class="strip-note">' + (e.bundle ? "Download" : "Not offered") + "</div></div>" +
+      '<div class="strip-cell"><div class="strip-key">Offline</div><div class="strip-value">' + (e.bundle ? "Yes" : "No") + '</div><div class="strip-note">' + (e.bundle ? "Once downloaded" : "Needs a connection") + "</div></div>" +
       '<div class="strip-cell"><div class="strip-key">Category</div><div class="strip-value">' + esc(a.category || "Other") + '</div><div class="strip-note">&nbsp;</div></div>' +
       '<div class="strip-cell"><div class="strip-key">Licence</div><div class="strip-value">' + esc(a.licence || "—") + '</div><div class="strip-note">Open source</div></div></div>';
     if (a.screenshots && a.screenshots.length) { html += '<div class="shots">'; for (i = 0; i < a.screenshots.length; i++) html += '<img src="' + esc(a.screenshots[i]) + '" alt="Screenshot of ' + esc(a.name) + '">'; html += "</div>"; }
@@ -585,7 +591,7 @@
     var e = findEntry(key);
     var browserName = device.ios ? "Safari" : "the browser";
     view.innerHTML = navBar("Home Screen", "Back") + (e ? '<p class="body-text">To give ' + esc(e.app.name) + " its own icon:</p>" +
-      '<p class="body-text">1. Tap Open in ' + (device.ios ? "Safari" : "Browser") + " below.</p><p class=\"text\">2. " + esc(installSteps()) + "</p>" +
+      '<p class="body-text">1. Tap Open in ' + (device.ios ? "Safari" : "Browser") + " below.</p><p class=\"body-text\">2. " + esc(installSteps()) + "</p>" +
       '<p class="footnote">It will work with no connection, because it is downloaded. If the button opens the app inside Resole instead of ' + browserName + ', copy the address, open ' + browserName + ' and paste it.</p>' +
       '<a class="btn" target="_blank" rel="noopener" href="' + esc(absolute(e.bundle.path + (e.bundle.entry === "index.html" ? "" : e.bundle.entry))) + '">Open in ' + (device.ios ? "Safari" : "Browser") + '</a><button class="btn btn-tinted" type="button" id="cp">Copy Address</button>' : "");
     bindChrome();
@@ -753,12 +759,12 @@
   function screenSettings() {
     var removed = 0, n = 0, lists = sourceList().length; for (var i = 0; i < data.apps.length; i++) if (data.apps[i].deleted) removed++;
     for (var k in data.installed) n++;
-    function cell(href, label, value) { return '<a class="cell" href="' + href + '"><div class="cell-main">' + label + "</div>" + (value != null ? '<div class="cell-value">' + value + "</div>" : "") + '<span class="cell-chev">&#8250;</span></a>'; }
+    function cell(href, label, value, icon, tint) { return '<a class="cell with-icon" href="' + href + '"><span class="cell-icon tint-' + tint + '">' + resoleIcon(icon) + '</span><div class="cell-main">' + label + "</div>" + (value != null ? '<div class="cell-value">' + value + "</div>" : "") + '<span class="cell-chev">' + CHEV + '</span></a>'; }
     view.innerHTML = navBar("Settings", tabName()) +
-      '<div class="section-label">Apps</div><div class="group">' + cell("#/lists", "Lists", lists) + cell("#/add", "Add an App") + cell("#/removed", "Removed Apps", removed) + "</div>" +
-      '<div class="section-label">Your data</div><div class="group">' + cell("#/backup", "Backup and Restore") + cell("#/log", "Change Log") + "</div>" +
+      '<div class="section-label">Apps</div><div class="group">' + cell("#/lists", "Lists", lists, "list_bullet", 1) + cell("#/add", "Add an App", null, "plus", 4) + cell("#/removed", "Removed Apps", removed, "trash", 7) + "</div>" +
+      '<div class="section-label">Your data</div><div class="group">' + cell("#/backup", "Backup and Restore", null, "arrow_counterclockwise", 2) + cell("#/log", "Change Log", null, "clock", 8) + "</div>" +
       '<p class="footnote">Everything you add is kept on this device. Keep a backup somewhere else as well, because browsers can clear stored data.</p>' +
-      '<div class="section-label">About</div><div class="group"><div class="cell"><div class="cell-main">Resole 1.6</div><div class="cell-value">' + n + ' downloaded</div></div>' + cell("#/legal", "Licences, Credits and Privacy") + "</div>" +
+      '<div class="section-label">About</div><div class="group"><div class="cell with-icon"><span class="cell-icon tint-black">' + resoleIcon("hammer") + '</span><div class="cell-main">Resole 1.7</div><div class="cell-value">' + n + ' downloaded</div></div>' + cell("#/legal", "Licences, Credits and Privacy", null, "doc_text", 5) + "</div>" +
       '<p class="footnote">Resole lists free and open-source web apps for phones, tablets and computers, old and new. Downloaded apps run with no connection, inside the store or from their own home-screen icon.</p>';
     bindChrome();
   }
@@ -872,10 +878,25 @@
     var h = location.hash.replace(/^#\/?/, ""), parts = h.split("/"), arg = decodeURIComponent(parts.slice(1).join("/"));
     if (parts[0] !== "run") closeRunner();
     closeSheet();
-    // navDepth counts pages pushed within this visit, so Back never leaves Resole.
-    if (TABS[parts[0]] || !parts[0]) navDepth = 0; else if (!firstRoute) navDepth++;
-    firstRoute = false;
-    if (parts[0] !== "run") window.scrollTo(0, 0);
+    // navStack holds the pages opened from the current tab, so Back never leaves Resole,
+    // pages slide the right way, and a page returned to opens where it was left.
+    var key = h || "today", dir = "";
+    if (lastKey !== null && parts[0] !== "run") scrollMem[lastKey] = window.pageYOffset || 0;
+    if (navStack.length > 1 && navStack[navStack.length - 2] === key) { navStack.pop(); dir = "go-back"; }
+    else if (TABS[parts[0]] || !parts[0]) navStack = [key];
+    else if (navStack[navStack.length - 1] !== key) { if (!firstRoute) navStack.push(key); dir = firstRoute ? "" : "go-forward"; }
+    navDepth = navStack.length - 1; firstRoute = false; lastKey = key;
+    view.className = "page with-tabbar";
+    if (dir) { void view.offsetWidth; view.className += " " + dir; }
+    renderRoute(parts, arg);
+    if (parts[0] !== "run") window.scrollTo(0, dir === "go-forward" ? 0 : scrollMem[key] || 0);
+    onScroll();
+  }
+  var navStack = [], scrollMem = {}, lastKey = null;
+  // Once the large title has scrolled away, a compact bar shows the page name.
+  function onScroll() { var t = view.querySelector(".title-row"), on = !!t && (window.pageYOffset || 0) > t.offsetHeight - 20; document.body.className = on ? "scrolled" : ""; }
+  window.addEventListener("scroll", onScroll);
+  function renderRoute(parts, arg) {
     switch (parts[0]) {
       case "games": case "apps": return screenCategory(parts[0]);
       case "updates": return screenUpdates();

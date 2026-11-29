@@ -4,6 +4,12 @@ Resole's own code is under the MIT licence (see LICENSE). The apps in `apps/` ar
 
 Screenshots in `media/` were taken by Resole's build script from these apps and are distributed under each app's licence. Icons in `media/` are the apps' own icons, taken from their source repositories.
 
+## Resole's interface
+
+| Component | Licence | Copyright |
+|---|---|---|
+| Framework7 Icons 5.0.5 (`vendor/framework7-icons`, converted into `ui/icons.js` by `tools/icons.mjs`) | MIT | Copyright (c) 2016 Vladimir Kharlampidi (https://github.com/framework7io/framework7-icons) |
+
 ## Vault
 
 - Source: this repository (`apps-src/vault`)
@@ -12,6 +18,7 @@ Screenshots in `media/` were taken by Resole's build script from these apps and 
 | Component | Licence | Copyright |
 |---|---|---|
 | Vault | MIT | Copyright (c) 2026 Hamid Yasir & Co. |
+| Framework7 Icons 5.0.5 (icon shapes) | MIT | Copyright (c) 2016 Vladimir Kharlampidi (https://github.com/framework7io/framework7-icons) |
 | jsQR 1.4.0 (QR code reader) | Apache-2.0 | Copyright Cosmo Wolfe and contributors (https://github.com/cozmo/jsQR) |
 
 ## GAuth

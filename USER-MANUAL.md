@@ -1,6 +1,6 @@
 # Resole user manual
 
-The store and Vault are built from the same parts and behave the same way. Each main page has a large title with round buttons beside it: the gear opens Settings, and in Vault the pencil edits accounts and + adds one. Pages opened from these have a bar at the top with a Back button on the left. Anything that deletes or removes asks you to confirm in a panel that rises from the bottom of the screen, where Cancel is always the last choice.
+The store and Vault are built from the same parts and behave the same way. Each main page has a large title with buttons beside it: the gear opens Settings, and in Vault the pencil edits accounts and + adds one. When the large title scrolls out of sight, the page name stays in a bar at the top. Pages opened from these slide in from the right and have a bar at the top with a Back button on the left; going back returns you to the place on the page where you left it. Anything that deletes or removes asks you to confirm in a panel that rises from the bottom of the screen, where Cancel is always the last choice.
 
 Resole works on iPhones and iPads, Android phones and tablets, and computers (Linux, Windows, macOS, ChromeOS). On the home screen it is called Store, with a white hammer and wrench on black. Where the steps differ by device, each is given. On a computer, "tap" means click, and the tabs sit down the left side, not along the bottom.
 

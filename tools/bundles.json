@@ -2,7 +2,7 @@
   {
     "id": "vault",
     "local": "apps-src/vault",
-    "versionName": "1.1",
+    "versionName": "1.2",
     "entry": "index.html",
     "icon": "icons/icon-180.png",
     "exclude": [],
@@ -13,6 +13,12 @@
         "files": "index.html, resole.css (Resole UI), manifest.webmanifest, icons/",
         "licence": "MIT",
         "copyright": "Copyright (c) 2026 Hamid Yasir & Co."
+      },
+      {
+        "name": "Framework7 Icons 5.0.5 (icon shapes)",
+        "files": "icons.js (shapes converted from the original SVG files)",
+        "licence": "MIT",
+        "copyright": "Copyright (c) 2016 Vladimir Kharlampidi (https://github.com/framework7io/framework7-icons)"
       },
       {
         "name": "jsQR 1.4.0 (QR code reader)",
@@ -27,8 +33,16 @@
         "to": "resole.css"
       },
       {
+        "from": "ui/icons.js",
+        "to": "icons.js"
+      },
+      {
         "from": "licences/Apache-2.0.txt",
         "to": "LICENCES/Apache-2.0.txt"
+      },
+      {
+        "from": "vendor/framework7-icons/LICENSE",
+        "to": "LICENCES/Framework7-Icons-MIT.txt"
       }
     ],
     "shotStorage": {

@@ -67,9 +67,9 @@
       "bundle": {
         "path": "apps/vault/",
         "entry": "index.html",
-        "version": "1.1-ff022f8",
-        "size": 394594,
-        "files": 12,
+        "version": "1.2-b2623a9",
+        "size": 479547,
+        "files": 14,
         "modified": []
       },
       "icon": "media/vault/icon.png",

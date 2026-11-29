@@ -19,6 +19,7 @@
 <div id="sheet" class="sheet hidden" role="dialog" aria-modal="true"><div class="sheet-box" id="sheet-box"></div></div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <noscript><p>Vault needs JavaScript turned on.</p></noscript>
+<script src="icons.js"></script>
 <script src="jsqr.js"></script>
 <script>
 /* Vault: two-factor codes (TOTP, RFC 6238; HOTP, RFC 4226).
@@ -334,18 +335,23 @@
 
   /* ---------- screens ---------- */
   var screen = "list", arg = null, query = "", editing = false, copiedId = null, revealed = {};
-  function go(s, a) { screen = s; arg = a == null ? null : a; window.scrollTo(0, 0); if (history.pushState) history.pushState({ s: s, a: arg }, "", "#" + s); render(); }
-  window.addEventListener("popstate", function (ev) { closeSheet(); stopCamera(); var st = ev.state || { s: "list" }; screen = data ? st.s : "locked"; arg = st.a; render(); });
+  // Pages slide in when opened and back when closed; the list reopens where it was left.
+  var listScroll = 0;
+  function slide(dir) { app.className = "page"; void app.offsetWidth; app.className = "page " + dir; onScroll(); }
+  function go(s, a) { if (screen === "list") listScroll = window.pageYOffset || 0; screen = s; arg = a == null ? null : a; window.scrollTo(0, 0); if (history.pushState) history.pushState({ s: s, a: arg }, "", "#" + s); render(); slide("go-forward"); }
+  window.addEventListener("popstate", function (ev) { closeSheet(); stopCamera(); var st = ev.state || { s: "list" }; screen = data ? st.s : "locked"; arg = st.a; render(); slide("go-back"); if (screen === "list") window.scrollTo(0, listScroll); });
+  // Once the large title has scrolled away, a compact bar shows the name.
+  function onScroll() { var t = app.querySelector(".title-row"), on = !!t && (window.pageYOffset || 0) > t.offsetHeight - 20; document.body.className = on ? "scrolled" : ""; }
+  window.addEventListener("scroll", onScroll);
   function back() { if (history.state && history.state.s && history.state.s !== "list") history.back(); else { screen = "list"; render(); } }
   // The same navigation bar, title row and buttons as the store (Resole UI, resole.css).
   function navbar(left, title, right) { return '<div class="bar"><div class="bar-side">' + (left || "") + '</div><div class="bar-title">' + esc(title || "") + '</div><div class="bar-side end">' + (right || "") + "</div></div>"; }
-  function backBtn(label) { return '<button class="bar-btn" type="button" data-act="back">&#8249; ' + esc(label || "Back") + "</button>"; }
-  var ICONS = {
-    gear: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-    plus: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
-    pencil: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'
-  };
-  function roundBtn(act, icon, label, on) { return '<button class="round-btn' + (on ? " on" : "") + '" type="button" data-act="' + act + '" aria-label="' + esc(label) + '">' + ICONS[icon] + "</button>"; }
+  function backBtn(label) { return '<button class="bar-btn back" type="button" data-act="back">' + resoleIcon("chevron_left") + "<span>" + esc(label || "Back") + "</span></button>"; }
+  // Icons are Framework7 Icons (MIT), drawn by icons.js.
+  function iconBtn(act, icon, label, on) { return '<button class="icon-btn' + (on ? " on" : "") + '" type="button" data-act="' + act + '" aria-label="' + esc(label) + '">' + resoleIcon(icon) + "</button>"; }
+  var CHEV = resoleIcon("chevron_right");
+  function cell(act, label, value, icon, tint, cls) { return '<button class="cell' + (icon ? " with-icon" : "") + (cls ? " " + cls : "") + '" type="button" data-act="' + act + '">' + (icon ? '<span class="cell-icon tint-' + tint + '">' + resoleIcon(icon) + "</span>" : "") +
+    '<div class="cell-main">' + label + "</div>" + (value != null ? '<div class="cell-value">' + value + "</div>" : "") + (cls ? "" : '<span class="cell-chev">' + CHEV + "</span>") + "</button>"; }
   function showError(m) { var el = document.createElement("div"); el.className = "msg msg-bad"; el.setAttribute("role", "alert"); el.textContent = m; var nb = app.querySelector(".bar, .title-row"); app.insertBefore(el, nb ? nb.nextSibling : app.firstChild); window.scrollTo(0, 0); }
 
   function live() { return data.accounts.filter(function (a) { return !a.deleted; }); }
@@ -360,8 +366,8 @@
   }
   function rowHtml(a, t) {
     var left = a.period - Math.floor(t) % a.period, code = codeFor(a, t), hide = data.settings.hideCodes && !revealed[a.id];
-    var side = editing ? '<span class="cell-chev">&#8250;</span>' : copiedId === a.id ? '<span class="acct-copied">Copied</span>'
-      : a.type === "hotp" ? '<button class="acct-next" type="button" data-next="' + a.id + '" aria-label="Next code">&#8635;</button>' : ring(left, a.period);
+    var side = editing ? '<span class="cell-chev">' + CHEV + "</span>" : copiedId === a.id ? '<span class="acct-copied">' + resoleIcon("checkmark") + "Copied</span>"
+      : a.type === "hotp" ? '<button class="acct-next" type="button" data-next="' + a.id + '" aria-label="Next code">' + resoleIcon("arrow_clockwise") + "</button>" : ring(left, a.period);
     return '<div class="acct" role="button" tabindex="0" data-acct="' + a.id + '" aria-label="' + esc((a.issuer || "Account") + ", " + a.account + " Tap to copy the code.") + '"><div class="acct-main"><div class="acct-issuer">' + esc(a.issuer || a.account || "Account") + "</div>" +
       (a.issuer && a.account ? '<div class="acct-name">' + esc(a.account) + "</div>" : "") + '<div class="acct-code' + (!hide && a.type !== "hotp" && left <= 5 ? " soon" : "") + '">' + (hide ? "••• •••" : esc(grouped(code))) + "</div></div>" +
       '<div class="acct-side">' + side + "</div></div>";
@@ -369,10 +375,11 @@
   function screenList() {
     var t = Date.now() / 1000, list = sorted(live()), q = query.trim().toLowerCase(), html = "";
     if (q) list = list.filter(function (a) { return (a.issuer + " " + a.account).toLowerCase().indexOf(q) >= 0; });
-    html += '<div class="title-row"><div class="title-text"><h1 class="title-large">Vault</h1></div>' + (live().length ? roundBtn("edit", "pencil", editing ? "Done editing" : "Edit accounts", editing) : "") +
-      roundBtn("settings", "gear", "Settings") + roundBtn("add", "plus", "Add account") + "</div>" + (problem ? '<div class="msg msg-warn">' + esc(problem) + "</div>" : "");
-    if (live().length > 3 || q) html += '<input class="search" type="search" id="q" placeholder="Search" value="' + esc(query) + '" aria-label="Search accounts" autocapitalize="none" autocorrect="off">';
-    if (!live().length) html += '<div class="empty"><div class="empty-title">No accounts yet</div>Tap + to add one with the QR code or setup key that a website shows when you turn on two-factor sign-in.</div><button class="btn" type="button" data-act="add">Add Account</button>';
+    html += '<div class="title-row"><div class="title-text"><h1 class="title-large">Vault</h1></div>' + (live().length ? iconBtn("edit", editing ? "checkmark" : "pencil", editing ? "Done editing" : "Edit accounts", editing) : "") +
+      iconBtn("settings", "gear_alt", "Settings") + iconBtn("add", "plus", "Add account") + "</div>" +
+      '<div class="bar bar-float" aria-hidden="true"><div class="bar-side"></div><div class="bar-title">Vault</div><div class="bar-side end"></div></div>' + (problem ? '<div class="msg msg-warn">' + esc(problem) + "</div>" : "");
+    if (live().length > 3 || q) html += '<div class="search-wrap">' + resoleIcon("search") + '<input class="search" type="search" id="q" placeholder="Search" value="' + esc(query) + '" aria-label="Search accounts" autocapitalize="none" autocorrect="off"></div>';
+    if (!live().length) html += '<div class="empty">' + resoleIcon("lock_shield") + '<div class="empty-title">No accounts yet</div>Tap + to add one with the QR code or setup key that a website shows when you turn on two-factor sign-in.</div><button class="btn" type="button" data-act="add">Add Account</button>';
     else if (!list.length) html += '<div class="empty">No accounts match “' + esc(query) + '”.</div>';
     else html += '<div class="group" id="accts">' + list.map(function (a) { return rowHtml(a, t); }).join("") + "</div>" +
       '<p class="footnote">' + (editing ? "Tap an account to rename or delete it. Tap the pencil again when you are done." : "Tap an account to copy its code.") + "</p>";
@@ -597,20 +604,17 @@
     var lockWords = { "-1": "Never", "0": "Immediately", "1": "After 1 minute", "5": "After 5 minutes" };
     app.innerHTML = navbar(backBtn("Vault"), "Settings", "") + '' +
       '<div class="section-label">Security</div><div class="group">' +
-      (subtle ? '<button class="cell" type="button" data-act="passcode"><div class="cell-main">' + (vaultKey ? "Change Passcode" : "Turn On Passcode") + '</div><span class="cell-chev">&#8250;</span></button>' +
-        (vaultKey ? '<button class="cell" type="button" data-act="autolock"><div class="cell-main">Lock</div><div class="cell-value">' + lockWords[String(s.autoLock)] + '</div><span class="cell-chev">&#8250;</span></button><button class="cell" type="button" data-act="lock"><div class="cell-main">Lock Now</div></button><button class="cell destructive" type="button" data-act="passoff"><div class="cell-main">Turn Off Passcode</div></button>' : "")
-        : '<div class="cell"><div class="cell-main">Passcode</div><div class="cell-value">Needs https</div></div>') +
-      '<div class="toggle"><label for="hide">Hide codes until tapped</label><input type="checkbox" id="hide"' + (s.hideCodes ? " checked" : "") + "></div></div>" +
+      (subtle ? cell("passcode", vaultKey ? "Change Passcode" : "Turn On Passcode", null, "lock_fill", 6) +
+        (vaultKey ? cell("autolock", "Lock", lockWords[String(s.autoLock)], "clock", 8) + cell("lock", "Lock Now", null, "lock", 7, "accent") + cell("passoff", "Turn Off Passcode", null, null, 0, "destructive") : "")
+        : '<div class="cell with-icon"><span class="cell-icon tint-6">' + resoleIcon("lock_fill") + '</span><div class="cell-main">Passcode</div><div class="cell-value">Needs https</div></div>') +
+      '<div class="toggle with-icon"><span class="cell-icon tint-7">' + resoleIcon("eye_slash") + '</span><label for="hide">Hide codes until tapped</label><input type="checkbox" id="hide"' + (s.hideCodes ? " checked" : "") + "></div></div>" +
       '<div class="section-label">Accounts</div><div class="group">' +
-      '<button class="cell" type="button" data-act="sort"><div class="cell-main">Order</div><div class="cell-value">' + (s.sort === "name" ? "A to Z" : "As added") + '</div><span class="cell-chev">&#8250;</span></button>' +
-      '<button class="cell" type="button" data-act="deleted"><div class="cell-main">Deleted Accounts</div><div class="cell-value">' + n + '</div><span class="cell-chev">&#8250;</span></button>' +
-      '<button class="cell" type="button" data-act="log"><div class="cell-main">Change Log</div><span class="cell-chev">&#8250;</span></button></div>' +
+      cell("sort", "Order", s.sort === "name" ? "A to Z" : "As added", "sort_down", 1) + cell("deleted", "Deleted Accounts", n, "trash", 7) + cell("log", "Change Log", null, "clock", 8) + "</div>" +
       '<div class="section-label">Backup and transfer</div><div class="group">' +
-      '<button class="cell" type="button" data-act="export"><div class="cell-main">Export Backup</div><span class="cell-chev">&#8250;</span></button>' +
-      '<button class="cell" type="button" data-act="import"><div class="cell-main">Import</div><div class="cell-value">Vault, Aegis, others</div><span class="cell-chev">&#8250;</span></button></div>' +
+      cell("export", "Export Backup", null, "tray_arrow_up", 2) + cell("import", "Import", null, "tray_arrow_down", 4) + "</div>" +
       '<p class="footnote">Keep a backup somewhere other than this device. If this device is lost, broken or reset, or the browser clears its data, a backup is the only way to get your accounts back.</p>' +
-      '<div class="section-label">About</div><div class="group"><div class="cell"><div class="cell-main">Vault 1.1</div><div class="cell-value">MIT licence</div></div>' +
-      '<a class="cell" href="THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener"><div class="cell-main">Licences and Credits</div><span class="cell-chev">&#8250;</span></a></div>' +
+      '<div class="section-label">About</div><div class="group"><div class="cell with-icon"><span class="cell-icon tint-black">' + resoleIcon("lock_shield") + '</span><div class="cell-main">Vault 1.2</div><div class="cell-value">MIT licence</div></div>' +
+      '<a class="cell with-icon" href="THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener"><span class="cell-icon tint-5">' + resoleIcon("doc_text") + '</span><div class="cell-main">Licences and Credits</div><span class="cell-chev">' + CHEV + "</span></a></div>" +
       '<p class="footnote">Vault keeps everything on this device and never connects to the internet. It reads the export files of Aegis and the transfer codes of Google Authenticator. QR reading uses jsQR (Apache-2.0).</p>';
     $("hide").onchange = function () { var v = this.checked; save(function (d) { d.settings.hideCodes = v; }, { action: "setting", name: "Hide codes", after: v }, function () { revealed = {}; }); };
   }

@@ -8,6 +8,7 @@ This page explains how Resole respects other people's rights. It is a plain desc
 |---|---|---|
 | Resole's own code and documentation (`index.html`, `sw.js`, `tools/`, `tests/`, the documents in this repository) and the Store icon in `icons/` (a hammer and wrench drawn for Resole, not taken from any emoji set) | MIT, copyright 2026 Hamid Yasir & Co. | [LICENSE](LICENSE) |
 | Vault (`apps-src/vault/`, packaged in `apps/vault/`) and its key icon (an original drawing) | MIT, copyright 2026 Hamid Yasir & Co. | [LICENSE](LICENSE) and `apps/vault/THIRD-PARTY-NOTICES.txt` |
+| Framework7 Icons 5.0.5, the interface icons of the store and Vault (`vendor/framework7-icons/`, converted into `ui/icons.js` and copied into Vault as `icons.js`) | MIT, copyright 2016 Vladimir Kharlampidi | `vendor/framework7-icons/LICENSE` and `apps/vault/LICENCES/Framework7-Icons-MIT.txt` |
 | jsQR 1.4.0, the QR code reader inside Vault, unchanged | Apache-2.0, Cosmo Wolfe and contributors | `apps/vault/LICENCES/Apache-2.0.txt` |
 | Each bundled app in `apps/<id>/` | the app's own licence (GPL-3.0, MIT or BSD-3-Clause), plus the licences of the libraries and fonts inside it | the app's `THIRD-PARTY-NOTICES.txt` and `LICENCES` folder, summarized in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 | Screenshots in `media/<id>/` | taken by the build script from each app, under that app's licence | as above |
@@ -29,7 +30,7 @@ The MIT licence on Resole's own code does not extend to the bundled apps. Puttin
 - Resole uses such names only to say which devices and products are meant. It does not use their logos or suggest any affiliation or endorsement.
 - Vault reads and writes the file formats of Aegis, 2FAS and Google Authenticator so that people can move their accounts. File formats are not copyrighted works, and Vault uses no code, artwork or names from those projects except to say which formats it supports.
 - App names in the store are the names their authors publish them under. Apps whose names belong to trademarked products, such as Tetris and Pac-Man, are not included.
-- Resole's interface uses common words (Today, Games, Apps, Updates, Search) and its own drawings. It copies no other company's artwork, icons or code.
+- Resole's interface uses common words (Today, Games, Apps, Updates, Search). Its interface icons are Framework7 Icons, published under the MIT licence for use in any project; its app icons are its own drawings. Apple's SF Symbols were deliberately not used, because Apple's licence confines them to software for Apple's own platforms. Resole copies no other company's artwork, icons or code.
 - Store badges for Apple's and Google's stores were removed from Hextris, because their use is governed by those companies' rules.
 
 ## No warranty

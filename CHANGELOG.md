@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.7.0 (2026-11-30)
+
+Requested: correct the basic faults in the interface with something very light that looks like native iOS, with a full set of icons, free and open source and clear of legal problems. The faults named were spacing and alignment, text cut off or wrapping, navigation that felt wrong, missing icons, a settings button that looked like a light-mode switch, and a generally clumsy feel.
+
+What was wrong: the icons were drawn by hand for the project, and the settings gear, a circle with eight short rays, read as a sun. Measurements had drifted from iOS in several places, so bars, titles and cells sat at slightly wrong heights and spacings. The information strip on an app's page was a sideways scroller whose cells cut words short ("Works offli"). App-row subtitles wrapped onto extra lines. Back was a text arrow, pages changed with no movement, and returning to a page always put you back at its top.
+
+Changes:
+- Icons. Every interface icon now comes from Framework7 Icons 5.0.5 (MIT, copyright 2016 Vladimir Kharlampidi), an iOS-style set; 66 of its icons are kept in `vendor/framework7-icons/` with the licence, and `tools/icons.mjs` turns them into `ui/icons.js`, which draws them as inline SVG in the current text colour, offline. The settings button is the Framework7 gear. The selected tab shows the filled form of its icon. Back carries a chevron, list rows carry chevrons, and settings rows and the Discover categories carry coloured icon tiles. Apple's SF Symbols were not used, because Apple's licence confines them to Apple's platforms.
+- Resole UI rewritten to iOS measurements: a 44-point navigation bar with a centred title that shortens with an ellipsis, 34-point large titles, a 49-point tab bar, inset grouped lists with hairline separators set in from the left edge (further when a row has an icon), 17-point body text, iOS switches, checkmark choices, action sheets and a pill-shaped notice. Title-row buttons are plain tinted icons, not grey circles. Accent and secondary text colours were darkened slightly so that small text meets the WCAG AA contrast ratio in light and dark mode.
+- Text. App names and subtitles stay on one line and end in an ellipsis when too long. The information strip is now two rows of three (two columns on screens under 360 pixels), so nothing is cut off; it gained an Offline cell. On screens under 360 pixels, app icons are slightly smaller so names have more room.
+- Navigation. Pages slide in from the right when opened and back to the left when closed, and a page returned to opens where it was left. When a large title scrolls out of sight, a compact bar keeps the page name at the top. The same applies in Vault, which is now version 1.2.
+- Small corrections: a paragraph on the Home Screen page had no style; Vault's Import row no longer wraps its value onto a second line.
+- Tests: every icon the store or Vault names must exist in the set, no hand-drawn icons or text arrows may remain, the Framework7 licence must ship with Vault and the icons must be cached for offline use; the slide directions, scroll memory and compact title are checked; the uniformity comparison now covers the icon buttons, Back button and icon tiles; layout checks wait for a page to finish sliding in. A field's whole labelled row now counts as its tap target, as in iOS forms.
+
+Verification limits: the full suite was run in Chromium, and the pages were inspected in screenshots at 320 pixels (light) and 390 pixels (dark). Nothing has been tried on a real device, and WebKit and Firefox results have not been seen; Safari 12's handling of the slide animation and the blurred bars in particular is unconfirmed.
+
 ## 1.6.0 (2026-11-30)
 
 Requested: rename the project, formerly App Shelf, to Resole throughout, keeping to the house writing standards.

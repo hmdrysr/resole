@@ -165,14 +165,16 @@ for (const a of cat.apps) {
 }
 
 // Offline file list for the store itself: the page, the list, icons and screenshots.
-const shell = ["./", "index.html", "ui/resole.css", "manifest.webmanifest", "catalogue.json", "LICENSE", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/favicon-32.png"];
+const shell = ["./", "index.html", "ui/resole.css", "ui/icons.js", "manifest.webmanifest", "catalogue.json", "LICENSE", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/favicon-32.png"];
 const media = (await walk(path.join(work, "media"))).map((f) => "media/" + f);
 const precache = shell.concat(media);
 cat.updated = new Date().toLocaleDateString("en-CA");
 
 // Repository-wide notice, generated from the same data so it cannot drift from the bundles.
 const md = ["# Third-party notices", "", "Resole's own code is under the MIT licence (see LICENSE). The apps in `apps/` are the work of their authors and keep their own licences, listed below. Each app folder also holds `RESOLE-NOTICE.txt` (source, commit, every change made), `THIRD-PARTY-NOTICES.txt` and a `LICENCES` folder with the full licence texts.", "",
-  "Screenshots in `media/` were taken by Resole's build script from these apps and are distributed under each app's licence. Icons in `media/` are the apps' own icons, taken from their source repositories.", ""];
+  "Screenshots in `media/` were taken by Resole's build script from these apps and are distributed under each app's licence. Icons in `media/` are the apps' own icons, taken from their source repositories.", "",
+  "## Resole's interface", "", "| Component | Licence | Copyright |", "|---|---|---|",
+  "| Framework7 Icons 5.0.5 (`vendor/framework7-icons`, converted into `ui/icons.js` by `tools/icons.mjs`) | MIT | Copyright (c) 2016 Vladimir Kharlampidi (https://github.com/framework7io/framework7-icons) |", ""];
 for (const b of bundles) {
   const e = cat.apps.find((a) => a.id === b.id);
   md.push(`## ${e.name}`, "", b.local ? `- Source: this repository (\`${b.local}\`)` : `- Source: ${b.repo} (commit \`${b.ref}\`)`, `- Modified by Resole: ${b.patches.length ? "yes, " + BUILD_DATE + ": " + b.patches.map((p) => p.why).join("; ") : "no"}`, "", "| Component | Licence | Copyright |", "|---|---|---|");

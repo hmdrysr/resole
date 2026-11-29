@@ -1,13 +1,18 @@
 {
  "id": "vault",
- "version": "1.1-ff022f8",
+ "version": "1.2-b2623a9",
  "entry": "index.html",
- "size": 394594,
+ "size": 479547,
  "files": [
   {
    "path": "LICENCES/Apache-2.0.txt",
    "size": 10349,
    "sha256": "6d1d968fb225eca367cb7f0b8831ab012a35d92b547e945e17ef8e7b05c3e5cc"
+  },
+  {
+   "path": "LICENCES/Framework7-Icons-MIT.txt",
+   "size": 1087,
+   "sha256": "61afeee2f1d59f21412901a0015ccbec0315ae4806e3f4fbd167201ebb17b2f8"
   },
   {
    "path": "LICENSE",
@@ -16,13 +21,18 @@
   },
   {
    "path": "RESOLE-NOTICE.txt",
-   "size": 460,
-   "sha256": "875e8363862cfb5c09f2032757fe752cb39b96158bc616cc72a51d92e1c14cec"
+   "size": 505,
+   "sha256": "18fe8609bf9ddc929c4f5ed4cde8aaac796e097f3ce527482dc4ff00c1adc5be"
   },
   {
    "path": "THIRD-PARTY-NOTICES.txt",
-   "size": 1633,
-   "sha256": "b00061adc5a748270bf1850613ff67426a40160bdb7bbc95f063d7a81e749c52"
+   "size": 3026,
+   "sha256": "e9c5711a515065360ddd56ae406b1ea7297d9ffca51010f4c7cffef0bd68c3f5"
+  },
+  {
+   "path": "icons.js",
+   "size": 73608,
+   "sha256": "9377478f8296190304c74e25a2df855e048e8f0f749f8b70ee2c65579d2e8962"
   },
   {
    "path": "icons/icon-180.png",
@@ -46,8 +56,8 @@
   },
   {
    "path": "index.html",
-   "size": 67788,
-   "sha256": "b4757f5b3394bd86e4571b0860225acd940b6f2f5f1f194eaf0648d4eed829f6"
+   "size": 68161,
+   "sha256": "0e5e25de2a5aae1feb3d97f54f6d344db7d9d249000e24940b915790e7c27f6c"
   },
   {
    "path": "jsqr.js",
@@ -61,8 +71,8 @@
   },
   {
    "path": "resole.css",
-   "size": 21932,
-   "sha256": "53cdb49d3d60d544bc32342dfb41e30fee797d3b13ffaf8033e241711898a7b7"
+   "size": 30379,
+   "sha256": "dabf807b1609d3d6be9e947bf4c655c737c2c508c9265580fdf00f8c13f294c5"
   }
  ]
 }

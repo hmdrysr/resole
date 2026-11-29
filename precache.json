@@ -2,6 +2,7 @@
  "./",
  "index.html",
  "ui/resole.css",
+ "ui/icons.js",
  "manifest.webmanifest",
  "catalogue.json",
  "LICENSE",

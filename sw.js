@@ -4,7 +4,7 @@
    - Downloaded apps live in their own caches (written by the page, one per app version);
      requests for them are answered from those caches, so they run with no connection.
    - Requests carrying ?appshelf-dl= are downloads in progress and always go to the network. */
-var VERSION = "appshelf-00d09762908a";
+var VERSION = "appshelf-f9643ac516ea";
 var SHELL = "appshelf-shell-";
 
 self.addEventListener("install", function (ev) {
