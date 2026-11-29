@@ -128,10 +128,10 @@ for (const b of bundles) {
   if (b.icon) { await mkdir(path.join(work, "media", b.id), { recursive: true }); await copyFile(path.join(src, b.icon), path.join(work, "media", b.id, "icon.png")); }
 
   const r = await checkApp(path.join(out, b.entry));
-  entry.check = { date: r.checked, via: "bundled files that App Shelf downloads", verdict: r.verdict, summary: r.summary, offline: "downloaded by App Shelf", manifest: r.manifest, appleIcon: r.appleIcon, warnings: r.warnings };
+  entry.check = { date: r.checked, via: "bundled files that App Shelf downloads", verdict: r.verdict, profiles: r.profiles, edition: r.edition, lookbehind: r.lookbehind, apis: r.apis, summary: r.summary, offline: "downloaded by App Shelf", manifest: r.manifest, appleIcon: r.appleIcon, warnings: r.warnings };
   entry.bundle = { path: "apps/" + b.id + "/", entry: b.entry, version, size: total, files: list.length, modified: b.patches.map((p) => p.why) };
   entry.icon = b.icon ? "media/" + b.id + "/icon.png" : "";
-  console.log(b.id.padEnd(12), version.padEnd(12), String(Math.round(total / 1024)).padStart(6) + " KB", r.verdict);
+  console.log(b.id.padEnd(12), version.padEnd(12), String(Math.round(total / 1024)).padStart(6) + " KB", JSON.stringify(r.profiles));
 }
 
 // Screenshots: open each bundle in Chromium at an iPhone 5s screen size.
@@ -162,7 +162,7 @@ for (const a of cat.apps) {
 }
 
 // Offline file list for the store itself: the page, the list, icons and screenshots.
-const shell = ["./", "index.html", "manifest.webmanifest", "catalogue.json", "LICENSE", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
+const shell = ["./", "index.html", "manifest.webmanifest", "catalogue.json", "LICENSE", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/favicon-32.png"];
 const media = (await walk(path.join(work, "media"))).map((f) => "media/" + f);
 const precache = shell.concat(media);
 cat.updated = new Date().toLocaleDateString("en-CA");

@@ -45,6 +45,14 @@
         "date": "2026-11-30",
         "via": "bundled files that App Shelf downloads",
         "verdict": "fits",
+        "profiles": {
+          "ios12": "fits",
+          "android5": "fits",
+          "current": "fits"
+        },
+        "edition": 5,
+        "lookbehind": false,
+        "apis": [],
         "summary": "All scripts fit Safari 12 syntax (newest: ES5).",
         "offline": "downloaded by App Shelf",
         "manifest": false,
@@ -83,12 +91,22 @@
         "date": "2026-11-30",
         "via": "bundled files that App Shelf downloads",
         "verdict": "probably-fits",
+        "profiles": {
+          "ios12": "probably-fits",
+          "android5": "fits",
+          "current": "fits"
+        },
+        "edition": 2017,
+        "lookbehind": false,
+        "apis": [
+          "String.prototype.matchAll"
+        ],
         "summary": "Syntax fits Safari 12; see warnings.",
         "offline": "downloaded by App Shelf",
         "manifest": true,
         "appleIcon": true,
         "warnings": [
-          "String.prototype.matchAll is used; Safari 12 lacks it (added in Safari 13). It may be feature-tested."
+          "String.prototype.matchAll is used; Safari 12 lacks it. It may be tested for before use."
         ]
       },
       "reports": [],
@@ -123,6 +141,14 @@
         "date": "2026-11-30",
         "via": "bundled files that App Shelf downloads",
         "verdict": "fits",
+        "profiles": {
+          "ios12": "fits",
+          "android5": "fits",
+          "current": "fits"
+        },
+        "edition": 2015,
+        "lookbehind": false,
+        "apis": [],
         "summary": "All scripts fit Safari 12 syntax (newest: ES2015).",
         "offline": "downloaded by App Shelf",
         "manifest": false,
@@ -161,6 +187,14 @@
         "date": "2026-11-30",
         "via": "mirror of deployed files from the source repository",
         "verdict": "fits",
+        "profiles": {
+          "ios12": "fits",
+          "android5": "fits",
+          "current": "fits"
+        },
+        "edition": 2017,
+        "lookbehind": false,
+        "apis": [],
         "summary": "All scripts fit Safari 12 syntax (newest: ES2017).",
         "offline": "service worker",
         "manifest": true,
@@ -187,6 +221,14 @@
         "date": "2026-11-30",
         "via": "bundled files that App Shelf downloads",
         "verdict": "fits",
+        "profiles": {
+          "ios12": "fits",
+          "android5": "fits",
+          "current": "fits"
+        },
+        "edition": 5,
+        "lookbehind": false,
+        "apis": [],
         "summary": "All scripts fit Safari 12 syntax (newest: ES5).",
         "offline": "downloaded by App Shelf",
         "manifest": false,
@@ -225,6 +267,14 @@
         "date": "2026-11-30",
         "via": "bundled files that App Shelf downloads",
         "verdict": "fits",
+        "profiles": {
+          "ios12": "fits",
+          "android5": "fits",
+          "current": "fits"
+        },
+        "edition": 5,
+        "lookbehind": false,
+        "apis": [],
         "summary": "All scripts fit Safari 12 syntax (newest: ES5).",
         "offline": "downloaded by App Shelf",
         "manifest": true,

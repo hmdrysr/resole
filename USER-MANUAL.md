@@ -1,15 +1,19 @@
 # App Shelf user manual
 
-This manual is written for someone with an older iPhone, such as a 5s, 6 or 6 Plus. The steps are the same on other phones, with that phone's own browser in place of Safari.
+App Shelf works on iPhones and iPads, Android phones and tablets, and computers (Linux, Windows, macOS, ChromeOS). On the home screen it is called **Store**, with a white hammer and wrench on black. Where the steps differ by device, each is given. On a computer, "tap" means click, and the tabs sit down the left side, not along the bottom.
 
-## 1. Putting App Shelf on your phone
+## 1. Putting the store on your device
 
-1. Connect to the internet (Wi-Fi is best for the first visit).
-2. Open **Safari** and go to the App Shelf address you were given.
-3. Wait until the Today page appears. App Shelf now saves itself on the phone.
-4. Tap the **Share** button (the square with an arrow), then **Add to Home Screen**, then **Add**.
+Connect to the internet for this first step (Wi-Fi is best). Open the store's address, and wait until the Today page appears; the store then saves itself on the device. Then:
 
-From now on, open App Shelf from its icon. It opens without a connection.
+- **iPhone or iPad (Safari):** tap the **Share** button (the square with an arrow), then **Add to Home Screen**, then **Add**.
+- **Android (Chrome or Edge):** tap **Install Store** on the Today page if it appears; otherwise tap **⋮**, then **Install app** or **Add to Home screen**.
+- **Android (Samsung Internet):** tap the menu (three lines), then **Add page to**, then **Home screen**.
+- **Android (Firefox):** tap **⋮**, then **Install** or **Add to Home screen**.
+- **Computer (Chrome or Edge, on Linux, Windows, macOS or ChromeOS):** click **Install Store** on the Today page, or the install icon in the address bar.
+- **Computer (Firefox or Safari):** bookmark the page (Ctrl+D, or ⌘D on a Mac). On a Mac with Safari 17 or later, you can also choose **File**, then **Add to Dock**.
+
+From then on, open the store from its icon or bookmark. It opens without a connection.
 
 ## 2. Finding apps
 
@@ -24,7 +28,8 @@ Tap any app to see its page.
 
 ## 3. Reading an app's page
 
-- **iOS 12:** the result of App Shelf's automatic check. *Fits* means a program read the app's code and found nothing Safari 12 cannot run. *Likely* means it fits but uses a feature that might not work. It is not a promise that the app works.
+- **This device:** whether the app should run on the device you are holding. The store tests what your browser can read and compares it with what the app needs. *Fits* means nothing in the app's code is beyond your browser. *Likely* means it fits but uses a feature your browser lacks, which may or may not matter. *No* means the app needs a newer browser and will probably not start; the store warns you before you download it. This is an automatic reading of the code, not a promise.
+- Under **Information**, the same rating is shown for older iPhones (iOS 12), older Android (5 and later) and current phones and computers.
 - **Reports:** how many people tried the app on a real phone, and how many said it works.
 - **Size:** how much space the download takes. "Online only" means it cannot be downloaded.
 - **Screenshots**, a description, and notes on anything you should know (read these, especially for GAuth and KeeWeb).
@@ -41,10 +46,10 @@ If a download fails (a lost connection, or a damaged file), nothing is changed. 
 ## 5. Giving an app its own icon
 
 1. On the app's page, tap **Add to Home Screen** (or **Home Screen** while the app is open).
-2. Tap **Open in Safari**.
-3. In Safari, tap **Share**, then **Add to Home Screen**.
+2. Tap **Open in Safari** (iPhone and iPad) or **Open in Browser** (everything else).
+3. Add it as you added the store in section 1: Share, then Add to Home Screen on an iPhone; the browser menu, then Install app or Add to Home screen on Android; the Install option in Chrome or Edge on a computer.
 
-The icon works with no connection, because the app is already downloaded. If Open in Safari keeps the app inside App Shelf, tap **Copy Address**, open Safari, paste the address and continue from step 3.
+The icon works with no connection, because the app is already downloaded. If the app opens inside the store instead of the browser, tap **Copy Address**, open the browser, paste the address and continue from step 3. On a computer, you can also simply keep the app's address as a bookmark.
 
 ## 6. Updates
 
@@ -61,7 +66,7 @@ Open the app's page and tap **Delete Download** at the bottom. You can give a re
 This is the most useful thing you can do for other people with old phones.
 
 1. On the app's page, tap **Write a Report**.
-2. Enter your phone model. App Shelf fills in your iOS version where it can.
+2. Enter your device and browser. The store fills in your iOS or Android version where it can.
 3. Choose **Works**, **Partly works** or **Does not work**, and add a note if you like.
 4. Tap **Save Report**, then **Send** to open the store's report form, or **Copy Text** to send it another way.
 
@@ -77,7 +82,7 @@ Anyone can publish a list of apps. To add one, tap the person icon, then **Lists
 
 ## 11. Backing up
 
-Safari can clear stored data, for example when the phone runs short of space, so keep a backup.
+Browsers can clear stored data, for example when the device runs short of space, so keep a backup.
 
 1. Tap the person icon, then **Backup and Restore**.
 2. Tap **Copy Backup** and paste the text into Notes or an email to yourself.
@@ -96,14 +101,19 @@ Tap the person icon, then **Change Log**, to see every change made on this phone
 |---|---|
 | "Could not refresh" at the top | You are offline or the list's site is down. Saved copies are shown; try again later. |
 | "Changed in another window or tab" | App Shelf is open twice. Close one, then reload the other. |
-| "Storage may be full" | Free some space on the phone (Settings, General, iPhone Storage) and try again. |
+| "Storage may be full" | Free some space on the device (on an iPhone: Settings, General, iPhone Storage; on Android: Settings, Storage) and try again. |
 | "Your saved data was damaged" | App Shelf restored the last good copy and kept the damaged one. Check your apps, then make a fresh backup. |
-| A downloaded app shows "not downloaded" | Safari cleared it. Open App Shelf and tap GET or REPAIR while connected. |
+| A downloaded app shows "not downloaded" | The browser cleared it. Open the store and tap GET or REPAIR while connected. |
+| An app is marked "Not for this device" | Your browser is too old for that app. A newer browser (for example Firefox, on Android) may help; otherwise choose another app. |
 | An app opens but does not respond | It may not support older phones after all. Please write a report saying so. |
 
-## 14. Staying safe on an old phone
+## 14. Running the store on a computer with no internet
 
-- Old versions of iOS receive few or no security updates. Avoid banking or other sensitive accounts on the phone if you can use a newer device for them.
+The store needs a web address the first time. To run it entirely from your own computer, download the project, open a terminal in its folder and run `python3 -m http.server 8000` (Python is built into Linux and macOS, and free for Windows), then open `http://localhost:8000/`. Downloads and the store then work with the network switched off.
+
+## 15. Staying safe on an old device
+
+- Old versions of iOS and Android receive few or no security updates, and Android 5 to 9 no longer receive Chrome updates. Avoid banking or other sensitive accounts on such a device if you can use a newer one for them.
 - Keep the phone locked with a passcode.
 - Never keep your only copy of two-factor keys or passwords on this phone.
 - Downloaded apps share App Shelf's web address. Read GAuth's notes before storing keys in it.

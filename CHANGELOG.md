@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.3.0 (2026-11-30)
+
+Requested: make the store work on every kind of device (iOS, Android, Linux and others), with a white hammer-and-wrench icon on black and the home-screen label "Store".
+
+Changes:
+- **Ratings for every device.** The checker now rates each app for three groups: older iPhones (iOS 12, Safari 12), older Android (Chrome 95, the last version for Android 5), and current phones and computers. It also records the newest syntax each app needs and which newer browser features it uses.
+- **Ratings for this device.** The store measures what the browser in hand can read and compares it with each app's needs. Apps that cannot start are marked "Not for this device", sorted last, and warned about before download.
+- **Installing on any device.** Chrome, Edge and Samsung Internet get a real Install Store button. iPhone, Android, Firefox and computers get the right steps for their browser, both for the store and for downloaded apps.
+- **Tablets and computers.** Two columns of apps from 760 px wide; from 1000 px, the tabs move to a sidebar. Keyboard focus is shown, Enter works on every button, and Escape closes a running app.
+- **Branding.** The home-screen label is "Store". The new icon is a white hammer and wrench on black, drawn for the project rather than copied from an emoji set (emoji artwork is copyrighted), with a maskable version for Android.
+- **Wording.** "This phone" became "this device" throughout. Device reports accept any device and system version.
+- **Tests and automation.** The suite adds tablet and desktop widths, simulated older browsers, the install prompt, the keyboard, the desktop sidebar and the branding. GitHub runs it in Chromium, WebKit (Safari's engine) and Firefox.
+- **Documentation.** The manual has steps for iPhone, Android and computers, and for running offline from a computer. Security notes the Android versions that no longer get Chrome updates. The trademark notices cover the platforms named.
+
+Verification limits: the suite ran in Chromium only (233 checks passing). WebKit and Firefox runs are set up on GitHub but had not been seen at release, so they do not yet block. Nothing has been tried on a real device.
+
 ## 1.2.0 (2026-11-30)
 
 Requested: make the project ready to publish on GitHub, with descriptions, credits, a user manual, safety practices and rules, and full legal compliance.

@@ -9,7 +9,7 @@ This is the hand-over guide for whoever looks after the store next.
 - `catalogue.json` is the list: Today stories, apps, and each bundled app's `bundle` summary, `check` result, icon and screenshots (the last three are written by the build).
 - `tools/bundles.json` holds, for each bundled app, the repository, pinned commit, exclusions, patches, licence components and licence files to add.
 - `tools/build.mjs` turns those into `apps/`, `media/`, `precache.json`, `THIRD-PARTY-NOTICES.md` and a new version stamp in `sw.js`. It builds in `.build-tmp/` and swaps the results in only when every step has passed.
-- `tools/check.mjs` is the Safari 12 compatibility checker.
+- `tools/check.mjs` is the compatibility checker. `PROFILES` defines the device groups (older iPhone, older Android, current), each with the newest syntax it reads and the features it lacks. The store does the same measurement live on each device (`detectDevice` in `index.html`) and compares it with the `edition`, `lookbehind` and `apis` the checker recorded.
 - `licences/` holds the licence texts that the build copies into apps.
 
 The phone's saved data lives in `localStorage["appshelf.data.v1"]`, with the previous good copy in `appshelf.data.v1.prev`. Its shape is `{schema: 1, rev, apps, sources, reports, log, installed}`. Changes must be additive; data from 1.0.0 has no `installed` and must keep opening (there is a test for this).
@@ -32,8 +32,10 @@ The phone's saved data lives in `localStorage["appshelf.data.v1"]`, with the pre
 6. **Updates must bypass the cache.** Without the `?appshelf-dl=` rule, an update would fetch the old cached file and fail its own checksum.
 7. **Publish the new version before deleting the old one.** An interrupted update then leaves a working app, not a broken one.
 8. **Do not ask the similar-name question on every edit.** Ask only when the name is new or has changed. The tests found this the first time.
-9. **Back must never leave the store.** Pages opened directly have no history to go back to, so Back goes to the tab instead.
+9. **Measure the device; do not guess from its name.** The store tests which syntax the browser can read, so a rating holds for browsers nobody listed.
+10. **The icon is an original drawing.** Emoji artwork from Apple, Google and others is copyrighted, so the hammer and wrench was drawn for the project (`icons/`).
+11. **Back must never leave the store.** Pages opened directly have no history to go back to, so Back goes to the tab instead.
 
 ## Not verified
 
-Nothing has been tried on a real iPhone. In particular, nobody has yet confirmed on iOS 12 how Add to Home Screen behaves from inside a home-screen App Shelf, or whether downloaded apps run there. The first real-device reports should cover App Shelf itself.
+Nothing has been tried on a real iPhone or Android device. The suite has been run in Chromium; GitHub also runs it in WebKit and Firefox, but those results had not been seen at release. In particular, nobody has yet confirmed on iOS 12 how Add to Home Screen behaves from inside a home-screen App Shelf, or whether downloaded apps run there. The first real-device reports should cover App Shelf itself.

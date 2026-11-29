@@ -6,7 +6,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as acorn from "acorn";
-import { chromium } from "playwright";
+import { chromium, firefox, webkit } from "playwright";
 import { checkApp } from "../tools/check.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -20,9 +20,13 @@ for (const [name, code] of [["index.html script", inline], ["sw.js", await readF
   let parsed = true; try { acorn.parse(code, { ecmaVersion: 5 }); } catch (e) { parsed = false; console.log(name, e.message); }
   ok(parsed, name + " parses as ES5");
 }
-ok((await checkApp(ROOT)).verdict === "fits", "checker rates App Shelf itself as fitting Safari 12");
+{ const me = await checkApp(ROOT);
+  // App Shelf names newer browser features only to test whether they exist, so the checker's
+  // feature warnings are expected here; what matters is that every line is ES5.
+  ok(me.edition === 5 && !me.lookbehind && Object.values(me.profiles).every((v) => v !== "will-not-run"), "checker rates App Shelf itself as runnable on every target device"); }
 const cat = JSON.parse(await readFile(path.join(ROOT, "catalogue.json"), "utf8"));
 ok(cat.format === "pwa-catalogue/1" && cat.apps.every((a) => a.id && a.name && /^https:\/\//.test(a.url) && a.check), "catalogue valid; every entry checked");
+ok(cat.apps.every((a) => a.check.profiles && ["ios12", "android5", "current"].every((p) => a.check.profiles[p]) && typeof a.check.edition === "number"), "every entry rated for older iPhone, older Android and current devices");
 const { createHash } = await import("node:crypto");
 for (const a of cat.apps.filter((x) => x.bundle)) {
   const bj = JSON.parse(await readFile(path.join(ROOT, a.bundle.path, "bundle.json"), "utf8"));
@@ -50,7 +54,10 @@ function serve(dir, port, extra) {
 const other = { "/list.json": JSON.stringify({ format: "pwa-catalogue/1", name: "Neighbour's list", apps: [{ id: "x1", name: "Sample Notes", url: "https://notes.example.org/", summary: "Example entry", category: "Notes", check: null, reports: [] }] }), "/bad.json": JSON.stringify({ hello: 1 }) };
 const s1 = await serve(ROOT, 8765);
 const BASE = "http://localhost:8765/";
-const browser = await chromium.launch();
+// BROWSER=firefox or BROWSER=webkit runs the same suite in those engines (GitHub runs all three).
+const ENGINE = process.env.BROWSER || "chromium";
+const browser = await ({ chromium, firefox, webkit })[ENGINE].launch();
+console.log("Engine:", ENGINE);
 async function newPage(ctx, width = 360) {
   const page = await ctx.newPage();
   await page.setViewportSize({ width, height: 640 });
@@ -85,7 +92,7 @@ async function getApp(page, id, url) {
 }
 
 // ---------- 3. Layout at phone widths, every screen ----------
-for (const width of [320, 360, 390]) {
+for (const width of [320, 360, 390, 768, 1280]) {
   const ctx = await browser.newContext({ serviceWorkers: "block" });
   const page = await newPage(ctx, width);
   await page.goto(BASE); await page.waitForSelector(".card");
@@ -296,6 +303,59 @@ for (const width of [320, 360, 390]) {
   ok((await direct.locator(".game-container").count()) === 1, "downloaded game opens offline at its own address (home-screen icon)");
   await direct.goto(BASE + "apps/hextris/");
   ok((await direct.textContent("body")).includes("not downloaded"), "app not downloaded explains itself offline");
+  await ctx.close();
+}
+
+// ---------- 6b. Every device: ratings follow what the browser can run; install offers; keyboard ----------
+{
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  const page = await newPage(ctx);
+  await page.goto(BASE); await page.waitForSelector(".card");
+  const dev = await page.evaluate(() => window.AppShelf.device());
+  ok(dev.edition >= 2020 && typeof dev.lookbehind === "boolean" && dev.name, "this browser's abilities are measured: " + dev.name + ", ES" + dev.edition);
+  const kk = await keyOf(page, cat.apps.find((a) => a.id === "keeweb").url);
+  // Pretend to be Safari 12: KeeWeb uses String.matchAll, which Safari 12 lacks.
+  await page.evaluate(() => { const d = window.AppShelf.device(); window.AppShelf.setDevice({ edition: 2019, lookbehind: false, apis: Object.assign({}, d.apis, { "String.prototype.matchAll": false }) }); });
+  await go(page, "#/app/" + encodeURIComponent(kk)); await page.waitForSelector(".strip");
+  ok((await page.textContent(".strip")).includes("Likely"), "older iPhone sees KeeWeb as probably fitting");
+  // Pretend to be a browser that only reads ES5: KeeWeb (ES2017) cannot start.
+  await page.evaluate(() => window.AppShelf.setDevice({ edition: 5 }));
+  ok((await page.textContent(".strip")).includes("No") && (await page.textContent("#view")).includes("needs a newer browser"), "a too-old browser is warned before downloading");
+  await go(page, "#/apps"); ok((await page.textContent("#view")).includes("Not for this device"), "lists mark apps that will not run here");
+  ok((await page.textContent("#view")).indexOf("GAuth") < (await page.textContent("#view")).indexOf("KeeWeb"), "apps that run here are listed first");
+  await page.evaluate((d) => window.AppShelf.setDevice(d), dev);
+  // Install offer: browsers that support installing get a real Install button.
+  await go(page, "#/today"); await page.waitForSelector(".card");
+  await page.evaluate(() => { const e = new Event("beforeinstallprompt"); e.prompt = () => { window.__prompted = true; }; window.dispatchEvent(e); });
+  await page.waitForSelector("#inst"); await page.click("#inst");
+  ok(await page.evaluate(() => window.__prompted === true), "Install Store opens the browser's own install prompt");
+  await page.click("#inst-hide"); await page.reload(); await page.waitForSelector(".card");
+  ok(!(await page.isVisible(".install")), "Not Now hides the install offer for good");
+  // Keyboard: Enter on Get downloads; Escape closes a running app.
+  await go(page, "#/app/" + encodeURIComponent(await keyOf(page, cat.apps.find((a) => a.id === "2048").url))); await page.waitForSelector(".hero .get");
+  await page.focus(".hero .get"); await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.querySelector(".hero .get .pill") && document.querySelector(".hero .get .pill").textContent === "OPEN", null, { timeout: 30000 });
+  ok(true, "keyboard Enter on Get downloads the app");
+  await page.focus(".hero .get"); await page.keyboard.press("Enter"); await page.waitForSelector("#runner:not(.hidden)");
+  await page.keyboard.press("Escape"); await page.waitForTimeout(150);
+  ok(await page.isHidden("#runner"), "Escape closes a running app");
+  ok(page.errors.length === 0, "no script errors in device tests: " + page.errors.join("; "));
+  await ctx.close();
+}
+// Branding: the home-screen label is "Store" and the icon is white on black.
+{
+  const man = JSON.parse(await readFile(path.join(ROOT, "manifest.webmanifest"), "utf8"));
+  ok(man.short_name === "Store" && man.name === "Store" && html.includes('apple-mobile-web-app-title" content="Store"'), "home-screen label is Store on Android, computers and iPhone");
+  const icon = await readFile(path.join(ROOT, "icons/icon-512.png"));
+  ok(icon.length > 0 && man.icons.some((i) => i.purpose === "maskable"), "icons present, including a maskable icon for Android");
+}
+// Desktop layout: tabs move to the side on wide screens.
+{
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  const page = await newPage(ctx, 1280);
+  await page.goto(BASE); await page.waitForSelector(".card");
+  const side = await page.evaluate(() => { const r = document.getElementById("tabbar").getBoundingClientRect(); return r.left === 0 && r.top === 0 && r.width < 260 && r.height > 500; });
+  ok(side, "tabs sit down the side on a computer screen");
   await ctx.close();
 }
 

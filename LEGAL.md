@@ -6,7 +6,7 @@ This page explains how App Shelf respects other people's rights. It is a plain d
 
 | Part | Licence | Where to find it |
 |---|---|---|
-| App Shelf's own code and documentation (`index.html`, `sw.js`, `tools/`, `tests/`, `icons/`, the documents in this repository) | MIT, copyright 2026 Hamid Yasir & Co. | [LICENSE](LICENSE) |
+| App Shelf's own code and documentation (`index.html`, `sw.js`, `tools/`, `tests/`, the documents in this repository) and the Store icon in `icons/` (a hammer and wrench drawn for App Shelf, not taken from any emoji set) | MIT, copyright 2026 Hamid Yasir & Co. | [LICENSE](LICENSE) |
 | Each bundled app in `apps/<id>/` | the app's own licence (GPL-3.0, MIT or BSD-3-Clause), plus the licences of the libraries and fonts inside it | the app's `THIRD-PARTY-NOTICES.txt` and `LICENCES` folder, summarized in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
 | Screenshots in `media/<id>/` | taken by the build script from each app, under that app's licence | as above |
 | App icons in `media/<id>/icon.png` | each app's own icon, from its source repository, under that app's licence | as above |
@@ -23,7 +23,7 @@ The MIT licence on App Shelf's own code does **not** extend to the bundled apps.
 
 ## Trademarks
 
-- iPhone, iOS, Safari and App Store are trademarks of Apple Inc.; Google Play of Google LLC; Facebook of Meta Platforms, Inc.; Twitter of X Corp. Other names belong to their owners.
+- iPhone, iPad, iOS, macOS, Safari and App Store are trademarks of Apple Inc.; Android, Chrome, ChromeOS and Google Play of Google LLC; Windows and Edge of Microsoft Corporation; Firefox of the Mozilla Foundation; Linux of Linus Torvalds; Facebook of Meta Platforms, Inc.; Twitter of X Corp. Other names belong to their owners.
 - App Shelf uses such names only to say which devices and products are meant. It does not use their logos or suggest any affiliation or endorsement.
 - App names in the store are the names their authors publish them under. Apps whose names belong to trademarked products, such as Tetris and Pac-Man, are not included.
 - App Shelf's interface uses common words (Today, Games, Apps, Updates, Search) and its own drawings. It copies no other company's artwork, icons or code.

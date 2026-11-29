@@ -19,7 +19,7 @@ An app is added only if **every** rule is met. The reviewer records how each was
 2. **Every file is accounted for.** Each part, including bundled libraries, fonts and images, has a known licence and copyright line, recorded under `components` in `tools/bundles.json`. Files with unclear rights are left out through `exclude`, as Hextris's unused "Lovelo" font was.
 3. **The licence travels with the app.** Full licence texts go in the app's `LICENCES` folder through `addFiles`. GPL apps also link to their exact source commit, which the build writes into the notice automatically.
 4. **No tracking, ads or remote code.** Analytics, advertising, tracking pixels, beacons and code or fonts loaded from other sites are removed by documented patches, or the app is refused. Features the user switches on, such as cloud sync, are allowed and described in the app's notes.
-5. **It passes the compatibility check.** `node tools/check.mjs` must not say "will not run". "Probably fits" is allowed, with the warning explained in the notes.
+5. **It passes the compatibility check.** `node tools/check.mjs` rates the app for older iPhones (iOS 12), older Android (Chrome 95) and current devices. It must not say "will not run" for current devices. Apps that cannot run on older devices may be listed: the store warns people on those devices before they download. "Probably fits" is allowed, with the warning explained in the notes.
 6. **It works by touch.** Apps controlled only by a keyboard stay out, because most phones have none. Tetris and Pac-Man were left out for this reason.
 7. **No borrowed names or trademarks.** No clones named after trademarked products, such as "Tetris" or "Pac-Man", and no third-party logos or store badges in the bundle; these are removed by patch. Apps are described by what they do, and other products are named only where needed to explain.
 8. **Pinned and reproducible.** A full 40-character commit hash, never a branch name. The build must reproduce the same files.
@@ -39,7 +39,7 @@ An app is added only if **every** rule is met. The reviewer records how each was
 
 - `index.html` and `sw.js` must stay **ES5** (the tests enforce this), with no library, framework, build step, or anything loaded from another site.
 - **The user's data comes first.** All-or-nothing writes, nothing deleted outright, every change recorded in the log, nothing overwritten on import. New fields are additive; old saved data must keep opening.
-- **Phones first.** No sideways scrolling or cut-off text at 320, 360 and 390 px, and tap targets of at least 44 px (the tests check this).
+- **Every screen size.** No sideways scrolling or cut-off text at 320, 360, 390, 768 and 1280 px, tap targets of at least 44 px, and everything usable by keyboard (the tests check this).
 - **Honesty.** A pull request says which checks were run and which were not. Never describe untested code as working.
 - Canadian English in all text shown to users and in documentation.
 - Every change comes with a test that would have caught the problem.

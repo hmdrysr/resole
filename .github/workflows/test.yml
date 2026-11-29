@@ -7,6 +7,15 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Chromium covers Chrome, Edge, Samsung Internet and Android; WebKit is the engine
+        # behind Safari on iPhone, iPad and Mac; Firefox covers Firefox on every system.
+        browser: [chromium, webkit, firefox]
+    # Only Chromium has been run before release. WebKit and Firefox results are reported
+    # but do not block, until they have passed once on GitHub.
+    continue-on-error: ${{ matrix.browser != 'chromium' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -14,5 +23,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm test
+        env:
+          BROWSER: ${{ matrix.browser }}

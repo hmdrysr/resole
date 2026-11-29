@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Old-iPhone compatibility checker for web apps.
+// Compatibility checker for web apps: older iPhones, older Android phones and current devices.
 //
 // Usage:
 //   node tools/check.mjs https://example.org/app/          check one live app
@@ -24,21 +24,28 @@ import path from "node:path";
 import * as acorn from "acorn";
 
 const EDITIONS = [5, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025];
-const SAFARI12_MAX_SYNTAX = 2019; // with the lookbehind exception, checked separately
 
-// Features missing from Safari 12.x, with the first Safari that has them.
-const MISSING_APIS = [
-  ["structuredClone(", "structuredClone", "15.4"],
-  [".replaceAll(", "String.prototype.replaceAll", "13.1"],
-  ["Promise.allSettled", "Promise.allSettled", "13"],
-  [".matchAll(", "String.prototype.matchAll", "13"],
-  ["ResizeObserver", "ResizeObserver", "13.1"],
-  ["BroadcastChannel", "BroadcastChannel", "15.4"],
-  ["Intl.RelativeTimeFormat", "Intl.RelativeTimeFormat", "14"],
-  ["navigator.clipboard", "navigator.clipboard", "13.1"],
-  ["Promise.any", "Promise.any", "14"],
-  ["WeakRef", "WeakRef", "14.1"],
+// Target devices. Each has the newest JavaScript syntax it can read and the browser
+// features it lacks. Sources for the Android floors: Chrome 95 was the last release for
+// Android 5, 106 for Android 6, 119 for Android 7, 138 for Android 8 and 9 (Chromium
+// project announcements). Older Android is rated against Chrome 95, the lowest of these.
+export const PROFILES = [
+  { id: "ios12", name: "Older iPhone (iOS 12, Safari 12: iPhone 5s, 6, 6 Plus)", maxEdition: 2019, lookbehind: false,
+    missing: ["structuredClone", "String.prototype.replaceAll", "Promise.allSettled", "String.prototype.matchAll", "ResizeObserver", "BroadcastChannel",
+      "Intl.RelativeTimeFormat", "navigator.clipboard", "Promise.any", "WeakRef", "Array.prototype.findLast", "Array.prototype.toSorted", "Object.groupBy", "Promise.withResolvers"] },
+  { id: "android5", name: "Older Android (Android 5 and later, Chrome 95 and later)", maxEdition: 2023, lookbehind: true,
+    missing: ["structuredClone", "Array.prototype.findLast", "Array.prototype.toSorted", "Object.groupBy", "Promise.withResolvers"] },
+  { id: "current", name: "Current phones, tablets and computers (up-to-date Safari, Chrome, Firefox, Edge)", maxEdition: 2025, lookbehind: true, missing: [] },
 ];
+// How each feature shows up in code. Finding one is a warning only: an app may test for it first.
+const API_NEEDLES = {
+  "structuredClone": "structuredClone(", "String.prototype.replaceAll": ".replaceAll(", "Promise.allSettled": "Promise.allSettled",
+  "String.prototype.matchAll": ".matchAll(", "ResizeObserver": "ResizeObserver", "BroadcastChannel": "BroadcastChannel",
+  "Intl.RelativeTimeFormat": "Intl.RelativeTimeFormat", "navigator.clipboard": "navigator.clipboard", "Promise.any": "Promise.any(",
+  "WeakRef": "WeakRef", "Array.prototype.findLast": ".findLast", "Array.prototype.toSorted": ".toSorted(", "Object.groupBy": "Object.groupBy(",
+  "Promise.withResolvers": "Promise.withResolvers(",
+};
+const SAFARI12_MAX_SYNTAX = 2019; // kept for the old single-device summary
 
 // Local calendar date, not a UTC slice, so the date matches the checker's own day.
 function localDate() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
@@ -142,7 +149,7 @@ export async function checkApp(base) {
   report.appleIcon = page.appleIcon;
   if (page.appcache) report.offline = "appcache";
 
-  let worst = 5, broken = false, external = 0, allText = "";
+  let worst = 5, broken = false, external = 0, allText = "", anyLookbehind = false, missingOrUnreadable = false;
   for (const s of page.scripts) {
     const name = s.src || "(inline script)";
     let code = s.inline;
@@ -152,28 +159,38 @@ export async function checkApp(base) {
         const got = await L.load(where);
         if (got.external) { external++; report.scripts.push({ name, result: "external, not checked" }); continue; }
         code = got.text;
-      } catch (e) { report.scripts.push({ name, result: "missing: " + e.message }); broken = true; continue; }
+      } catch (e) { report.scripts.push({ name, result: "missing: " + e.message }); broken = true; missingOrUnreadable = true; continue; }
     }
     if (!code || !code.trim()) continue;
     const st = s.module ? "module" : "script";
     const ed = minEdition(code, st);
     allText += "\n" + code;
-    if (ed === null) { report.scripts.push({ name, result: "needs syntax newer than ES2025, or is not JavaScript" }); broken = true; continue; }
+    if (ed === null) { report.scripts.push({ name, result: "needs syntax newer than ES2025, or is not JavaScript" }); broken = true; missingOrUnreadable = true; continue; }
     const lb = hasLookbehind(code, st, ed);
+    if (lb) anyLookbehind = true;
     const ok = ed <= SAFARI12_MAX_SYNTAX && !lb;
     if (!ok) broken = true;
     worst = Math.max(worst, ed);
     report.scripts.push({ name, edition: ed === 5 ? "ES5" : "ES" + ed, lookbehind: lb, fitsSafari12: ok });
   }
   if (/serviceWorker\s*\.\s*register/.test(allText)) report.offline = report.offline === "appcache" ? "service worker + appcache" : "service worker";
-  for (const [needle, apiName, since] of MISSING_APIS) {
-    if (allText.includes(needle)) report.warnings.push(apiName + " is used; Safari 12 lacks it (added in Safari " + since + "). It may be feature-tested.");
-  }
+  const used = Object.keys(API_NEEDLES).filter((k) => allText.includes(API_NEEDLES[k]));
+  report.edition = worst; report.lookbehind = anyLookbehind; report.apis = used; report.broken = broken;
+  for (const name of used) { const p = PROFILES[0]; if (p.missing.includes(name)) report.warnings.push(name + " is used; Safari 12 lacks it. It may be tested for before use."); }
   if (external) report.warnings.push(external + " script(s) load from another site and were not checked in mirror mode.");
-
-  if (broken) { report.verdict = "will-not-run"; report.summary = "At least one script uses syntax Safari 12 cannot read, or is missing."; }
-  else if (report.warnings.length || external) { report.verdict = "probably-fits"; report.summary = "Syntax fits Safari 12; see warnings."; }
-  else { report.verdict = "fits"; report.summary = "All scripts fit Safari 12 syntax (newest: " + (worst === 5 ? "ES5" : "ES" + worst) + ")."; }
+  // A verdict for every target device.
+  report.profiles = {};
+  for (const p of PROFILES) {
+    let v;
+    if (broken && missingOrUnreadable) v = "will-not-run";
+    else if (worst > p.maxEdition || (anyLookbehind && !p.lookbehind)) v = "will-not-run";
+    else if (used.some((n) => p.missing.includes(n)) || external) v = "probably-fits";
+    else v = "fits";
+    report.profiles[p.id] = v;
+  }
+  report.verdict = report.profiles.ios12; // the original single rating, for older catalogues
+  report.summary = report.verdict === "will-not-run" ? "At least one script uses syntax Safari 12 cannot read, or is missing."
+    : report.verdict === "probably-fits" ? "Syntax fits Safari 12; see warnings." : "All scripts fit Safari 12 syntax (newest: " + (worst === 5 ? "ES5" : "ES" + worst) + ").";
   return report;
 }
 
@@ -193,8 +210,8 @@ async function main(argv) {
     const target = mirrors[app.id] || app.url;
     const r = await checkApp(target);
     const via = mirrors[app.id] ? "mirror of deployed files from the source repository" : "live site";
-    app.check = { date: r.checked, via, verdict: r.verdict, summary: r.summary, offline: r.offline, manifest: r.manifest, appleIcon: r.appleIcon, warnings: r.warnings };
-    console.log(app.id.padEnd(16), r.verdict.padEnd(14), r.summary);
+    app.check = { date: r.checked, via, verdict: r.verdict, profiles: r.profiles, edition: r.edition, lookbehind: r.lookbehind, apis: r.apis, summary: r.summary, offline: r.offline, manifest: r.manifest, appleIcon: r.appleIcon, warnings: r.warnings };
+    console.log(app.id.padEnd(16), JSON.stringify(r.profiles), r.summary);
   }
   if (write) {
     const { writeFile, rename } = await import("node:fs/promises");

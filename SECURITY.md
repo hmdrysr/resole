@@ -27,11 +27,11 @@ Only the latest release is supported. Anyone publishing a copy should update to 
 These are stated plainly because they cannot be fixed inside a web page.
 
 1. **Downloaded apps share one web address.** Browsers separate sites by address, and every downloaded app runs at App Shelf's address. In principle, one downloaded app's code could read another's stored data, such as GAuth's keys. Mitigations: every bundled app is open source, pinned and reviewed, and no app is added without review (see [CONTRIBUTING.md](CONTRIBUTING.md)). Anyone wanting stronger separation can publish a sensitive app such as GAuth on its own address.
-2. **Old iOS versions have known, unpatched weaknesses.** Apple issued iOS 12.5.8 in January 2026 to keep some services working, but iOS 12 does not receive regular security fixes. Treat such a phone as less safe than a current one.
+2. **Old systems have known, unpatched weaknesses.** Apple issued iOS 12.5.8 in January 2026 to keep some services working, but iOS 12 does not receive regular security fixes. Chrome stopped updating on Android 5 (last version 95), 6 (106), 7 (119), and 8 and 9 (138). Treat such devices as less safe than current ones.
 3. **Safari may clear stored data** when space is short. App Shelf keeps a last good copy and offers a backup, but it cannot stop the browser from clearing everything.
 4. **Lists added by users are trusted by those users.** App Shelf checks a list's format, not its intentions.
 5. **The automatic compatibility check reads code; it does not run it on a real phone.** A "fits" rating is not a security review.
 
 ## Advice for users
 
-See section 14 of the [user manual](USER-MANUAL.md#14-staying-safe-on-an-old-phone).
+See section 15 of the [user manual](USER-MANUAL.md#15-staying-safe-on-an-old-device).
