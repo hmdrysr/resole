@@ -41,7 +41,8 @@ Apps written for App Shelf, such as Vault, live in `apps-src/<id>/` and are pack
 
 ## Rules for code
 
-- `index.html` and `sw.js` must stay ES5 (the tests enforce this), with no library, framework, build step, or anything loaded from another site.
+- `index.html`, `sw.js` and Vault must stay ES5 (the tests enforce this), with no library, framework, build step, or anything loaded from another site.
+- One design system. All styling lives in `ui/shelf.css`. Pages contain no `<style>` blocks and no `style` attributes; colours, sizes and spacing are tokens defined once at the top of the file; and a new screen is built from the existing components (bar, title row, group and cell, field, toggle, button, pill button, message, action sheet, toast) before any new one is added. Destructive actions always confirm with the action sheet. Button labels use Title Case; sentences elsewhere use sentence case. The tests check the first three rules and compare the store with Vault.
 - The user's data comes first. All-or-nothing writes, nothing deleted outright, every change recorded in the log, nothing overwritten on import. New fields are additive; old saved data must keep opening.
 - Every screen size. No sideways scrolling or cut-off text at 320, 360, 390, 768 and 1280 px, tap targets of at least 44 px, and everything usable by keyboard (the tests check this).
 - Honesty. A pull request says which checks were run and which were not. Never describe untested code as working.

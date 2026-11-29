@@ -1,6 +1,7 @@
 [
  "./",
  "index.html",
+ "ui/shelf.css",
  "manifest.webmanifest",
  "catalogue.json",
  "LICENSE",

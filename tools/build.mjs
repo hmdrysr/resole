@@ -165,7 +165,7 @@ for (const a of cat.apps) {
 }
 
 // Offline file list for the store itself: the page, the list, icons and screenshots.
-const shell = ["./", "index.html", "manifest.webmanifest", "catalogue.json", "LICENSE", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/favicon-32.png"];
+const shell = ["./", "index.html", "ui/shelf.css", "manifest.webmanifest", "catalogue.json", "LICENSE", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/favicon-32.png"];
 const media = (await walk(path.join(work, "media"))).map((f) => "media/" + f);
 const precache = shell.concat(media);
 cat.updated = new Date().toLocaleDateString("en-CA");

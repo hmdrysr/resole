@@ -3,7 +3,7 @@ Source: this repository, folder apps-src/vault
 
 ======================================================================
 Vault
-Files: index.html, manifest.webmanifest, icons/
+Files: index.html, shelf.css (Shelf UI), manifest.webmanifest, icons/
 Licence: MIT
 Copyright (c) 2026 Hamid Yasir & Co.
 

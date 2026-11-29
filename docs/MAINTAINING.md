@@ -4,6 +4,8 @@ This is the hand-over guide for whoever looks after the store next.
 
 ## How the pieces fit
 
+- `ui/shelf.css` is Shelf UI, the single design system. Section 1 holds every token (colours for light and dark mode, type sizes, spacing, radii, sizes); sections 2 to 9 hold the shared components; sections 10 to 12 hold the parts used by only one app (app cells and the store's pages; Vault's account cells, camera and lock screen); section 13 adapts the layout for tablets and computers. The build copies the file into Vault's bundle, so the downloaded Vault carries the identical file. Change the design here and nowhere else.
+
 - `index.html` is the whole store: interface, saved data, downloads, lists, backup and change log. It is ES5 on purpose; Safari 12 cannot read newer syntax, and one unreadable line stops the whole script.
 - `sw.js` is the offline layer. The store's own files come from the cache first, `catalogue.json` from the network first, and downloaded apps from their per-version caches (`appshelf-app-<id>@<version>`). A request carrying `?appshelf-dl=` is a download in progress and always goes to the network, so an update never verifies against the old copy.
 - `catalogue.json` is the list: Today stories, apps, and each bundled app's `bundle` summary, `check` result, icon and screenshots (the last three are written by the build).
@@ -37,7 +39,9 @@ The phone's saved data lives in `localStorage["appshelf.data.v1"]`, with the pre
 10. The icons are original drawings. Emoji artwork from Apple, Google and others is copyrighted, so the Store hammer and wrench (`icons/`) and the Vault key (`apps-src/vault/icons/`) were drawn for the project.
 11. Back must never leave the store.
 12. After adding from a photo, redraw the list. Vault once saved a scanned account without showing it, because only the camera path returned to the list; the tests now add accounts from photos.
-13. Run one save at a time when saving is asynchronous. With encryption, two quick changes could otherwise both start from the same old copy. Pages opened directly have no history to go back to, so Back goes to the tab instead.
+13. Run one save at a time when saving is asynchronous.
+14. Keep one design system. Before 1.5 the store and Vault each had their own styles, and small differences crept in (two kinds of settings button, different background colours, different confirmation styles). They now share `ui/shelf.css`, and the tests compare the computed styles of the shared parts.
+15. Never let a workflow push its own workflow files with the built-in token; GitHub refuses. The unpacking workflow skips them unless `UNZIP_TOKEN` is set. With encryption, two quick changes could otherwise both start from the same old copy. Pages opened directly have no history to go back to, so Back goes to the tab instead.
 
 ## Not verified
 

@@ -12,7 +12,7 @@ App Shelf is an offline store of free and open-source web apps for phones, table
 </p>
 <p><img src="docs/images/desktop.png" width="820" alt="The store on a computer, with the tabs down the side"></p>
 
-The store follows the pattern of a phone's app store: a Today page, Games and Apps tabs, Updates and Search, and for each app an icon, screenshots, a size, a compatibility rating, reports from real devices and an information section. On a computer the tabs move to a sidebar. Get downloads an app and checks it; Open runs it, either inside the store or from the app's own home-screen icon. The [user manual](USER-MANUAL.md) gives the steps for iPhone, Android and computers, and the [contribution rules](CONTRIBUTING.md) explain how apps are chosen.
+The store and Vault are built from one design system, Shelf UI (`ui/shelf.css`), which holds every colour, size and component in one place; neither app has styles of its own, and the tests compare the two so that they cannot drift apart. The store follows the pattern of a phone's app store: a Today page, Games and Apps tabs, Updates and Search, and for each app an icon, screenshots, a size, a compatibility rating, reports from real devices and an information section. On a computer the tabs move to a sidebar. Get downloads an app and checks it; Open runs it, either inside the store or from the app's own home-screen icon. The [user manual](USER-MANUAL.md) gives the steps for iPhone, Android and computers, and the [contribution rules](CONTRIBUTING.md) explain how apps are chosen.
 
 ## Vault
 
@@ -64,6 +64,12 @@ Create a repository and upload the contents of this folder, including `apps/`, `
 
 When the store runs on GitHub Pages, the app's Suggest and Report buttons find the repository's issue form without any setting. On another host, set `"submit"` in `catalogue.json` to the issue form's address. Anyone publishing under another name should change `publisher` in `catalogue.json` and add their own copyright line to `LICENSE` for their changes.
 
+## Updating by uploading a zip
+
+Once the repository holds this project, later versions can be installed without a terminal. Upload the new zip to the top of the repository (Add file, then Upload files) and commit it. The workflow in `.github/workflows/unzip.yml` then checks the zip, unpacks it over the repository, removes the zip and asks GitHub Pages to rebuild; the result appears under the repository's Actions tab within a minute or two. A zip that holds a single top-level folder, as App Shelf's releases do, is unpacked from inside that folder. Zips that try to write outside the repository, contain symbolic links or exceed 300 MB are refused whole, and files that are not in the zip are never deleted.
+
+GitHub does not allow a workflow's own token to change files in `.github/workflows`, so changed workflow files in a zip are skipped and listed in the run's summary. To let the workflow update them as well, create a fine-grained personal access token for this repository with Contents and Workflows set to read and write, and save it as a repository secret named `UNZIP_TOKEN` (Settings, then Secrets and variables, then Actions). The workflow cannot unpack its own first installation: the first upload of App Shelf must be unpacked once by hand, as described in the publishing steps above.
+
 ## Running it on a computer without the internet
 
 Service workers need a web address, not a file opened from disk. With Python installed (it comes with Linux and macOS), open a terminal in this folder, run `python3 -m http.server 8000`, and visit `http://localhost:8000/`. The store and any apps downloaded from it then work with the network switched off.
@@ -73,13 +79,13 @@ Service workers need a web address, not a file opened from disk. With Python ins
 ```
 npm install                  # acorn and Playwright, for building and testing only
 npx playwright install chromium
-npm test                     # 280 checks: syntax, bundles, layout, downloads, offline use, privacy, Vault
+npm test                     # 310 checks: syntax, design system, bundles, layout, downloads, offline use, privacy, Vault, zip unpacking
 BROWSER=webkit npm test      # the same in WebKit (Safari's engine), or BROWSER=firefox
 npm run build                # rebuild bundles, screenshots and the offline file list
 node tools/check.mjs https://app.example/   # rate an app for each group of devices
 ```
 
-The store is `index.html` and Vault is `apps-src/vault/index.html`, both plain ES5 JavaScript with no framework or build step, so that Safari 12 can run every line. `sw.js` provides offline use. `tools/bundles.json` pins every outside app to a commit, with its exclusions, patches and licence components. [docs/MAINTAINING.md](docs/MAINTAINING.md) explains how the parts fit together and how to make a release. GitHub runs the tests in Chromium, WebKit and Firefox on every change.
+The store is `index.html` and Vault is `apps-src/vault/index.html`, both styled only by `ui/shelf.css` and written in plain ES5 JavaScript with no framework or build step, so that Safari 12 can run every line. `sw.js` provides offline use. `tools/bundles.json` pins every outside app to a commit, with its exclusions, patches and licence components. [docs/MAINTAINING.md](docs/MAINTAINING.md) explains how the parts fit together and how to make a release. GitHub runs the tests in Chromium, WebKit and Firefox on every change.
 
 ## Licence and credits
 

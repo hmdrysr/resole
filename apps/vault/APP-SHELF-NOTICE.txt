@@ -9,4 +9,4 @@ No changes were made to the original files.
 
 Files left out of this copy: repository housekeeping files (names starting with a dot).
 
-Files added by App Shelf: THIRD-PARTY-NOTICES.txt, this notice, bundle.json, LICENCES/Apache-2.0.txt.
+Files added by App Shelf: THIRD-PARTY-NOTICES.txt, this notice, bundle.json, shelf.css, LICENCES/Apache-2.0.txt.

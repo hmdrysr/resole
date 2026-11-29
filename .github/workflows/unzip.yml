@@ -1,0 +1,53 @@
+# Unpack uploaded zips.
+# Upload a .zip to the top of this repository (Add file, then Upload files) and this workflow
+# extracts it into the repository, commits the result and removes the zip. If the zip holds a
+# single top-level folder (such as app-shelf/), that folder's contents are used.
+#
+# Safety: entries with absolute paths, "..", symbolic links or a total size over 300 MB are
+# refused, and nothing is extracted from such a zip. Existing files are overwritten by newer
+# copies but never deleted.
+#
+# Workflow files: GitHub does not let this workflow's own token change files in
+# .github/workflows. Changed workflow files in a zip are therefore skipped and listed in the
+# run summary, unless a repository secret named UNZIP_TOKEN holds a fine-grained personal access
+# token with "Contents" and "Workflows" write access to this repository.
+name: Unpack uploaded zip
+on:
+  push:
+    branches: [main]
+    paths: ["*.zip"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: unpack-zip
+  cancel-in-progress: false
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.UNZIP_TOKEN || github.token }}
+      - name: Extract, check and copy
+        id: unpack
+        env:
+          HAVE_WORKFLOW_TOKEN: ${{ secrets.UNZIP_TOKEN != '' }}
+        run: |
+          python3 tools/unpack_zip.py
+      - name: Commit
+        if: steps.unpack.outputs.unpacked != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
+          git commit -m "Unpack ${{ steps.unpack.outputs.unpacked }} (automatic)"
+          git push
+      - name: Ask GitHub Pages to rebuild
+        if: steps.unpack.outputs.unpacked != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null && echo "Pages rebuild requested."

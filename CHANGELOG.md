@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.5.0 (2026-11-30)
+
+Requested: a pristine, uniform interface across the whole project, including Vault, rather than patchwork that has to be fixed page by page; the writing standards maintained throughout; and a GitHub workflow that unpacks any uploaded zip automatically.
+
+What was wrong: the store and Vault each had their own styles. Their backgrounds, navigation bars, settings buttons (a person icon in the store, a word in Vault), section headings, buttons and confirmations differed, and a few pages carried styles of their own.
+
+Changes:
+- Shelf UI (`ui/shelf.css`), one design system for the whole project. Every colour, size and spacing is a token defined once, with a dark-mode set. There is one set of components: navigation bar, large title with round buttons, sections, grouped lists and cells, fields, toggles, buttons, pill buttons, timer rings, messages, empty states, action sheet, toast and app icons. The store and Vault were rebuilt from these components and contain no styles of their own; Vault ships the identical file.
+- Uniform behaviour. Settings is a gear in both apps, in the same place. Both use the same navigation bar with Back on the left, and every destructive action (deleting a download, removing an app, deleting an account, turning off the passcode) confirms in the same action sheet. Settings pages share one layout, with section labels, cells, values and footnotes. Store Settings, formerly Account, was renamed and regrouped to match Vault's.
+- Vault's list page uses the same title row as the store, with a pencil for editing, a gear and a plus sign. Its lock screen uses the shared icon and field. Vault is now version 1.1.
+- Language. Every button label uses Title Case, and messages use sentence case. On-screen text uses typographic apostrophes. Remaining uses of "phone" that meant any device became "device". App descriptions now follow one grammatical form, and subtitles are noun phrases. Wording was made plainer in several messages.
+- Automatic unpacking. `.github/workflows/unzip.yml`, with the logic in `tools/unpack_zip.py`, unpacks a zip uploaded to the top of the repository, removes the zip and asks GitHub Pages to rebuild. It refuses unsafe zips whole, never deletes files, and skips changed workflow files unless an `UNZIP_TOKEN` secret allows it to change them.
+- Tests: Shelf UI keeps colours to tokens; neither app has styles of its own; Vault ships the same Shelf UI file; computed styles of thirteen shared parts match between the store and Vault; and unpacking handles a nested folder, workflow files, a path that escapes the repository and a symbolic link.
+
+Verification limits: 310 checks pass in Chromium. The unpacking script was tested locally with crafted zips; the workflow itself has not yet run on GitHub. WebKit and Firefox runs had not been seen at release. Nothing has been tried on a real device.
+
 ## 1.4.0 (2026-11-30)
 
 Requested: a better authenticator, built on reliable open-source work, designed like a native iOS app, extremely clean, with one-tap copying, nothing overlapping, and as simple as Google Authenticator; named Vault, with a white key on black as its icon; descriptions, images and documents updated to match, and the user's writing standards applied throughout.

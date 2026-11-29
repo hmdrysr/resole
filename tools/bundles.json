@@ -2,7 +2,7 @@
   {
     "id": "vault",
     "local": "apps-src/vault",
-    "versionName": "1.0",
+    "versionName": "1.1",
     "entry": "index.html",
     "icon": "icons/icon-180.png",
     "exclude": [],
@@ -10,7 +10,7 @@
     "components": [
       {
         "name": "Vault",
-        "files": "index.html, manifest.webmanifest, icons/",
+        "files": "index.html, shelf.css (Shelf UI), manifest.webmanifest, icons/",
         "licence": "MIT",
         "copyright": "Copyright (c) 2026 Hamid Yasir & Co."
       },
@@ -22,6 +22,10 @@
       }
     ],
     "addFiles": [
+      {
+        "from": "ui/shelf.css",
+        "to": "shelf.css"
+      },
       {
         "from": "licences/Apache-2.0.txt",
         "to": "LICENCES/Apache-2.0.txt"

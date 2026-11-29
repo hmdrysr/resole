@@ -74,7 +74,7 @@ async function overflow(page) {
       if (el.closest(".strip, .shots, #runner, .hidden")) return; // deliberate sideways scrollers, hidden runner
       const r = el.getBoundingClientRect(); if (r.width && r.right > w + 1 && getComputedStyle(el).position !== "fixed") bad.push(el.tagName + "." + el.className + " right=" + Math.round(r.right));
     });
-    document.querySelectorAll("button, a.btn, a.link-row, input, select").forEach((el) => {
+    document.querySelectorAll("button, a.btn, a.cell, input, select").forEach((el) => {
       if (el.closest(".hidden")) return;
       const r = el.getBoundingClientRect(); if (r.height && r.height < 43.5 && el.type !== "checkbox" && el.type !== "radio") bad.push("small tap target " + el.tagName + " " + (el.id || el.textContent.trim().slice(0, 20)) + " h=" + r.height);
     });
@@ -87,9 +87,9 @@ const keyOf = (page, url) => page.evaluate((u) => window.AppShelf.normUrl(u), ur
 const gauthUrl = cat.apps.find((a) => a.id === "gauth").url;
 async function getApp(page, id, url) {
   const k = await keyOf(page, url);
-  await go(page, "#/app/" + encodeURIComponent(k)); await page.waitForSelector(".hero .get");
-  await page.click(".hero .get"); await page.waitForFunction((i) => { const d = JSON.parse(localStorage.getItem("appshelf.data.v1") || "{}"); return d.installed && d.installed[i]; }, id, { timeout: 30000 });
-  await page.waitForFunction(() => document.querySelector(".hero .get .pill") && document.querySelector(".hero .get .pill").textContent === "OPEN");
+  await go(page, "#/app/" + encodeURIComponent(k)); await page.waitForSelector(".hero .pill-btn");
+  await page.click(".hero .pill-btn"); await page.waitForFunction((i) => { const d = JSON.parse(localStorage.getItem("appshelf.data.v1") || "{}"); return d.installed && d.installed[i]; }, id, { timeout: 30000 });
+  await page.waitForFunction(() => document.querySelector(".hero .pill-btn .pill") && document.querySelector(".hero .pill-btn .pill").textContent === "OPEN");
   return k;
 }
 
@@ -99,13 +99,13 @@ for (const width of [320, 360, 390, 768, 1280]) {
   const page = await newPage(ctx, width);
   await page.goto(BASE); await page.waitForSelector(".card");
   const k = await getApp(page, "gauth", gauthUrl);
-  for (const h of ["#/today", "#/games", "#/apps", "#/updates", "#/search", "#/app/" + encodeURIComponent(k), "#/account", "#/lists", "#/backup", "#/log", "#/removed", "#/legal", "#/add", "#/report/" + encodeURIComponent(k), "#/home/" + encodeURIComponent(k), "#/uninstall/gauth"]) {
+  for (const h of ["#/today", "#/games", "#/apps", "#/updates", "#/search", "#/app/" + encodeURIComponent(k), "#/settings", "#/lists", "#/backup", "#/log", "#/removed", "#/legal", "#/settings", "#/add", "#/report/" + encodeURIComponent(k), "#/home/" + encodeURIComponent(k), "#/uninstall/gauth"]) {
     await go(page, h); await page.waitForTimeout(120);
     const bad = await overflow(page);
     ok(bad.length === 0, `layout ${width}px ${h}: ${bad.slice(0, 3).join("; ")}`);
   }
   await go(page, "#/run/" + encodeURIComponent(k)); await page.waitForTimeout(300);
-  const rb = await page.evaluate(() => { const r = document.querySelector("#runner .rbar").getBoundingClientRect(); return r.right <= window.innerWidth + 1; });
+  const rb = await page.evaluate(() => { const r = document.querySelector("#runner .bar").getBoundingClientRect(); return r.right <= window.innerWidth + 1; });
   ok(rb, `runner bar fits at ${width}px`);
   ok(page.errors.length === 0, `no script errors at ${width}px: ${page.errors.join("; ")}`);
   await ctx.close();
@@ -117,10 +117,10 @@ for (const width of [320, 360, 390, 768, 1280]) {
   const page = await newPage(ctx);
   await page.goto(BASE); await page.waitForSelector(".card");
   ok((await page.locator(".card").count()) === cat.today.length, "Today shows every story");
-  await page.click("[data-tab=games]"); await page.waitForFunction(() => document.querySelector("h1.big").textContent === "Games");
+  await page.click("[data-tab=games]"); await page.waitForFunction(() => document.querySelector("h1.title-large").textContent === "Games");
   const games = cat.apps.filter((a) => a.category === "Games").length;
   ok((await page.locator(".app-row").count()) === games, "Games tab lists games only");
-  await page.click("[data-tab=apps]"); await page.waitForFunction(() => document.querySelector("h1.big").textContent === "Apps");
+  await page.click("[data-tab=apps]"); await page.waitForFunction(() => document.querySelector("h1.title-large").textContent === "Apps");
   ok((await page.locator(".app-row").count()) === cat.apps.length - games, "Apps tab lists the rest");
   ok((await page.textContent("#view")).includes("Needs a connection") && (await page.textContent("#view")).includes("Online only"), "online-only app marked as such");
   await page.click("[data-tab=search]"); await page.fill("#q", "password"); await page.waitForSelector(".app-row");
@@ -129,21 +129,21 @@ for (const width of [320, 360, 390, 768, 1280]) {
 
   async function fillAdd(name, url) { await go(page, "#/add"); await page.waitForSelector("#f-name"); await page.fill("#f-name", name); await page.fill("#f-url", url); await page.fill("#f-summary", "Test entry"); }
   await fillAdd("Plain Site", "http://plain.example.org/"); await page.click("button[type=submit]");
-  ok(await page.isVisible(".msg.bad"), "http address rejected");
+  ok(await page.isVisible(".msg-bad"), "http address rejected");
   await go(page, "#/today"); await fillAdd("Copy of GAuth", gauthUrl + "index.html"); await page.click("button[type=submit]");
-  ok((await page.textContent(".msg.bad")).includes("already listed"), "duplicate address blocked even with index.html added");
+  ok((await page.textContent(".msg-bad")).includes("already listed"), "duplicate address blocked even with index.html added");
   await go(page, "#/today"); await fillAdd("KeeWebb", "https://keewebb.example.org/"); await page.click("button[type=submit]");
   ok((await page.textContent("#f-dupe")).includes("similar name"), "similar name warned");
   ok((await stored(page)) === null, "nothing saved before the similar-name confirmation");
   await page.click("button[type=submit]"); await page.waitForSelector(".hero");
   let d = await stored(page);
   ok(d.apps.length === 1 && d.log[0].action === "add", "app added and logged after confirmation");
-  ok((await page.textContent(".hero .get")).includes("OPEN") && (await page.textContent(".hero .get")).includes("Online only"), "own entries open online");
+  ok((await page.textContent(".hero .pill-btn")).includes("OPEN") && (await page.textContent(".hero .pill-btn")).includes("Online only"), "own entries open online");
   const id = d.apps[0].id;
   await go(page, "#/edit/" + id); await page.waitForSelector("#f-summary"); await page.fill("#f-summary", "Changed summary"); await page.fill("#f-reason", "typo"); await page.click("button[type=submit]"); await page.waitForSelector(".hero");
   d = await stored(page); const edit = d.log.find((l) => l.action === "edit");
   ok(edit && edit.before.summary === "Test entry" && edit.after.summary === "Changed summary" && edit.reason === "typo", "edit logged with before, after and reason (no repeated similar-name question)");
-  await go(page, "#/delete/" + id); await page.waitForSelector("#go"); await page.fill("#reason", "testing"); await page.click("#go"); await page.waitForTimeout(150);
+  await go(page, "#/delete/" + id); await page.waitForSelector("#go"); await page.fill("#reason", "testing"); await page.click("#go"); await page.click("#sheet .sheet-btn.destructive"); await page.waitForTimeout(150);
   d = await stored(page); ok(d.apps[0].deleted === true && d.apps.length === 1, "remove keeps the record");
   await go(page, "#/apps"); ok(!(await page.textContent("#view")).includes("KeeWebb"), "removed app hidden");
   await go(page, "#/removed"); await page.click("[data-restore]"); await page.waitForTimeout(100);
@@ -158,7 +158,7 @@ for (const width of [320, 360, 390, 768, 1280]) {
   // Independent list via the real button (routed to a stand-in https host).
   await page.route("https://lists.example/**", async (r) => { const p = new URL(r.request().url()).pathname; const body = other[p]; await r.fulfill(body ? { status: 200, body, headers: { "access-control-allow-origin": "*", "content-type": "application/json" } } : { status: 404, body: "no" }); });
   await go(page, "#/lists"); await page.waitForSelector("#src");
-  await page.fill("#src", "http://lists.example/list.json"); await page.click("#addsrc"); ok(await page.isVisible(".msg.bad"), "non-https list refused");
+  await page.fill("#src", "http://lists.example/list.json"); await page.click("#addsrc"); ok(await page.isVisible(".msg-bad"), "non-https list refused");
   await page.fill("#src", "https://lists.example/bad.json"); await page.click("#addsrc"); await page.waitForFunction(() => document.body.textContent.includes("not an App Shelf list"));
   ok(true, "invalid list refused with a plain reason");
   await page.fill("#src", "https://lists.example/list.json"); await page.click("#addsrc"); await page.waitForFunction(() => document.body.textContent.includes("Neighbour"));
@@ -173,19 +173,19 @@ for (const width of [320, 360, 390, 768, 1280]) {
   await p2.goto(BASE + "#/backup"); await p2.waitForSelector("#in");
   await p2.fill("#in", backup); await p2.click("#prev");
   ok((await p2.textContent("#pv")).includes("Will add 1 apps, 1 lists and 1 reports"), "backup preview counts");
-  await p2.click("#apply"); await p2.waitForSelector(".top");
+  await p2.click("#apply"); await p2.waitForSelector(".title-row");
   const d2 = await stored(p2), d1 = await stored(page);
   ok(JSON.stringify(d2.apps) === JSON.stringify(d1.apps) && JSON.stringify(d2.reports) === JSON.stringify(d1.reports) && d2.sources.length === 1, "restored data matches exactly");
   await go(p2, "#/backup"); await p2.waitForSelector("#in"); await p2.fill("#in", backup); await p2.click("#prev");
   ok((await p2.textContent("#pv")).includes("Will add 0 apps") && !(await p2.isVisible("#apply")), "second merge adds nothing");
-  await p2.fill("#in", "{not json"); await p2.click("#prev"); ok(await p2.isVisible(".msg.bad"), "bad backup text refused");
+  await p2.fill("#in", "{not json"); await p2.click("#prev"); ok(await p2.isVisible(".msg-bad"), "bad backup text refused");
 
   // Two windows: the stale one cannot overwrite.
   const pA = await newPage(ctx2), pB = await newPage(ctx2);
   await pA.goto(BASE + "#/add"); await pB.goto(BASE + "#/add"); await pA.waitForSelector("#f-name"); await pB.waitForSelector("#f-name");
   await pA.fill("#f-name", "Window A"); await pA.fill("#f-url", "https://a.example.org/"); await pA.click("button[type=submit]"); await pA.waitForSelector(".hero");
   await pB.fill("#f-name", "Window B"); await pB.fill("#f-url", "https://b.example.org/"); await pB.click("button[type=submit]");
-  ok((await pB.textContent(".msg.bad")).includes("another window"), "stale window blocked");
+  ok((await pB.textContent(".msg-bad")).includes("another window"), "stale window blocked");
   const d3 = await stored(pA); ok(d3.apps.some((a) => a.name === "Window A") && !d3.apps.some((a) => a.name === "Window B"), "first window's change kept");
 
   // Injected storage failure leaves everything as it was.
@@ -193,12 +193,12 @@ for (const width of [320, 360, 390, 768, 1280]) {
   const before = await pA.evaluate(() => localStorage.getItem("appshelf.data.v1"));
   await pA.evaluate(() => { const real = window.__realSet = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === "appshelf.data.v1") throw new Error("QuotaExceededError"); return real.call(this, k, v); }; });
   await go(pA, "#/add"); await pA.waitForSelector("#f-name"); await pA.fill("#f-name", "Should Fail"); await pA.fill("#f-url", "https://fail.example.org/"); await pA.click("button[type=submit]");
-  ok((await pA.textContent(".msg.bad")).includes("Nothing was changed"), "storage failure reported");
+  ok((await pA.textContent(".msg-bad")).includes("Nothing was changed"), "storage failure reported");
   ok((await pA.evaluate(() => localStorage.getItem("appshelf.data.v1"))) === before, "storage unchanged after failure");
 
   // Damaged data: last good copy restored, damage quarantined.
   await pA.evaluate(() => { Storage.prototype.setItem = window.__realSet; localStorage.setItem("appshelf.data.v1.prev", localStorage.getItem("appshelf.data.v1")); localStorage.setItem("appshelf.data.v1", "{broken"); });
-  await pA.goto(BASE + "#/today"); await pA.reload(); await pA.waitForSelector(".top");
+  await pA.goto(BASE + "#/today"); await pA.reload(); await pA.waitForSelector(".title-row");
   ok((await pA.textContent("#view")).includes("last good copy was restored"), "damage reported");
   ok((await pA.evaluate(() => Object.keys(localStorage))).some((k) => k.startsWith("appshelf.quarantine.")), "damaged copy quarantined");
   ok((await stored(pA)).apps.some((a) => a.name === "Window A"), "data recovered from last good copy");
@@ -224,9 +224,9 @@ for (const width of [320, 360, 390, 768, 1280]) {
   // A tampered file must fail the checksum and leave nothing installed.
   await page.route("**/apps/gauth/js/main.js?appshelf-dl=*", async (r) => { const res = await r.fetch(); const body = (await res.text()).replace("function", "functio "); await r.fulfill({ status: 200, body, headers: { "content-type": "text/javascript" } }); });
   const k = await keyOf(page, gauthUrl);
-  await go(page, "#/app/" + encodeURIComponent(k)); await page.waitForSelector(".hero .get"); await page.click(".hero .get");
-  await page.waitForSelector(".msg.bad", { timeout: 30000 });
-  ok((await page.textContent(".msg.bad")).includes("checksum") || (await page.textContent(".msg.bad")).includes("wrong size"), "tampered file refused");
+  await go(page, "#/app/" + encodeURIComponent(k)); await page.waitForSelector(".hero .pill-btn"); await page.click(".hero .pill-btn");
+  await page.waitForSelector(".msg-bad", { timeout: 30000 });
+  ok((await page.textContent(".msg-bad")).includes("checksum") || (await page.textContent(".msg-bad")).includes("wrong size"), "tampered file refused");
   ok(!((await stored(page)) || { installed: {} }).installed.gauth, "nothing recorded as installed after a failed download");
   ok((await page.evaluate(() => caches.keys())).filter((n) => n.indexOf("appshelf-app-") === 0).length === 0, "no partial download left behind");
   await page.unroute("**/apps/gauth/js/main.js?appshelf-dl=*");
@@ -240,7 +240,7 @@ for (const width of [320, 360, 390, 768, 1280]) {
   ok(names.includes("appshelf-app-gauth@" + bundle.version) && !names.some((n) => n.includes("tmp")), "download stored under its version; temporary copy removed");
 
   // Open runs it inside App Shelf.
-  await page.click(".hero .get"); await page.waitForSelector("#runner:not(.hidden)");
+  await page.click(".hero .pill-btn"); await page.waitForSelector("#runner:not(.hidden)");
   const frame = page.frameLocator("#run-frame");
   await frame.locator("body").waitFor(); ok((await frame.locator("body").textContent()).includes("One-time passwords"), "downloaded app runs in the store");
   await page.click("#run-done"); ok(await page.isHidden("#runner"), "Done closes the app");
@@ -248,10 +248,10 @@ for (const width of [320, 360, 390, 768, 1280]) {
   // An update: pretend the phone holds an older version.
   await page.evaluate((v) => caches.open("appshelf-app-gauth@" + v).then((src) => caches.open("appshelf-app-gauth@old").then((dst) => src.keys().then((ks) => Promise.all(ks.map((r) => src.match(r).then((res) => dst.put(r, res)))))))
     .then(() => { const d = JSON.parse(localStorage.getItem("appshelf.data.v1")); d.installed.gauth.version = "old"; const t = JSON.stringify(d); localStorage.setItem("appshelf.data.v1", t); }), bundle.version);
-  await page.goto(BASE + "#/updates"); await page.reload(); await page.waitForFunction(() => document.querySelector("#upd-label .badge-dot"));
+  await page.goto(BASE + "#/updates"); await page.reload(); await page.waitForFunction(() => document.querySelector("#upd-label .badge-count"));
   ok((await page.textContent("#view")).includes("UPDATE"), "update offered and badge shown");
   ok(!(await page.evaluate(() => caches.keys())).includes("appshelf-app-gauth@" + bundle.version), "copy not matching the record cleaned up on start");
-  await page.click(".app-row .get"); await page.waitForFunction((v) => JSON.parse(localStorage.getItem("appshelf.data.v1")).installed.gauth.version === v, bundle.version, { timeout: 30000 });
+  await page.click(".app-row .pill-btn"); await page.waitForFunction((v) => JSON.parse(localStorage.getItem("appshelf.data.v1")).installed.gauth.version === v, bundle.version, { timeout: 30000 });
   await page.waitForTimeout(300);
   const after = await page.evaluate(() => caches.keys());
   ok(after.includes("appshelf-app-gauth@" + bundle.version) && !after.includes("appshelf-app-gauth@old"), "update replaces the old copy only after the new one is complete");
@@ -259,9 +259,9 @@ for (const width of [320, 360, 390, 768, 1280]) {
 
   // Damaged download: missing files are detected on start and offered for repair.
   await page.evaluate((v) => caches.open("appshelf-app-gauth@" + v).then((c) => c.keys().then((ks) => Promise.all(ks.slice(0, 3).map((r) => c.delete(r))))), bundle.version);
-  await page.goto(BASE + "#/app/" + encodeURIComponent(k)); await page.reload(); await page.waitForFunction(() => document.querySelector(".hero .get .pill") && document.querySelector(".hero .get .pill").textContent === "REPAIR");
+  await page.goto(BASE + "#/app/" + encodeURIComponent(k)); await page.reload(); await page.waitForFunction(() => document.querySelector(".hero .pill-btn .pill") && document.querySelector(".hero .pill-btn .pill").textContent === "REPAIR");
   ok(true, "damaged download detected and offered for repair");
-  await page.click(".hero .get"); await page.waitForFunction(() => document.querySelector(".hero .get .pill") && document.querySelector(".hero .get .pill").textContent === "OPEN", null, { timeout: 30000 });
+  await page.click(".hero .pill-btn"); await page.waitForFunction(() => document.querySelector(".hero .pill-btn .pill") && document.querySelector(".hero .pill-btn .pill").textContent === "OPEN", null, { timeout: 30000 });
   ok(true, "repair restores the download");
 
   // Interrupted download: journal and temporary cache are cleaned up on start.
@@ -272,7 +272,7 @@ for (const width of [320, 360, 390, 768, 1280]) {
 
   // Delete keeps the app's own data.
   await page.evaluate(() => localStorage.setItem("gauth-test-key", "secret"));
-  await go(page, "#/uninstall/gauth"); await page.waitForSelector("#go"); await page.fill("#reason", "space"); await page.click("#go");
+  await go(page, "#/uninstall/gauth"); await page.waitForSelector("#go"); await page.fill("#reason", "space"); await page.click("#go"); await page.click("#sheet .sheet-btn.destructive");
   await page.waitForFunction(() => !JSON.parse(localStorage.getItem("appshelf.data.v1")).installed.gauth);
   await page.waitForTimeout(200);
   ok(!(await page.evaluate(() => caches.keys())).some((n) => n.indexOf("appshelf-app-gauth@") === 0), "delete removes the downloaded files");
@@ -334,11 +334,11 @@ for (const width of [320, 360, 390, 768, 1280]) {
   await page.click("#inst-hide"); await page.reload(); await page.waitForSelector(".card");
   ok(!(await page.isVisible(".install")), "Not Now hides the install offer for good");
   // Keyboard: Enter on Get downloads; Escape closes a running app.
-  await go(page, "#/app/" + encodeURIComponent(await keyOf(page, cat.apps.find((a) => a.id === "2048").url))); await page.waitForSelector(".hero .get");
-  await page.focus(".hero .get"); await page.keyboard.press("Enter");
-  await page.waitForFunction(() => document.querySelector(".hero .get .pill") && document.querySelector(".hero .get .pill").textContent === "OPEN", null, { timeout: 30000 });
+  await go(page, "#/app/" + encodeURIComponent(await keyOf(page, cat.apps.find((a) => a.id === "2048").url))); await page.waitForSelector(".hero .pill-btn");
+  await page.focus(".hero .pill-btn"); await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.querySelector(".hero .pill-btn .pill") && document.querySelector(".hero .pill-btn .pill").textContent === "OPEN", null, { timeout: 30000 });
   ok(true, "keyboard Enter on Get downloads the app");
-  await page.focus(".hero .get"); await page.keyboard.press("Enter"); await page.waitForSelector("#runner:not(.hidden)");
+  await page.focus(".hero .pill-btn"); await page.keyboard.press("Enter"); await page.waitForSelector("#runner:not(.hidden)");
   await page.keyboard.press("Escape"); await page.waitForTimeout(150);
   ok(await page.isHidden("#runner"), "Escape closes a running app");
   ok(page.errors.length === 0, "no script errors in device tests: " + page.errors.join("; "));
@@ -403,7 +403,7 @@ for (const doc of ["README.md", "USER-MANUAL.md", "SECURITY.md", "PRIVACY.md", "
   const ctx = await browser.newContext({ serviceWorkers: "block" });
   if (ENGINE === "chromium") await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE.replace(/\/$/, "") });
   const page = await newPage(ctx);
-  await page.goto(VAULT); await page.waitForSelector("h1.large");
+  await page.goto(VAULT); await page.waitForSelector("h1.title-large");
 
   // RFC 4226 (HOTP) and RFC 6238 (TOTP) reference vectors, for all three hash functions.
   const vec = await page.evaluate(() => {
@@ -426,18 +426,18 @@ for (const doc of ["README.md", "USER-MANUAL.md", "SECURITY.md", "PRIVACY.md", "
   // Add by setup key; the shown code matches Node's own HMAC.
   await page.click("[data-act=add] >> nth=0"); await page.click("#sheet button:has-text('Enter Setup Key')");
   await page.fill("#m-iss", "Example Bank"); await page.fill("#m-acc", "name@example.com"); await page.fill("#m-key", "JBSW Y3DP"); await page.click("#m-save");
-  ok(await page.isVisible(".msg.bad"), "a too-short setup key is refused");
+  ok(await page.isVisible(".msg-bad"), "a too-short setup key is refused");
   await page.fill("#m-key", "jbsw y3dp ehpk 3pxp jbsw y3dp"); await page.click("#m-save"); await page.waitForSelector(".acct");
-  const shown = (await page.textContent(".acct .code")).replace(/\s/g, ""), t = Date.now() / 1000;
+  const shown = (await page.textContent(".acct .acct-code")).replace(/\s/g, ""), t = Date.now() / 1000;
   ok(shown === refTotp("JBSWY3DPEHPK3PXPJBSWY3DP", t) || shown === refTotp("JBSWY3DPEHPK3PXPJBSWY3DP", t - 1), "the code shown matches an independent calculation");
   // One tap copies.
-  await page.click(".acct"); await page.waitForSelector(".copied");
+  await page.click(".acct"); await page.waitForSelector(".acct-copied");
   if (ENGINE === "chromium") ok((await page.evaluate(() => navigator.clipboard.readText())).length === 6, "one tap copies the code to the clipboard");
   ok(true, "Copied is shown after a successful copy");
   // The same key cannot be added twice.
   await page.click("[data-act=add] >> nth=0"); await page.click("#sheet button:has-text('Enter Setup Key')");
   await page.fill("#m-iss", "Other"); await page.fill("#m-key", "JBSWY3DPEHPK3PXPJBSWY3DP"); await page.click("#m-save");
-  ok((await page.textContent(".msg.bad")).includes("already in Vault"), "a duplicate key is refused");
+  ok((await page.textContent(".msg-bad")).includes("already in Vault"), "a duplicate key is refused");
   await page.click("[data-act=back]");
 
   // Add from photos of QR codes: a setup code, a Google Authenticator transfer and a wrong code.
@@ -451,14 +451,14 @@ for (const doc of ["README.md", "USER-MANUAL.md", "SECURITY.md", "PRIVACY.md", "
   ok((await page.locator(".acct").count()) === 4, "four accounts after adding by key and by QR photos");
   await page.click("[data-act=add] >> nth=0");
   const [ch2] = await Promise.all([page.waitForEvent("filechooser"), page.click("#sheet button:has-text('Choose Photo')")]);
-  await ch2.setFiles(path.join(ROOT, "tests/fixtures/not-otp-qr.png")); await page.waitForSelector(".msg.bad");
-  ok((await page.textContent(".msg.bad")).includes("not a two-factor setup code"), "a QR code that is not a setup code is explained");
+  await ch2.setFiles(path.join(ROOT, "tests/fixtures/not-otp-qr.png")); await page.waitForSelector(".msg-bad");
+  ok((await page.textContent(".msg-bad")).includes("not a two-factor setup code"), "a QR code that is not a setup code is explained");
 
   // Edit, delete, restore, all logged.
   await page.click("[data-act=edit]"); await page.click(".acct >> nth=0"); await page.waitForSelector("#e-iss");
   await page.fill("#e-iss", "Example Bank Renamed"); await page.fill("#e-why", "new name"); await page.click("#e-save"); await page.waitForSelector(".acct");
   ok((await page.textContent("#accts")).includes("Example Bank Renamed"), "rename saved");
-  await page.click(".acct >> nth=0"); await page.waitForSelector("#e-del"); await page.click("#e-del"); await page.click("#sheet button.danger"); await page.waitForSelector(".acct");
+  await page.click(".acct >> nth=0"); await page.waitForSelector("#e-del"); await page.click("#e-del"); await page.click("#sheet .sheet-btn.destructive"); await page.waitForSelector(".acct");
   ok((await page.locator(".acct").count()) === 3, "delete removes the account from the list");
   await page.click("[data-act=edit]"); await page.click("[data-act=settings]"); await page.click("[data-act=deleted]"); await page.click("[data-restore]"); await page.waitForTimeout(200);
   await page.click("[data-act=back]"); await page.click("[data-act=log]");
@@ -475,10 +475,10 @@ for (const doc of ["README.md", "USER-MANUAL.md", "SECURITY.md", "PRIVACY.md", "
       const w = window.innerWidth, out = [];
       if (document.documentElement.scrollWidth > w) out.push("sideways scroll");
       document.querySelectorAll(".acct").forEach((row) => {
-        const a = row.querySelector(".info").getBoundingClientRect(), b = row.querySelector(".side").getBoundingClientRect(), r = row.getBoundingClientRect();
+        const a = row.querySelector(".acct-main").getBoundingClientRect(), b = row.querySelector(".acct-side").getBoundingClientRect(), r = row.getBoundingClientRect();
         if (a.right > b.left + 0.5) out.push("text runs into the timer");
         if (r.right > w + 1) out.push("row off screen");
-        row.querySelectorAll(".iss, .who, .code").forEach((el) => { const e = el.getBoundingClientRect(); if (e.right > b.left + 0.5) out.push(el.className + " overlaps"); });
+        row.querySelectorAll(".acct-issuer, .acct-name, .acct-code").forEach((el) => { const e = el.getBoundingClientRect(); if (e.right > b.left + 0.5) out.push(el.className + " overlaps"); });
       });
       document.querySelectorAll("button, .acct").forEach((el) => { const r = el.getBoundingClientRect(); if (r.height && r.height < 43.5 && !el.closest("#sheet.hidden")) out.push("small target " + el.textContent.trim().slice(0, 12)); });
       return out;
@@ -498,9 +498,9 @@ for (const doc of ["README.md", "USER-MANUAL.md", "SECURITY.md", "PRIVACY.md", "
   ok(!encBackup.includes(secrets[0]) && JSON.parse(encBackup).encrypted === true, "encrypted backup does not contain any setup key in readable form");
   for (const [text, pw, what] of [[encBackup, "correct horse", "encrypted Vault backup"], [aegis, "", "Aegis export"]]) {
     const c2 = await browser.newContext({ serviceWorkers: "block" }), p2 = await newPage(c2);
-    await p2.goto(VAULT); await p2.waitForSelector("h1.large"); await p2.click("[data-act=settings]"); await p2.click("[data-act=import]");
+    await p2.goto(VAULT); await p2.waitForSelector("h1.title-large"); await p2.click("[data-act=settings]"); await p2.click("[data-act=import]");
     await p2.fill("#i-txt", text); await p2.click("#i-go");
-    if (pw) { await p2.waitForSelector("#i-pwf:not(.hidden)"); await p2.fill("#i-pw", "wrong"); await p2.click("#i-go"); await p2.waitForSelector(".msg.bad"); ok((await p2.textContent(".msg.bad")).includes("Wrong password"), "wrong backup password refused"); await p2.fill("#i-pw", pw); await p2.click("#i-go"); }
+    if (pw) { await p2.waitForSelector("#i-pwf:not(.hidden)"); await p2.fill("#i-pw", "wrong"); await p2.click("#i-go"); await p2.waitForSelector(".msg-bad"); ok((await p2.textContent(".msg-bad")).includes("Wrong password"), "wrong backup password refused"); await p2.fill("#i-pw", pw); await p2.click("#i-go"); }
     await p2.waitForSelector("#i-add"); await p2.click("#i-add"); await p2.waitForSelector(".acct");
     const got = await p2.evaluate(() => JSON.parse(localStorage.getItem("vault.data.v1")).accounts.map((a) => a.secret).sort());
     ok(JSON.stringify(got) === JSON.stringify(secrets), what + " restores every account exactly");
@@ -512,7 +512,7 @@ for (const doc of ["README.md", "USER-MANUAL.md", "SECURITY.md", "PRIVACY.md", "
 
   // Passcode: accounts stored encrypted, lock screen, wrong passcode, lockout, turning it off.
   await page.goto(VAULT); await page.waitForSelector(".acct"); await page.click("[data-act=settings]"); await page.click("[data-act=passcode]");
-  await page.fill("#p1", "abc12"); await page.fill("#p2", "abc12"); await page.click("#p-go"); ok(await page.isVisible(".msg.bad"), "short passcode refused");
+  await page.fill("#p1", "abc12"); await page.fill("#p2", "abc12"); await page.click("#p-go"); ok(await page.isVisible(".msg-bad"), "short passcode refused");
   await page.fill("#p1", "secret-pass"); await page.fill("#p2", "secret-pass"); await page.click("#p-go"); await page.waitForSelector("text=Passcode on", { timeout: 15000 });
   const stored = await page.evaluate(() => localStorage.getItem("vault.data.v1"));
   ok(JSON.parse(stored).locked === true && !secrets.some((sct) => stored.includes(sct)) && !stored.includes("Example"), "with a passcode, no key or name is stored in readable form");
@@ -524,8 +524,8 @@ for (const doc of ["README.md", "USER-MANUAL.md", "SECURITY.md", "PRIVACY.md", "
   await page.evaluate(() => localStorage.setItem("vault.lockout", JSON.stringify({ fails: 0, until: 0 })));
   await page.reload(); await page.fill("#lp", "secret-pass"); await page.click("#l-go"); await page.waitForSelector(".acct", { timeout: 15000 });
   ok((await page.locator(".acct").count()) === 4, "the right passcode opens Vault");
-  await page.click(".acct >> nth=1"); await page.waitForSelector(".copied"); ok(true, "copying works while encrypted");
-  await page.click("[data-act=settings]"); await page.click("[data-act=passoff]"); await page.click("#sheet button.danger"); await page.waitForTimeout(500);
+  await page.click(".acct >> nth=1"); await page.waitForSelector(".acct-copied"); ok(true, "copying works while encrypted");
+  await page.click("[data-act=settings]"); await page.click("[data-act=passoff]"); await page.click("#sheet .sheet-btn.destructive"); await page.waitForTimeout(500);
   ok(!JSON.parse(await page.evaluate(() => localStorage.getItem("vault.data.v1"))).locked, "the passcode can be turned off");
 
   // Damaged storage: the last good copy is used and the damage kept.
@@ -533,6 +533,77 @@ for (const doc of ["README.md", "USER-MANUAL.md", "SECURITY.md", "PRIVACY.md", "
   await page.reload(); await page.waitForSelector(".acct");
   ok((await page.textContent("#app")).includes("last good copy") && (await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith("vault.quarantine.")))), "damaged Vault data is recovered and the damage kept");
   ok(page.errors.length === 0, "no script errors in Vault: " + page.errors.join("; "));
+  await ctx.close();
+}
+
+// ---------- Automatic unpacking of uploaded zips (tools/unpack_zip.py) ----------
+{
+  const { execFileSync } = await import("node:child_process");
+  const os = await import("node:os"); const fsp = await import("node:fs/promises");
+  const dir = await fsp.mkdtemp(path.join(os.tmpdir(), "unpack-"));
+  const py = (code) => execFileSync("python3", ["-c", code], { cwd: dir });
+  await fsp.mkdir(path.join(dir, ".github/workflows"), { recursive: true });
+  await fsp.writeFile(path.join(dir, ".github/workflows/test.yml"), "old");
+  await fsp.writeFile(path.join(dir, "keep.txt"), "existing file");
+  py(`import zipfile
+z = zipfile.ZipFile("good.zip", "w")
+z.writestr("app-shelf/index.html", "new page")
+z.writestr("app-shelf/apps/vault/index.html", "vault")
+z.writestr("app-shelf/.github/workflows/test.yml", "new workflow")
+z.close()
+z = zipfile.ZipFile("evil.zip", "w")
+z.writestr("../outside.txt", "escape")
+z.writestr("fine.txt", "fine")
+z.close()
+z = zipfile.ZipFile("link.zip", "w")
+i = zipfile.ZipInfo("link"); i.external_attr = (0o120777 << 16); z.writestr(i, "/etc/passwd")
+z.close()`);
+  const out = execFileSync("python3", [path.join(ROOT, "tools/unpack_zip.py")], { cwd: dir }).toString();
+  const exists = async (f) => fsp.access(path.join(dir, f)).then(() => true, () => false);
+  ok((await fsp.readFile(path.join(dir, "index.html"), "utf8")) === "new page" && (await exists("apps/vault/index.html")), "a zip with one top-level folder is unpacked into the repository");
+  ok(!(await exists("good.zip")), "the unpacked zip is removed");
+  ok((await fsp.readFile(path.join(dir, "keep.txt"), "utf8")) === "existing file", "files not in the zip are left alone");
+  ok((await fsp.readFile(path.join(dir, ".github/workflows/test.yml"), "utf8")) === "old" && out.includes(".github/workflows/test.yml"), "changed workflow files are skipped and listed, as GitHub requires");
+  ok((await exists("evil.zip")) && !(await exists("fine.txt")) && !(await exists("../outside.txt")) && out.includes("unsafe path"), "a zip that tries to write outside the repository is refused whole");
+  ok((await exists("link.zip")) && !(await exists("link")) && out.includes("symbolic link"), "a zip containing a symbolic link is refused");
+  await fsp.rm(dir, { recursive: true, force: true });
+}
+
+// ---------- One design system: Shelf UI is shared, and the store and Vault look the same ----------
+{
+  const css = await readFile(path.join(ROOT, "ui/shelf.css"), "utf8");
+  const after = css.split("/* ---------- 2. Base")[1] || "";
+  ok(!/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(after), "Shelf UI: colours appear only as tokens at the top");
+  for (const [name, text] of [["store", html], ["Vault", vaultHtml]]) {
+    ok(!/<style[\s>]/i.test(text) && !/\sstyle="/.test(text) && !/\sstyle='/.test(text), name + " has no styles of its own (no <style> or style attributes)");
+  }
+  ok(html.includes('href="ui/shelf.css"') && vaultHtml.includes('href="shelf.css"'), "both apps load Shelf UI");
+  ok((await readFile(path.join(ROOT, "apps/vault/shelf.css"), "utf8")) === css, "Vault ships the same Shelf UI file as the store");
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  const a = await newPage(ctx), b = await newPage(ctx);
+  const pick = (page, sel, props) => page.evaluate(([sel, props]) => { const el = document.querySelector(sel); if (!el) return null; const cs = getComputedStyle(el); return props.map((p) => cs.getPropertyValue(p)).join(" | "); }, [sel, props]);
+  const parts = [
+    ["body", ["background-color", "font-family", "font-size", "color"]],
+    [".bar", ["background-color", "min-height", "border-bottom-color"]],
+    [".bar-btn", ["font-size", "color", "min-height"]],
+    [".bar-title", ["font-size", "font-weight"]],
+    [".section-label", ["font-size", "color", "text-transform"]],
+    [".group", ["background-color", "border-top-left-radius"]],
+    [".cell", ["min-height", "padding-left", "font-size", "border-top-color"]],
+    [".cell-chev", ["color", "font-size"]],
+    [".footnote", ["font-size", "color"]],
+  ];
+  await a.goto(BASE + "#/settings"); await a.waitForSelector(".section-label");
+  await b.goto(BASE + "apps/vault/"); await b.waitForSelector(".title-row"); await b.click("[data-act=settings]"); await b.waitForSelector(".section-label");
+  for (const [sel, props] of parts) { const x = await pick(a, sel, props), y = await pick(b, sel, props); ok(x && x === y, `store and Vault match: ${sel} (${x} / ${y})`); }
+  await a.goto(BASE + "#/apps"); await a.waitForSelector(".title-row"); await b.goto(BASE + "apps/vault/"); await b.waitForSelector(".title-row");
+  for (const [sel, props] of [[".title-large", ["font-size", "font-weight", "letter-spacing"]], [".round-btn", ["width", "height", "background-color", "color", "border-top-left-radius"]]]) {
+    const x = await pick(a, sel, props), y = await pick(b, sel, props); ok(x && x === y, `store and Vault match: ${sel}`);
+  }
+  await a.goto(BASE + "#/backup"); await a.waitForSelector(".btn"); await b.click("[data-act=settings]"); await b.click("[data-act=export]"); await b.waitForSelector(".btn");
+  for (const [sel, props] of [[".btn", ["min-height", "border-top-left-radius", "font-size", "font-weight", "background-color"]], [".field", ["padding-left", "padding-top"]], [".field > span", ["font-size", "color"]]]) {
+    const x = await pick(a, sel, props), y = await pick(b, sel, props); ok(x && x === y, `store and Vault match: ${sel}`);
+  }
   await ctx.close();
 }
 
@@ -546,7 +617,7 @@ for (const doc of ["README.md", "USER-MANUAL.md", "SECURITY.md", "PRIVACY.md", "
   await page.click("#back"); await page.waitForSelector(".app-row"); ok(page.url().endsWith("#/games"), "back returns to the tab");
   await page.goto(BASE + "#/app/" + encodeURIComponent(await keyOf(page, gauthUrl))); await page.waitForSelector(".hero");
   await page.click("#back"); await page.waitForTimeout(200); ok(page.url().startsWith(BASE), "back on a page opened directly stays in App Shelf");
-  await page.click("#acct"); await page.click("a[href='#/backup']"); await page.waitForSelector("#out");
+  await page.click("#settings-btn"); await page.click("a[href='#/backup']"); await page.waitForSelector("#out");
   await page.goBack(); await page.waitForSelector("a[href='#/backup']"); ok(true, "device back goes one page back");
   await ctx.close();
 }

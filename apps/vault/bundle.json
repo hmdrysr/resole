@@ -1,13 +1,13 @@
 {
  "id": "vault",
- "version": "1.0-bc3439f",
+ "version": "1.1-49fa27f",
  "entry": "index.html",
- "size": 381419,
+ "size": 394599,
  "files": [
   {
    "path": "APP-SHELF-NOTICE.txt",
-   "size": 454,
-   "sha256": "c48d3f21886d65b8bc08ba92fece57ecec100a553fa8d23ecdfbc33f6e702a1b"
+   "size": 465,
+   "sha256": "e14222748adba881a6eced775ddd4faa2321192a30c4f4990c3a2adfd4d7129c"
   },
   {
    "path": "LICENCES/Apache-2.0.txt",
@@ -21,8 +21,8 @@
   },
   {
    "path": "THIRD-PARTY-NOTICES.txt",
-   "size": 1612,
-   "sha256": "b58d3e5d740c7c1522d1cff77b096d4a60aae12b4a53ab12bc461db5e685c44d"
+   "size": 1634,
+   "sha256": "65f8151b0e9edb664343e4347b230df3c87e89ec27c351fd92025340b701d75b"
   },
   {
    "path": "icons/icon-180.png",
@@ -46,8 +46,8 @@
   },
   {
    "path": "index.html",
-   "size": 76572,
-   "sha256": "8d8b1a9d39d5736fc6281577524acc2938ec354985394df96244864d27604b21"
+   "size": 67785,
+   "sha256": "c6ae2bdca40d981f1a299f80cd09a15786fdac1e3333227f8a1c0b5ec26aab18"
   },
   {
    "path": "jsqr.js",
@@ -58,6 +58,11 @@
    "path": "manifest.webmanifest",
    "size": 659,
    "sha256": "cd98a5c2f3e4140909621f4c2817c0647a4b3ca1dd6989612cf78f97a912e05a"
+  },
+  {
+   "path": "shelf.css",
+   "size": 21934,
+   "sha256": "a3929b953c9af8fc89436edd5ad7dfeae09d239cddae97787bd37dff2ae8d956"
   }
  ]
 }

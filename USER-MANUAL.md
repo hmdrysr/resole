@@ -1,5 +1,7 @@
 # App Shelf user manual
 
+The store and Vault are built from the same parts and behave the same way. Each main page has a large title with round buttons beside it: the gear opens Settings, and in Vault the pencil edits accounts and + adds one. Pages opened from these have a bar at the top with a Back button on the left. Anything that deletes or removes asks you to confirm in a panel that rises from the bottom of the screen, where Cancel is always the last choice.
+
 App Shelf works on iPhones and iPads, Android phones and tablets, and computers (Linux, Windows, macOS, ChromeOS). On the home screen it is called Store, with a white hammer and wrench on black. Where the steps differ by device, each is given. On a computer, "tap" means click, and the tabs sit down the left side, not along the bottom.
 
 ## 1. Putting the store on your device
@@ -59,7 +61,7 @@ If a button says REPAIR, some of that app's files are missing (Safari may have c
 
 ## 7. Deleting a download
 
-Open the app's page and tap Delete Download at the bottom. You can give a reason, which is kept in the change log. The app's own saved data, such as GAuth keys, KeeWeb settings or game scores, is kept and comes back if you download the app again.
+Open the app's page and tap Delete Download at the bottom. You can give a reason, which is kept in the change log, then confirm. The app's own saved data, such as GAuth keys, KeeWeb settings or game scores, is kept and comes back if you download the app again.
 
 ## 8. Telling others whether an app works
 
@@ -72,9 +74,9 @@ This is the most useful thing you can do for other people with old phones.
 
 ## 9. Adding an app that is not listed
 
-Go to Search, then Add an app that is not listed, or open the person icon, then Add an App. Enter the name and its https address. App Shelf warns you if the app is already listed or has a very similar name. Apps you add open from their own website and need a connection. To suggest one for everyone, open it and tap Suggest for a Shared List.
+Go to Search, then Add an App That Is Not Listed, or open Settings (the gear at the top of each tab), then Add an App. Enter the name and its https address. App Shelf warns you if the app is already listed or has a very similar name. Apps you add open from their own website and need a connection. To suggest one for everyone, open it and tap Suggest for a Shared List.
 
-To remove an app you added, open it and tap Remove from This Phone. It moves to Removed Apps (person icon), where you can restore it.
+To remove an app you added, open it and tap Remove from This Device, then confirm. It moves to Removed Apps, under Settings, where you can restore it.
 
 ## 10. Vault, the authenticator
 
@@ -92,17 +94,17 @@ To move from Google Authenticator, open it, choose Transfer accounts, then Expor
 
 Settings also holds the following. A passcode encrypts your accounts on the device and is asked for when Vault opens; choose when Vault locks itself. There is no way to recover a forgotten passcode, so keep a backup. Hide codes until tapped shows dots until you tap an account. Order sorts accounts as added or from A to Z. Deleted Accounts lets you restore an account deleted by mistake. Change Log lists every change. Export Backup makes a copy of all your accounts: choose the encrypted Vault backup and a password you will remember, then copy it into a private note, share it to a safe place, or save it as a file. Import restores a backup; accounts already in Vault are skipped and nothing is overwritten.
 
-To rename or delete an account, tap Edit, then the account. Before deleting an account, make sure you can still sign in to that service another way, because its codes cannot be recovered without the setup key or a backup.
+To rename or delete an account, tap the pencil, then the account. Before deleting an account, make sure you can still sign in to that service another way, because its codes cannot be recovered without the setup key or a backup.
 
 ## 11. Other people's lists
 
-Anyone can publish a list of apps. To add one, tap the person icon, then Lists, enter the list's address and tap Check and Add List. Its apps appear beside the store's own. You can turn a list off at any time. Apps from other lists open from their own websites and cannot be downloaded through App Shelf.
+Anyone can publish a list of apps. To add one, open Settings, then Lists, enter the list's address and tap Check and Add List. Its apps appear beside the store's own. You can turn a list off at any time. Apps from other lists open from their own websites and cannot be downloaded through App Shelf.
 
 ## 12. Backing up
 
 Browsers can clear stored data, for example when the device runs short of space, so keep a backup.
 
-1. Tap the person icon, then Backup and Restore.
+1. Open Settings, then Backup and Restore.
 2. Tap Copy Backup and paste the text into Notes or an email to yourself.
 
 To restore, paste the text into Paste a backup here, tap Preview to see what will be added, then Add Them. Restoring only adds what is missing; it never overwrites or deletes anything. After restoring, tap GET again for the apps you want, because downloads are not part of the backup.
@@ -111,7 +113,7 @@ The backup does not include the apps' own data. Keep your two-factor keys and pa
 
 ## 13. The change log
 
-Tap the person icon, then Change Log, to see every change made on this phone: apps added, edited, removed or restored, downloads, updates, deletions, reports and lists, with the date and any reason given. The log cannot be edited.
+Open Settings, then Change Log, to see every change made on this device: apps added, edited, removed or restored, downloads, updates, deletions, reports and lists, with the date and any reason given. The log cannot be edited.
 
 ## 14. Troubleshooting
 
@@ -135,7 +137,7 @@ The store needs a web address the first time. To run it entirely from your own c
 
 - Old versions of iOS and Android receive few or no security updates, and Android 5 to 9 no longer receive Chrome updates. Avoid banking or other sensitive accounts on such a device if you can use a newer one for them.
 - Keep the phone locked with a passcode.
-- Never keep your only copy of two-factor keys or passwords on this phone.
+- Never keep your only copy of two-factor keys or passwords on this device.
 - Downloaded apps share App Shelf's web address. Turn on Vault's passcode, which encrypts your accounts so that no other app can read them, and read GAuth's notes before storing keys in it.
 - Only add lists from people you trust. A list can include any web address.
 
