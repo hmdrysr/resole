@@ -46,6 +46,7 @@ The phone's saved data lives in `localStorage["appshelf.data.v1"]`, with the pre
 15. Never let a workflow push its own workflow files with the built-in token; GitHub refuses. The unpacking workflow skips them unless `UNZIP_TOKEN` is set.
 16. Use an established icon set, not drawings of one's own. The settings gear drawn for 1.5 looked like a sun, which most people read as a light-mode switch. Interface icons now come from Framework7 Icons, and app icons are the only drawings made for the project.
 17. Measure a page at rest. Pages slide in when opened, and a layout check taken during the slide sees the page shifted sideways; the tests wait for the slide to finish.
+18. Install a new version past the web cache. The 1.7.0 service worker used `cache.addAll`, which goes through the browser's ordinary cache, and stored a new page beside a ten-minute-old stylesheet. Each file is now fetched with `cache: "no-store"`, and the store's stylesheet and script links carry content hashes.
 
 ## Not verified
 

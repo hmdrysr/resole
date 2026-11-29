@@ -1,8 +1,8 @@
 {
  "id": "vault",
- "version": "1.2-b2623a9",
+ "version": "1.2-1c09ac2",
  "entry": "index.html",
- "size": 479547,
+ "size": 479572,
  "files": [
   {
    "path": "LICENCES/Apache-2.0.txt",
@@ -31,8 +31,8 @@
   },
   {
    "path": "icons.js",
-   "size": 73608,
-   "sha256": "9377478f8296190304c74e25a2df855e048e8f0f749f8b70ee2c65579d2e8962"
+   "size": 73633,
+   "sha256": "0f80c1506911b8bcf6cb6d9a04085996b5c9366ad2de716d7cd8f76096b2bd31"
   },
   {
    "path": "icons/icon-180.png",

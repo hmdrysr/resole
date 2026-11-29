@@ -24,7 +24,7 @@ const out = `/* Resole icons: Framework7 Icons (MIT licence, copyright Vladimir 
 var RESOLE_ICONS = ${JSON.stringify(shapes)};
 function resoleIcon(name, cls) {
   var s = RESOLE_ICONS[name]; if (!s) return "";
-  return '<svg class="i' + (cls ? " " + cls : "") + '" viewBox="' + s[0] + '" fill="currentColor" aria-hidden="true" focusable="false">' + s[1] + "</svg>";
+  return '<svg class="i' + (cls ? " " + cls : "") + '" viewBox="' + s[0] + '" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false">' + s[1] + "</svg>";
 }
 `;
 await writeFile(path.join(ROOT, "ui/icons.js"), out);

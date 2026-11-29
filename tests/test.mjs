@@ -580,7 +580,7 @@ z.close()`);
   for (const [name, text] of [["store", html], ["Vault", vaultHtml]]) {
     ok(!/<style[\s>]/i.test(text) && !/\sstyle="/.test(text) && !/\sstyle='/.test(text), name + " has no styles of its own (no <style> or style attributes)");
   }
-  ok(html.includes('href="ui/resole.css"') && vaultHtml.includes('href="resole.css"'), "both apps load Resole UI");
+  ok(/href="ui\/resole\.css\?v=[0-9a-f]{10}"/.test(html) && vaultHtml.includes('href="resole.css"'), "both apps load Resole UI");
   ok((await readFile(path.join(ROOT, "apps/vault/resole.css"), "utf8")) === css, "Vault ships the same Resole UI file as the store");
   const ctx = await browser.newContext({ serviceWorkers: "block" });
   const a = await newPage(ctx), b = await newPage(ctx);
@@ -648,6 +648,20 @@ z.close()`);
   }
   ok(/Kharlampidi/.test(await readFile(path.join(ROOT, "vendor/framework7-icons/LICENSE"), "utf8")) && /MIT/.test(await readFile(path.join(ROOT, "apps/vault/LICENCES/Framework7-Icons-MIT.txt"), "utf8")), "Framework7 Icons licence is kept in the repository and shipped with Vault");
   ok((await readFile(path.join(ROOT, "apps/vault/icons.js"), "utf8")) === icons && JSON.parse(await readFile(path.join(ROOT, "precache.json"), "utf8")).indexOf("ui/icons.js") >= 0, "icons ship with Vault and are cached for offline use");
+  // 1.7.0 on a phone: a new page met an old stylesheet from the web cache, and icons drew at full width.
+  const page = await readFile(path.join(ROOT, "index.html"), "utf8"), sw = await readFile(path.join(ROOT, "sw.js"), "utf8");
+  for (const f of ["ui/resole.css", "ui/icons.js"]) {
+    const v = createHash("sha256").update(await readFile(path.join(ROOT, f))).digest("hex").slice(0, 10);
+    ok(page.includes('"' + f + "?v=" + v + '"'), `store links ${f} with the hash of its current contents`);
+  }
+  ok(/cache: "no-store"/.test(sw) && !/addAll/.test(sw), "service worker stores fresh copies, never the web cache's");
+  {
+    const ctx = await browser.newContext(); const p = await ctx.newPage();
+    await p.setContent("<p>text</p><script>" + icons + "</script>"); await p.evaluate(() => { document.body.insertAdjacentHTML("beforeend", resoleIcon("search") + resoleIcon("gear_alt")); });
+    const sizes = await p.evaluate(() => [...document.querySelectorAll("svg")].map((s) => s.getBoundingClientRect().width));
+    ok(sizes.length === 2 && sizes.every((w) => w > 0 && w < 30), "icons stay text-sized even without the stylesheet (" + sizes.join(", ") + ")");
+    await ctx.close();
+  }
   ok(/Framework7 Icons/.test(await readFile(path.join(ROOT, "THIRD-PARTY-NOTICES.md"), "utf8")) && /Framework7 Icons/.test(await readFile(path.join(ROOT, "apps/vault/THIRD-PARTY-NOTICES.txt"), "utf8")), "Framework7 Icons are credited");
 }
 

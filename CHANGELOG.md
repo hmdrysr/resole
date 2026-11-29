@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.7.1 (2026-11-30)
+
+Reported: on a phone, 1.7.0 looked worse than before. The settings button was a blank white pill, the search page showed a magnifying glass filling the screen, the Discover list had no icons, and a second bar repeating the page name sat permanently under every large title.
+
+What was wrong: the phone was running the new page with the stylesheet from 1.6. When the service worker installed the new version, it copied the store's files through the browser's ordinary web cache, which GitHub Pages allows to keep a file for ten minutes, so it stored a fresh page beside the stale stylesheet and went on serving that pair. The new page's buttons, icons and compact bar have no rules in the old stylesheet, so they fell back to the browser's defaults. The fault was reproduced in Chromium by publishing a new version while the web cache still held the old stylesheet: the 1.7.0 service worker stored the old file.
+
+Changes:
+- The service worker now fetches every file of a new version past the web cache and abandons the whole install if any file fails, so one version's files are never mixed with another's.
+- The store's links to its stylesheet and icon script carry a hash of each file's contents, written by the build, so a browser cannot pair a new page with an old copy of either even without the service worker.
+- Icons carry their own size, so if a stylesheet is ever missing they stay the size of the text instead of filling the screen.
+- Tests: the links must carry the current hashes, the service worker must not use the web cache when installing, and icons must stay text-sized with no stylesheet.
+
+Verification limits: the stale-cache fault and its correction were reproduced in Chromium only. Phones that already hold the mixed copy pick up the correction when the store next finds the new version, which may take one or two openings with a connection. Nothing has been tried on a real device.
+
 ## 1.7.0 (2026-11-30)
 
 Requested: correct the basic faults in the interface with something very light that looks like native iOS, with a full set of icons, free and open source and clear of legal problems. The faults named were spacing and alignment, text cut off or wrapping, navigation that felt wrong, missing icons, a settings button that looked like a light-mode switch, and a generally clumsy feel.

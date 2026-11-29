@@ -4,12 +4,21 @@
    - Downloaded apps live in their own caches (written by the page, one per app version);
      requests for them are answered from those caches, so they run with no connection.
    - Requests carrying ?appshelf-dl= are downloads in progress and always go to the network. */
-var VERSION = "appshelf-f9643ac516ea";
+var VERSION = "appshelf-81c81ae8a2ca";
 var SHELL = "appshelf-shell-";
 
 self.addEventListener("install", function (ev) {
+  // Every file is fetched past the browser's ordinary web cache, so a new version can never store
+  // an old copy of one file beside new copies of the others. Any failure abandons the whole install.
   ev.waitUntil(fetch("precache.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (files) {
-    return caches.open(SHELL + VERSION).then(function (c) { return c.addAll(files); });
+    return caches.open(SHELL + VERSION).then(function (c) {
+      return Promise.all(files.map(function (f) {
+        return fetch(f + (f.indexOf("?") < 0 ? "?" : "&") + "v=" + VERSION, { cache: "no-store" }).then(function (res) {
+          if (!res.ok) throw new Error(f + " " + res.status);
+          return res;
+        });
+      })).then(function (all) { return Promise.all(all.map(function (res, i) { return c.put(files[i], res); })); });
+    });
   }).then(function () { return self.skipWaiting(); }));
 });
 

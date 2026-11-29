@@ -193,6 +193,19 @@ for (const d of ["apps", "media"]) { try { await rename(path.join(ROOT, d), path
 await writeFile(catPath + ".tmp", catText); await rename(catPath + ".tmp", catPath);
 await writeFile(path.join(ROOT, "precache.json"), JSON.stringify(precache, null, 1) + "\n");
 
+// Each stylesheet and script link in the store carries a hash of its file, so a browser can never
+// pair a new page with an old stylesheet held in its ordinary web cache (1.7.0 showed this on a phone).
+{
+  let page = await readFile(path.join(ROOT, "index.html"), "utf8");
+  for (const f of ["ui/resole.css", "ui/icons.js"]) {
+    const v = createHash("sha256").update(await readFile(path.join(ROOT, f))).digest("hex").slice(0, 10);
+    const re = new RegExp('"' + f.replace(/[./]/g, "\\$&") + '(\\?v=[0-9a-f]*)?"', "g");
+    if ((page.match(re) || []).length !== 1) throw new Error("index.html must link " + f + " exactly once");
+    page = page.replace(re, '"' + f + "?v=" + v + '"');
+  }
+  await writeFile(path.join(ROOT, "index.html.tmp"), page); await rename(path.join(ROOT, "index.html.tmp"), path.join(ROOT, "index.html"));
+}
+
 // New version stamp so phones pick up the new store files.
 const h = createHash("sha256");
 for (const f of precache.filter((x) => x !== "./")) h.update(f).update(await readFile(path.join(ROOT, f)));
