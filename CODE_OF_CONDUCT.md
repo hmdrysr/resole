@@ -1,6 +1,6 @@
 # Code of conduct
 
-App Shelf exists to help people keep using the devices they have, many of whom cannot afford new ones or are new to technology. Everyone taking part in the project (issues, pull requests, discussions and any other project space) is expected to treat others accordingly.
+Resole exists to help people keep using the devices they have, many of whom cannot afford new ones or are new to technology. Everyone taking part in the project (issues, pull requests, discussions and any other project space) is expected to treat others accordingly.
 
 ## Expected
 

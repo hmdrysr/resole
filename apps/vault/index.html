@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="shelf.css">
+<link rel="stylesheet" href="resole.css">
 </head>
 <body>
 <div id="app" class="page" role="main"></div>
@@ -337,7 +337,7 @@
   function go(s, a) { screen = s; arg = a == null ? null : a; window.scrollTo(0, 0); if (history.pushState) history.pushState({ s: s, a: arg }, "", "#" + s); render(); }
   window.addEventListener("popstate", function (ev) { closeSheet(); stopCamera(); var st = ev.state || { s: "list" }; screen = data ? st.s : "locked"; arg = st.a; render(); });
   function back() { if (history.state && history.state.s && history.state.s !== "list") history.back(); else { screen = "list"; render(); } }
-  // The same navigation bar, title row and buttons as the store (Shelf UI, shelf.css).
+  // The same navigation bar, title row and buttons as the store (Resole UI, resole.css).
   function navbar(left, title, right) { return '<div class="bar"><div class="bar-side">' + (left || "") + '</div><div class="bar-title">' + esc(title || "") + '</div><div class="bar-side end">' + (right || "") + "</div></div>"; }
   function backBtn(label) { return '<button class="bar-btn" type="button" data-act="back">&#8249; ' + esc(label || "Back") + "</button>"; }
   var ICONS = {

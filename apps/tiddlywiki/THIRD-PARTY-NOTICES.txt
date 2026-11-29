@@ -1,4 +1,4 @@
-Third-party notices for TiddlyWiki as distributed by App Shelf
+Third-party notices for TiddlyWiki as distributed by Resole
 Source: https://github.com/Jermolene/jermolene.github.io at commit 9b07095477be0744d98098371f05727ba80ffbe8
 
 ======================================================================

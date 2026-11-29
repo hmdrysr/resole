@@ -1,4 +1,4 @@
-# Contributing to App Shelf
+# Contributing to Resole
 
 Thank you for helping keep older phones useful. The most valuable contribution needs no code: try an app on a real old phone and send a report from the app (Write a Report, then Send).
 
@@ -23,12 +23,12 @@ An app is added only if every rule is met. The reviewer records how each was che
 6. It works by touch. Apps controlled only by a keyboard stay out, because most phones have none. Tetris and Pac-Man were left out for this reason.
 7. No borrowed names or trademarks. No clones named after trademarked products, such as "Tetris" or "Pac-Man", and no third-party logos or store badges in the bundle; these are removed by patch. Apps are described by what they do, and other products are named only where needed to explain.
 8. Pinned and reproducible. A full 40-character commit hash, never a branch name. The build must reproduce the same files.
-9. Honest description. The summary says what the app does. The notes say what does not work, what leaves the phone, and anything App Shelf changed. Nothing is described as tested on a phone unless someone has done so.
+9. Honest description. The summary says what the app does. The notes say what does not work, what leaves the phone, and anything Resole changed. Nothing is described as tested on a phone unless someone has done so.
 10. No harmful content and nothing illegal to distribute in the country of the store's publisher.
 
-## App Shelf's own apps
+## Resole's own apps
 
-Apps written for App Shelf, such as Vault, live in `apps-src/<id>/` and are packaged by the same build, with `"local"` in place of a repository and commit in `tools/bundles.json`. They follow the rules for code below, and the rules for apps above apply to them in full.
+Apps written for Resole, such as Vault, live in `apps-src/<id>/` and are packaged by the same build, with `"local"` in place of a repository and commit in `tools/bundles.json`. They follow the rules for code below, and the rules for apps above apply to them in full.
 
 ## Adding an app (for maintainers)
 
@@ -42,10 +42,10 @@ Apps written for App Shelf, such as Vault, live in `apps-src/<id>/` and are pack
 ## Rules for code
 
 - `index.html`, `sw.js` and Vault must stay ES5 (the tests enforce this), with no library, framework, build step, or anything loaded from another site.
-- One design system. All styling lives in `ui/shelf.css`. Pages contain no `<style>` blocks and no `style` attributes; colours, sizes and spacing are tokens defined once at the top of the file; and a new screen is built from the existing components (bar, title row, group and cell, field, toggle, button, pill button, message, action sheet, toast) before any new one is added. Destructive actions always confirm with the action sheet. Button labels use Title Case; sentences elsewhere use sentence case. The tests check the first three rules and compare the store with Vault.
+- One design system. All styling lives in `ui/resole.css`. Pages contain no `<style>` blocks and no `style` attributes; colours, sizes and spacing are tokens defined once at the top of the file; and a new screen is built from the existing components (bar, title row, group and cell, field, toggle, button, pill button, message, action sheet, toast) before any new one is added. Destructive actions always confirm with the action sheet. Button labels use Title Case; sentences elsewhere use sentence case. The tests check the first three rules and compare the store with Vault.
 - The user's data comes first. All-or-nothing writes, nothing deleted outright, every change recorded in the log, nothing overwritten on import. New fields are additive; old saved data must keep opening.
 - Every screen size. No sideways scrolling or cut-off text at 320, 360, 390, 768 and 1280 px, tap targets of at least 44 px, and everything usable by keyboard (the tests check this).
 - Honesty. A pull request says which checks were run and which were not. Never describe untested code as working.
 - Canadian English in all text shown to users and in documentation.
 - Every change comes with a test that would have caught the problem.
-- Licence: by contributing, you agree that your contribution to App Shelf's own code is released under the MIT licence in [LICENSE](LICENSE).
+- Licence: by contributing, you agree that your contribution to Resole's own code is released under the MIT licence in [LICENSE](LICENSE).

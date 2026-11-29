@@ -21,7 +21,7 @@ body:
     validations: { required: true }
   - type: dropdown
     id: how
-    attributes: { label: "How did you open it?", options: ["Downloaded, opened inside App Shelf", "Downloaded, opened from its own home-screen icon", "Online"] }
+    attributes: { label: "How did you open it?", options: ["Downloaded, opened inside Resole", "Downloaded, opened from its own home-screen icon", "Online"] }
   - type: textarea
     id: note
     attributes: { label: What worked or failed }

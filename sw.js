@@ -1,10 +1,10 @@
-/* App Shelf service worker. ES5 so that Safari 12 can run it.
+/* Resole service worker. ES5 so that Safari 12 can run it.
    - The store itself (page, list, icons, screenshots) comes from the cache first, so it opens offline.
    - catalogue.json is fetched from the network first, so new apps and updates show when online.
    - Downloaded apps live in their own caches (written by the page, one per app version);
      requests for them are answered from those caches, so they run with no connection.
    - Requests carrying ?appshelf-dl= are downloads in progress and always go to the network. */
-var VERSION = "appshelf-62f09a916dac";
+var VERSION = "appshelf-00d09762908a";
 var SHELL = "appshelf-shell-";
 
 self.addEventListener("install", function (ev) {
@@ -41,7 +41,7 @@ self.addEventListener("fetch", function (ev) {
   ev.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
     if (hit) return hit;
     return fetch(req)["catch"](function () {
-      if (/\/apps\//.test(url.pathname)) return offlinePage("This app is not downloaded on this phone. Open App Shelf and tap Get while you have a connection.");
+      if (/\/apps\//.test(url.pathname)) return offlinePage("This app is not downloaded on this phone. Open Resole and tap Get while you have a connection.");
       if (req.mode === "navigate") return caches.match("index.html");
       return offlinePage("Not available offline.");
     });

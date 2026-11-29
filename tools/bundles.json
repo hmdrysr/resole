@@ -10,7 +10,7 @@
     "components": [
       {
         "name": "Vault",
-        "files": "index.html, shelf.css (Shelf UI), manifest.webmanifest, icons/",
+        "files": "index.html, resole.css (Resole UI), manifest.webmanifest, icons/",
         "licence": "MIT",
         "copyright": "Copyright (c) 2026 Hamid Yasir & Co."
       },
@@ -23,8 +23,8 @@
     ],
     "addFiles": [
       {
-        "from": "ui/shelf.css",
-        "to": "shelf.css"
+        "from": "ui/resole.css",
+        "to": "resole.css"
       },
       {
         "from": "licences/Apache-2.0.txt",

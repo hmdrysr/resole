@@ -1,4 +1,4 @@
-Third-party notices for Hextris as distributed by App Shelf
+Third-party notices for Hextris as distributed by Resole
 Source: https://github.com/hextris/hextris at commit 3f4847dc8fd7dab3d1c87e6324b9159d92fbd396
 
 ======================================================================

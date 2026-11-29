@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.6.0 (2026-11-30)
+
+Requested: rename the project, formerly App Shelf, to Resole throughout, keeping to the house writing standards.
+
+Changes:
+- The project, its documents, on-screen text, licence notices, build output and package are now called Resole. The design system is Resole UI (`ui/resole.css`, copied into Vault as `resole.css`). Each bundled app's change notice is now `RESOLE-NOTICE.txt`, and release zips unpack from a folder named `resole/`.
+- The home-screen label remains Store, and Vault keeps its name and icon.
+- Storage names inside the browser (such as `appshelf.data.v1` and the `appshelf-app-` caches) were deliberately left unchanged, so data saved before the rename still opens. A comment in `index.html` records why.
+- Wording: the report section is now "Reports from Real Devices", the empty-report message no longer urges the reader, and the remaining references to a phone where any device is meant were corrected. Earlier entries in this changelog keep the name the project had at the time.
+
+Verification limits: the full test suite was run again in Chromium; nothing has been tried on a real device.
+
 ## 1.5.0 (2026-11-30)
 
 Requested: a pristine, uniform interface across the whole project, including Vault, rather than patchwork that has to be fixed page by page; the writing standards maintained throughout; and a GitHub workflow that unpacks any uploaded zip automatically.

@@ -8,7 +8,7 @@
 // Steps, per app in tools/bundles.json:
 //   1. copy the app's files at the pinned commit into apps/<id>/
 //   2. apply the listed patches; each must match exactly once or the build stops
-//   3. write APP-SHELF-NOTICE.txt (source, commit, licence, every modification)
+//   3. write RESOLE-NOTICE.txt (source, commit, licence, every modification)
 //   4. write apps/<id>/bundle.json: every file with its size and SHA-256, which the
 //      store uses to download and verify the app
 //   5. run tools/check.mjs on the bundled files and record the result in catalogue.json
@@ -40,7 +40,7 @@ async function walk(dir, base = dir) {
   return out.sort();
 }
 function checkout(b) {
-  if (b.local) return path.join(ROOT, b.local); // App Shelf's own apps live in this repository
+  if (b.local) return path.join(ROOT, b.local); // Resole's own apps live in this repository
   if (srcOverride[b.id]) {
     const head = execFileSync("git", ["-C", srcOverride[b.id], "rev-parse", "HEAD"]).toString().trim();
     if (head !== b.ref) throw new Error(`${b.id}: local checkout is at ${head}, expected pinned commit ${b.ref}`);
@@ -60,7 +60,7 @@ const BSD_BODY = await readFile(path.join(ROOT, "licences/BSD-3-Clause-body.txt"
 // Per-app notice: every component, its copyright line and licence. MIT and BSD texts are
 // written out in full with the copyright line; longer licences are included as files.
 async function componentNotices(name, b) {
-  const parts = [`Third-party notices for ${name} as distributed by App Shelf`, b.local ? `Source: this repository, folder ${b.local}` : `Source: ${b.repo} at commit ${b.ref}`, ""];
+  const parts = [`Third-party notices for ${name} as distributed by Resole`, b.local ? `Source: this repository, folder ${b.local}` : `Source: ${b.repo} at commit ${b.ref}`, ""];
   for (const c of b.components || []) {
     parts.push("=".repeat(70), `${c.name}`, `Files: ${c.files}`, `Licence: ${c.licence}`, `${c.copyright}`);
     if (c.note) parts.push(c.note);
@@ -100,20 +100,20 @@ for (const b of bundles) {
   for (const af of b.addFiles || []) { await mkdir(path.dirname(path.join(out, af.to)), { recursive: true }); await copyFile(path.join(ROOT, af.from), path.join(out, af.to)); }
   await writeFile(path.join(out, "THIRD-PARTY-NOTICES.txt"), await componentNotices(entry.name, b));
   const notice = [
-    `${entry.name}, as packaged by App Shelf`,
+    `${entry.name}, as packaged by Resole`,
     ``,
     ...(b.local ? [`Source: this repository, folder ${b.local}`] : [`Source: ${b.repo}`, `Commit: ${b.ref}`]),
     `Licence: ${entry.licence}${b.licenceFile ? ` (full text in ${b.licenceFile})` : " (see the source repository)"}`,
     ``,
     `Copyright and licence details for every part: THIRD-PARTY-NOTICES.txt and the LICENCES folder.`,
     ``,
-    b.patches.length ? `Modified by App Shelf on ${BUILD_DATE}. Changes (everything else is unchanged):` : `No changes were made to the original files.`,
+    b.patches.length ? `Modified by Resole on ${BUILD_DATE}. Changes (everything else is unchanged):` : `No changes were made to the original files.`,
     ...b.patches.map((p) => `- ${p.file}: ${p.why}`),
     ``, `Files left out of this copy: ${b.only ? "everything except " + b.only.join(", ") : ["repository housekeeping files (names starting with a dot)"].concat(b.exclude).join(", ")}.`,
-    ...((b.addFiles || []).length ? [``, `Files added by App Shelf: THIRD-PARTY-NOTICES.txt, this notice, bundle.json, ${(b.addFiles || []).map((a) => a.to).join(", ")}.`] : [``, `Files added by App Shelf: THIRD-PARTY-NOTICES.txt, this notice, bundle.json.`]),
+    ...((b.addFiles || []).length ? [``, `Files added by Resole: THIRD-PARTY-NOTICES.txt, this notice, bundle.json, ${(b.addFiles || []).map((a) => a.to).join(", ")}.`] : [``, `Files added by Resole: THIRD-PARTY-NOTICES.txt, this notice, bundle.json.`]),
     ``,
   ].join("\n");
-  await writeFile(path.join(out, "APP-SHELF-NOTICE.txt"), notice);
+  await writeFile(path.join(out, "RESOLE-NOTICE.txt"), notice);
 
   const list = [];
   let total = 0;
@@ -122,14 +122,14 @@ for (const b of bundles) {
     list.push({ path: f, size: buf.length, sha256: sha256(buf) });
     total += buf.length;
   }
-  // Outside apps take their version from the pinned commit; App Shelf's own apps from their content.
+  // Outside apps take their version from the pinned commit; Resole's own apps from their content.
   const version = b.local ? (b.versionName || "1.0") + "-" + sha256(list.map((f) => f.path + f.sha256).join("")).slice(0, 7) : b.ref.slice(0, 7) + (b.patches.length ? "-p" + b.patches.length : "");
   await writeFile(path.join(out, "bundle.json"), JSON.stringify({ id: b.id, version, repo: b.repo, ref: b.ref, entry: b.entry, size: total, files: list }, null, 1) + "\n");
 
   if (b.icon) { await mkdir(path.join(work, "media", b.id), { recursive: true }); await copyFile(path.join(src, b.icon), path.join(work, "media", b.id, "icon.png")); }
 
   const r = await checkApp(path.join(out, b.entry));
-  entry.check = { date: r.checked, via: "bundled files that App Shelf downloads", verdict: r.verdict, profiles: r.profiles, edition: r.edition, lookbehind: r.lookbehind, apis: r.apis, summary: r.summary, offline: "downloaded by App Shelf", manifest: r.manifest, appleIcon: r.appleIcon, warnings: r.warnings };
+  entry.check = { date: r.checked, via: "bundled files that Resole downloads", verdict: r.verdict, profiles: r.profiles, edition: r.edition, lookbehind: r.lookbehind, apis: r.apis, summary: r.summary, offline: "downloaded by Resole", manifest: r.manifest, appleIcon: r.appleIcon, warnings: r.warnings };
   entry.bundle = { path: "apps/" + b.id + "/", entry: b.entry, version, size: total, files: list.length, modified: b.patches.map((p) => p.why) };
   entry.icon = b.icon ? "media/" + b.id + "/icon.png" : "";
   console.log(b.id.padEnd(12), version.padEnd(12), String(Math.round(total / 1024)).padStart(6) + " KB", JSON.stringify(r.profiles));
@@ -165,17 +165,17 @@ for (const a of cat.apps) {
 }
 
 // Offline file list for the store itself: the page, the list, icons and screenshots.
-const shell = ["./", "index.html", "ui/shelf.css", "manifest.webmanifest", "catalogue.json", "LICENSE", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/favicon-32.png"];
+const shell = ["./", "index.html", "ui/resole.css", "manifest.webmanifest", "catalogue.json", "LICENSE", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/favicon-32.png"];
 const media = (await walk(path.join(work, "media"))).map((f) => "media/" + f);
 const precache = shell.concat(media);
 cat.updated = new Date().toLocaleDateString("en-CA");
 
 // Repository-wide notice, generated from the same data so it cannot drift from the bundles.
-const md = ["# Third-party notices", "", "App Shelf's own code is under the MIT licence (see LICENSE). The apps in `apps/` are the work of their authors and keep their own licences, listed below. Each app folder also holds `APP-SHELF-NOTICE.txt` (source, commit, every change made), `THIRD-PARTY-NOTICES.txt` and a `LICENCES` folder with the full licence texts.", "",
-  "Screenshots in `media/` were taken by App Shelf's build script from these apps and are distributed under each app's licence. Icons in `media/` are the apps' own icons, taken from their source repositories.", ""];
+const md = ["# Third-party notices", "", "Resole's own code is under the MIT licence (see LICENSE). The apps in `apps/` are the work of their authors and keep their own licences, listed below. Each app folder also holds `RESOLE-NOTICE.txt` (source, commit, every change made), `THIRD-PARTY-NOTICES.txt` and a `LICENCES` folder with the full licence texts.", "",
+  "Screenshots in `media/` were taken by Resole's build script from these apps and are distributed under each app's licence. Icons in `media/` are the apps' own icons, taken from their source repositories.", ""];
 for (const b of bundles) {
   const e = cat.apps.find((a) => a.id === b.id);
-  md.push(`## ${e.name}`, "", b.local ? `- Source: this repository (\`${b.local}\`)` : `- Source: ${b.repo} (commit \`${b.ref}\`)`, `- Modified by App Shelf: ${b.patches.length ? "yes, " + BUILD_DATE + ": " + b.patches.map((p) => p.why).join("; ") : "no"}`, "", "| Component | Licence | Copyright |", "|---|---|---|");
+  md.push(`## ${e.name}`, "", b.local ? `- Source: this repository (\`${b.local}\`)` : `- Source: ${b.repo} (commit \`${b.ref}\`)`, `- Modified by Resole: ${b.patches.length ? "yes, " + BUILD_DATE + ": " + b.patches.map((p) => p.why).join("; ") : "no"}`, "", "| Component | Licence | Copyright |", "|---|---|---|");
   for (const c of b.components || []) md.push(`| ${c.name} | ${c.licence} | ${c.copyright.replace(/\|/g, "/")} |`);
   md.push("");
 }

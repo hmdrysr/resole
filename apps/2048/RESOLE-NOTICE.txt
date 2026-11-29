@@ -1,0 +1,13 @@
+2048, as packaged by Resole
+
+Source: https://github.com/gabrielecirulli/2048
+Commit: 478b6ec346e3787f589e4af751378d06ded4cbbc
+Licence: MIT (full text in LICENSE.txt)
+
+Copyright and licence details for every part: THIRD-PARTY-NOTICES.txt and the LICENCES folder.
+
+No changes were made to the original files.
+
+Files left out of this copy: repository housekeeping files (names starting with a dot), CONTRIBUTING.md, README.md, Rakefile.
+
+Files added by Resole: THIRD-PARTY-NOTICES.txt, this notice, bundle.json, LICENCES/Apache-2.0.txt.

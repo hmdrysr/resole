@@ -4,13 +4,8 @@
  "repo": "https://github.com/hextris/hextris",
  "ref": "3f4847dc8fd7dab3d1c87e6324b9159d92fbd396",
  "entry": "index.html",
- "size": 1371188,
+ "size": 1371176,
  "files": [
-  {
-   "path": "APP-SHELF-NOTICE.txt",
-   "size": 1310,
-   "sha256": "fb0d30a437971f405da95349b5967182a12f8f3f5c04a28f95448c676e1557fa"
-  },
   {
    "path": "LICENCES/Apache-2.0.txt",
    "size": 10349,
@@ -32,9 +27,14 @@
    "sha256": "ccb349b4132ed7737f25e5adebfe61f3d52dca33708df1e50352320438d1d4c2"
   },
   {
+   "path": "RESOLE-NOTICE.txt",
+   "size": 1301,
+   "sha256": "2de9e0097c720d8f26f7fd6c905327013c510ee421df2039156008af039eb7ab"
+  },
+  {
    "path": "THIRD-PARTY-NOTICES.txt",
-   "size": 8918,
-   "sha256": "847607ff78319577ee5a57339d006fb4ab11c964fdcf0c4f13e3adc082768ffb"
+   "size": 8915,
+   "sha256": "3faab5c321756ee657a49017dc9118f959d6347bb1a4ca752903ca625e7fc239"
   },
   {
    "path": "a.js",

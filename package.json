@@ -1,6 +1,6 @@
 {
-  "name": "app-shelf",
-  "version": "1.5.0",
+  "name": "resole",
+  "version": "1.6.0",
   "description": "An offline app store of free and open-source web apps for older phones",
   "scripts": {
     "test": "node tests/test.mjs",

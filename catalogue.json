@@ -1,6 +1,6 @@
 {
   "format": "pwa-catalogue/1",
-  "name": "App Shelf main list",
+  "name": "Resole main list",
   "publisher": "Hamid Yasir & Co.",
   "licence": "MIT",
   "updated": "2026-11-30",
@@ -9,7 +9,7 @@
   "today": [
     {
       "app": "vault",
-      "eyebrow": "New from App Shelf",
+      "eyebrow": "New from Resole",
       "title": "Sign-in codes, one tap away",
       "blurb": "Vault keeps your two-factor codes on this device. Tap an account to copy its code, with no connection and no account to create."
     },
@@ -31,19 +31,19 @@
       "id": "vault",
       "name": "Vault",
       "subtitle": "Two-factor sign-in codes",
-      "provider": "App Shelf (Hamid Yasir & Co.)",
+      "provider": "Resole (Hamid Yasir & Co.)",
       "url": "apps/vault/",
       "source": "apps-src/vault",
       "licence": "MIT",
       "category": "Security",
       "kind": "app",
       "summary": "Makes the six-digit sign-in codes that banks, email and other services ask for. Tap an account to copy its code. Works with no connection.",
-      "notes": "Vault is App Shelf’s own authenticator. It reads Google Authenticator transfer codes and Aegis, 2FAS and Vault backups, and writes backups for Vault and Aegis. An optional passcode encrypts your accounts on the device (AES-256), which also keeps them from other downloaded apps. A forgotten passcode cannot be recovered, so keep a backup. On iOS 12 the camera works only in a Safari tab, not from the Home Screen; you can choose a photo of the QR code instead.",
+      "notes": "Vault is Resole’s own authenticator. It reads Google Authenticator transfer codes and Aegis, 2FAS and Vault backups, and writes backups for Vault and Aegis. An optional passcode encrypts your accounts on the device (AES-256), which also keeps them from other downloaded apps. A forgotten passcode cannot be recovered, so keep a backup. On iOS 12 the camera works only in a Safari tab, not from the Home Screen; you can choose a photo of the QR code instead.",
       "needsInternet": false,
       "ads": false,
       "check": {
         "date": "2026-11-30",
-        "via": "bundled files that App Shelf downloads",
+        "via": "bundled files that Resole downloads",
         "verdict": "probably-fits",
         "profiles": {
           "ios12": "probably-fits",
@@ -56,7 +56,7 @@
           "navigator.clipboard"
         ],
         "summary": "Syntax fits Safari 12; see warnings.",
-        "offline": "downloaded by App Shelf",
+        "offline": "downloaded by Resole",
         "manifest": true,
         "appleIcon": true,
         "warnings": [
@@ -67,8 +67,8 @@
       "bundle": {
         "path": "apps/vault/",
         "entry": "index.html",
-        "version": "1.1-49fa27f",
-        "size": 394599,
+        "version": "1.1-ff022f8",
+        "size": 394594,
         "files": 12,
         "modified": []
       },
@@ -88,12 +88,12 @@
       "category": "Security",
       "kind": "app",
       "summary": "Makes the time-based sign-in codes (TOTP) that many websites ask for.",
-      "notes": "Keys are kept only on this device. Write your keys down or keep them elsewhere too: if Safari’s data is cleared, they are gone. On iOS 12 you will probably have to type keys in by hand, because home-screen apps cannot use the camera. Downloaded apps share App Shelf’s web address, so another downloaded app could in principle read GAuth’s stored keys. Every app here was checked for ads, trackers and code loaded from other sites, but keep this in mind.",
+      "notes": "Keys are kept only on this device. Write your keys down or keep them elsewhere too: if Safari’s data is cleared, they are gone. On iOS 12 you will probably have to type keys in by hand, because home-screen apps cannot use the camera. Downloaded apps share Resole’s web address, so another downloaded app could in principle read GAuth’s stored keys. Every app here was checked for ads, trackers and code loaded from other sites, but keep this in mind.",
       "needsInternet": false,
       "ads": false,
       "check": {
         "date": "2026-11-30",
-        "via": "bundled files that App Shelf downloads",
+        "via": "bundled files that Resole downloads",
         "verdict": "fits",
         "profiles": {
           "ios12": "fits",
@@ -104,7 +104,7 @@
         "lookbehind": false,
         "apis": [],
         "summary": "All scripts fit Safari 12 syntax (newest: ES5).",
-        "offline": "downloaded by App Shelf",
+        "offline": "downloaded by Resole",
         "manifest": false,
         "appleIcon": true,
         "warnings": []
@@ -114,7 +114,7 @@
         "path": "apps/gauth/",
         "entry": "index.html",
         "version": "f61ec58",
-        "size": 721048,
+        "size": 721039,
         "files": 32,
         "modified": []
       },
@@ -139,7 +139,7 @@
       "ads": false,
       "check": {
         "date": "2026-11-30",
-        "via": "bundled files that App Shelf downloads",
+        "via": "bundled files that Resole downloads",
         "verdict": "probably-fits",
         "profiles": {
           "ios12": "probably-fits",
@@ -152,7 +152,7 @@
           "String.prototype.matchAll"
         ],
         "summary": "Syntax fits Safari 12; see warnings.",
-        "offline": "downloaded by App Shelf",
+        "offline": "downloaded by Resole",
         "manifest": true,
         "appleIcon": true,
         "warnings": [
@@ -164,7 +164,7 @@
         "path": "apps/keeweb/",
         "entry": "index.html",
         "version": "ddd73ad",
-        "size": 1806332,
+        "size": 1806323,
         "files": 19,
         "modified": []
       },
@@ -189,7 +189,7 @@
       "ads": false,
       "check": {
         "date": "2026-11-30",
-        "via": "bundled files that App Shelf downloads",
+        "via": "bundled files that Resole downloads",
         "verdict": "fits",
         "profiles": {
           "ios12": "fits",
@@ -200,7 +200,7 @@
         "lookbehind": false,
         "apis": [],
         "summary": "All scripts fit Safari 12 syntax (newest: ES2015).",
-        "offline": "downloaded by App Shelf",
+        "offline": "downloaded by Resole",
         "manifest": false,
         "appleIcon": false,
         "warnings": []
@@ -210,7 +210,7 @@
         "path": "apps/tiddlywiki/",
         "entry": "empty.html",
         "version": "9b07095",
-        "size": 2556393,
+        "size": 2556384,
         "files": 4,
         "modified": []
       },
@@ -269,7 +269,7 @@
       "ads": false,
       "check": {
         "date": "2026-11-30",
-        "via": "bundled files that App Shelf downloads",
+        "via": "bundled files that Resole downloads",
         "verdict": "fits",
         "profiles": {
           "ios12": "fits",
@@ -280,7 +280,7 @@
         "lookbehind": false,
         "apis": [],
         "summary": "All scripts fit Safari 12 syntax (newest: ES5).",
-        "offline": "downloaded by App Shelf",
+        "offline": "downloaded by Resole",
         "manifest": false,
         "appleIcon": true,
         "warnings": []
@@ -290,7 +290,7 @@
         "path": "apps/2048/",
         "entry": "index.html",
         "version": "478b6ec",
-        "size": 611295,
+        "size": 611286,
         "files": 32,
         "modified": []
       },
@@ -310,12 +310,12 @@
       "category": "Games",
       "kind": "game",
       "summary": "Stacks falling blocks of the same colour on a hexagon you rotate, before they reach the edge.",
-      "notes": "App Shelf removed the advertising, two copies of Google Analytics, a line that sent every score to a remote server, a script and a font loaded from other sites, and the app-store badges. The changes are listed in APP-SHELF-NOTICE.txt inside the app.",
+      "notes": "Resole removed the advertising, two copies of Google Analytics, a line that sent every score to a remote server, a script and a font loaded from other sites, and the app-store badges. The changes are listed in RESOLE-NOTICE.txt inside the app.",
       "needsInternet": false,
       "ads": false,
       "check": {
         "date": "2026-11-30",
-        "via": "bundled files that App Shelf downloads",
+        "via": "bundled files that Resole downloads",
         "verdict": "fits",
         "profiles": {
           "ios12": "fits",
@@ -326,7 +326,7 @@
         "lookbehind": false,
         "apis": [],
         "summary": "All scripts fit Safari 12 syntax (newest: ES5).",
-        "offline": "downloaded by App Shelf",
+        "offline": "downloaded by Resole",
         "manifest": true,
         "appleIcon": true,
         "warnings": []
@@ -336,7 +336,7 @@
         "path": "apps/hextris/",
         "entry": "index.html",
         "version": "3f4847d-p7",
-        "size": 1371188,
+        "size": 1371176,
         "files": 68,
         "modified": [
           "removed the advertising script",

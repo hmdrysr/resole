@@ -4,13 +4,8 @@
  "repo": "https://github.com/keeweb/keeweb",
  "ref": "ddd73ad740ee2a51c8c4bfb7b4617db5e076f3f3",
  "entry": "index.html",
- "size": 1806332,
+ "size": 1806323,
  "files": [
-  {
-   "path": "APP-SHELF-NOTICE.txt",
-   "size": 602,
-   "sha256": "168232a2846217eb288ad483bd69d3396c4b854bff8bdc2d0a47e1cf08c6ce5e"
-  },
   {
    "path": "LICENCES/KEEWEB-DEPS-LICENSE.txt",
    "size": 11698,
@@ -22,9 +17,14 @@
    "sha256": "038e1daf91e4a6fc4cacabc46ce507628f2ebc15fd9fe70295dbb042ef0906c4"
   },
   {
+   "path": "RESOLE-NOTICE.txt",
+   "size": 596,
+   "sha256": "eb28cfb3b8a45cc1e45c2b9d632af1977fc46ce34713161766a98e619af6a450"
+  },
+  {
    "path": "THIRD-PARTY-NOTICES.txt",
-   "size": 1610,
-   "sha256": "07aeff8467d7eea5fe61f1ca76a35ac2195d80a4c9740795e1fc580396301213"
+   "size": 1607,
+   "sha256": "24a361e23eb2daa277d7d2d6cb12d9ffa08c13ea185c3bb8df9ca21396a3619e"
   },
   {
    "path": "build.txt",

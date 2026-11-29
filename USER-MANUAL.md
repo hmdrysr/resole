@@ -1,8 +1,8 @@
-# App Shelf user manual
+# Resole user manual
 
 The store and Vault are built from the same parts and behave the same way. Each main page has a large title with round buttons beside it: the gear opens Settings, and in Vault the pencil edits accounts and + adds one. Pages opened from these have a bar at the top with a Back button on the left. Anything that deletes or removes asks you to confirm in a panel that rises from the bottom of the screen, where Cancel is always the last choice.
 
-App Shelf works on iPhones and iPads, Android phones and tablets, and computers (Linux, Windows, macOS, ChromeOS). On the home screen it is called Store, with a white hammer and wrench on black. Where the steps differ by device, each is given. On a computer, "tap" means click, and the tabs sit down the left side, not along the bottom.
+Resole works on iPhones and iPads, Android phones and tablets, and computers (Linux, Windows, macOS, ChromeOS). On the home screen it is called Store, with a white hammer and wrench on black. Where the steps differ by device, each is given. On a computer, "tap" means click, and the tabs sit down the left side, not along the bottom.
 
 ## 1. Putting the store on your device
 
@@ -35,13 +35,13 @@ Tap any app to see its page.
 - Reports: how many people tried the app on a real phone, and how many said it works.
 - Size: how much space the download takes. "Online only" means it cannot be downloaded.
 - Screenshots, a description, and notes on anything you should know (read these, especially for GAuth and KeeWeb).
-- Information: who made the app, its licence, its version, and any changes App Shelf made.
+- Information: who made the app, its licence, its version, and any changes Resole made.
 
 ## 4. Downloading and opening an app
 
 1. Tap GET. A ring fills as the app downloads. Every file is checked as it arrives.
 2. When the button says OPEN, the app is on your phone and works with no connection.
-3. Tap OPEN to use it. Tap Done at the top to go back to App Shelf.
+3. Tap OPEN to use it. Tap Done at the top to go back to Resole.
 
 If a download fails (a lost connection, or a damaged file), nothing is changed. Tap GET to try again.
 
@@ -74,7 +74,7 @@ This is the most useful thing you can do for other people with old phones.
 
 ## 9. Adding an app that is not listed
 
-Go to Search, then Add an App That Is Not Listed, or open Settings (the gear at the top of each tab), then Add an App. Enter the name and its https address. App Shelf warns you if the app is already listed or has a very similar name. Apps you add open from their own website and need a connection. To suggest one for everyone, open it and tap Suggest for a Shared List.
+Go to Search, then Add an App That Is Not Listed, or open Settings (the gear at the top of each tab), then Add an App. Enter the name and its https address. Resole warns you if the app is already listed or has a very similar name. Apps you add open from their own website and need a connection. To suggest one for everyone, open it and tap Suggest for a Shared List.
 
 To remove an app you added, open it and tap Remove from This Device, then confirm. It moves to Removed Apps, under Settings, where you can restore it.
 
@@ -98,7 +98,7 @@ To rename or delete an account, tap the pencil, then the account. Before deletin
 
 ## 11. Other people's lists
 
-Anyone can publish a list of apps. To add one, open Settings, then Lists, enter the list's address and tap Check and Add List. Its apps appear beside the store's own. You can turn a list off at any time. Apps from other lists open from their own websites and cannot be downloaded through App Shelf.
+Anyone can publish a list of apps. To add one, open Settings, then Lists, enter the list's address and tap Check and Add List. Its apps appear beside the store's own. You can turn a list off at any time. Apps from other lists open from their own websites and cannot be downloaded through Resole.
 
 ## 12. Backing up
 
@@ -120,9 +120,9 @@ Open Settings, then Change Log, to see every change made on this device: apps ad
 | What you see | What to do |
 |---|---|
 | "Could not refresh" at the top | You are offline or the list's site is down. Saved copies are shown; try again later. |
-| "Changed in another window or tab" | App Shelf is open twice. Close one, then reload the other. |
+| "Changed in another window or tab" | Resole is open twice. Close one, then reload the other. |
 | "Storage may be full" | Free some space on the device (on an iPhone: Settings, General, iPhone Storage; on Android: Settings, Storage) and try again. |
-| "Your saved data was damaged" | App Shelf restored the last good copy and kept the damaged one. Check your apps, then make a fresh backup. |
+| "Your saved data was damaged" | Resole restored the last good copy and kept the damaged one. Check your apps, then make a fresh backup. |
 | A downloaded app shows "not downloaded" | The browser cleared it. Open the store and tap GET or REPAIR while connected. |
 | An app is marked "Not for this device" | Your browser is too old for that app. A newer browser (for example Firefox, on Android) may help; otherwise choose another app. |
 | Vault codes are not accepted | The device's clock may be wrong. Set the date and time to update automatically, then try a fresh code. |
@@ -138,7 +138,7 @@ The store needs a web address the first time. To run it entirely from your own c
 - Old versions of iOS and Android receive few or no security updates, and Android 5 to 9 no longer receive Chrome updates. Avoid banking or other sensitive accounts on such a device if you can use a newer one for them.
 - Keep the phone locked with a passcode.
 - Never keep your only copy of two-factor keys or passwords on this device.
-- Downloaded apps share App Shelf's web address. Turn on Vault's passcode, which encrypts your accounts so that no other app can read them, and read GAuth's notes before storing keys in it.
+- Downloaded apps share Resole's web address. Turn on Vault's passcode, which encrypts your accounts so that no other app can read them, and read GAuth's notes before storing keys in it.
 - Only add lists from people you trust. A list can include any web address.
 
-See [SECURITY.md](SECURITY.md) for more, and [PRIVACY.md](PRIVACY.md) for what App Shelf does and does not collect.
+See [SECURITY.md](SECURITY.md) for more, and [PRIVACY.md](PRIVACY.md) for what Resole does and does not collect.

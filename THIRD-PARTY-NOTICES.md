@@ -1,13 +1,13 @@
 # Third-party notices
 
-App Shelf's own code is under the MIT licence (see LICENSE). The apps in `apps/` are the work of their authors and keep their own licences, listed below. Each app folder also holds `APP-SHELF-NOTICE.txt` (source, commit, every change made), `THIRD-PARTY-NOTICES.txt` and a `LICENCES` folder with the full licence texts.
+Resole's own code is under the MIT licence (see LICENSE). The apps in `apps/` are the work of their authors and keep their own licences, listed below. Each app folder also holds `RESOLE-NOTICE.txt` (source, commit, every change made), `THIRD-PARTY-NOTICES.txt` and a `LICENCES` folder with the full licence texts.
 
-Screenshots in `media/` were taken by App Shelf's build script from these apps and are distributed under each app's licence. Icons in `media/` are the apps' own icons, taken from their source repositories.
+Screenshots in `media/` were taken by Resole's build script from these apps and are distributed under each app's licence. Icons in `media/` are the apps' own icons, taken from their source repositories.
 
 ## Vault
 
 - Source: this repository (`apps-src/vault`)
-- Modified by App Shelf: no
+- Modified by Resole: no
 
 | Component | Licence | Copyright |
 |---|---|---|
@@ -17,7 +17,7 @@ Screenshots in `media/` were taken by App Shelf's build script from these apps a
 ## GAuth
 
 - Source: https://github.com/gbraad-apps/gauth (commit `f61ec5842969131fc3eeba042f81c940b60f0352`)
-- Modified by App Shelf: no
+- Modified by Resole: no
 
 | Component | Licence | Copyright |
 |---|---|---|
@@ -30,7 +30,7 @@ Screenshots in `media/` were taken by App Shelf's build script from these apps a
 ## KeeWeb
 
 - Source: https://github.com/keeweb/keeweb (commit `ddd73ad740ee2a51c8c4bfb7b4617db5e076f3f3`)
-- Modified by App Shelf: no
+- Modified by Resole: no
 
 | Component | Licence | Copyright |
 |---|---|---|
@@ -39,7 +39,7 @@ Screenshots in `media/` were taken by App Shelf's build script from these apps a
 ## TiddlyWiki
 
 - Source: https://github.com/Jermolene/jermolene.github.io (commit `9b07095477be0744d98098371f05727ba80ffbe8`)
-- Modified by App Shelf: no
+- Modified by Resole: no
 
 | Component | Licence | Copyright |
 |---|---|---|
@@ -48,7 +48,7 @@ Screenshots in `media/` were taken by App Shelf's build script from these apps a
 ## 2048
 
 - Source: https://github.com/gabrielecirulli/2048 (commit `478b6ec346e3787f589e4af751378d06ded4cbbc`)
-- Modified by App Shelf: no
+- Modified by Resole: no
 
 | Component | Licence | Copyright |
 |---|---|---|
@@ -58,7 +58,7 @@ Screenshots in `media/` were taken by App Shelf's build script from these apps a
 ## Hextris
 
 - Source: https://github.com/hextris/hextris (commit `3f4847dc8fd7dab3d1c87e6324b9159d92fbd396`)
-- Modified by App Shelf: yes, 2026-11-30: removed the advertising script; removed Google Analytics; removed the line that sent each final score to a remote server over plain http; removed loading of an extra script from hextris.io over plain http; removed loading of a font from Google's servers (the same font is included locally); removed a second copy of Google Analytics; removed the Google Play and Apple App Store badges (third-party trademark artwork)
+- Modified by Resole: yes, 2026-11-30: removed the advertising script; removed Google Analytics; removed the line that sent each final score to a remote server over plain http; removed loading of an extra script from hextris.io over plain http; removed loading of a font from Google's servers (the same font is included locally); removed a second copy of Google Analytics; removed the Google Play and Apple App Store badges (third-party trademark artwork)
 
 | Component | Licence | Copyright |
 |---|---|---|

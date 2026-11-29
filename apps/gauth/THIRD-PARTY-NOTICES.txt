@@ -1,4 +1,4 @@
-Third-party notices for GAuth as distributed by App Shelf
+Third-party notices for GAuth as distributed by Resole
 Source: https://github.com/gbraad-apps/gauth at commit f61ec5842969131fc3eeba042f81c940b60f0352
 
 ======================================================================

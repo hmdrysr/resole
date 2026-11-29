@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in App Shelf does not work as it should.
+description: Something in Resole does not work as it should.
 labels: ["bug"]
 body:
   - type: input

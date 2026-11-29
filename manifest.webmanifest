@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Store",
   "short_name": "Store",
-  "description": "App Shelf: an offline store of free and open-source web apps for phones, tablets and computers, old and new.",
+  "description": "Resole: an offline store of free and open-source web apps for phones, tablets and computers, old and new.",
   "lang": "en-CA",
   "start_url": "./",
   "scope": "./",

@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
-<link rel="stylesheet" href="ui/shelf.css">
+<link rel="stylesheet" href="ui/resole.css">
 </head>
 <body>
 <main id="view" class="page with-tabbar" tabindex="-1"></main>
@@ -29,15 +29,16 @@
 </div>
 <div id="sheet" class="sheet hidden" role="dialog" aria-modal="true"><div class="sheet-box" id="sheet-box"></div></div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
-<noscript><p>App Shelf needs JavaScript turned on in Safari settings.</p></noscript>
+<noscript><p>Resole needs JavaScript turned on in the browser’s settings.</p></noscript>
 
 <script>
-/* App Shelf. Written in ES5 on purpose: Safari 12 on the iPhone 5s, 6 and 6 Plus must be able
+/* Resole. Written in ES5 on purpose: Safari 12 on the iPhone 5s, 6 and 6 Plus must be able
    to run every line. No library, no build step, nothing loaded from another site.
    tests/test.mjs parses this script as ES5 to enforce it. */
 (function () {
   "use strict";
 
+  // Storage names keep the project's former name (App Shelf), so data saved before the rename still opens.
   var KEY = "appshelf.data.v1";          // the user's own data (same key as 1.0.0, so old data opens)
   var PREV = "appshelf.data.v1.prev";    // last good copy, written before every change
   var CACHE = "appshelf.cache.";         // saved copies of catalogue lists
@@ -161,7 +162,7 @@
   function change(fn, entry) {
     var current;
     try { current = localStorage.getItem(KEY); } catch (e) { throw new Error("Storage is not available, so the change was not saved."); }
-    if (current !== loadedRaw) throw new Error("App Shelf was changed in another window or tab. Reload this page before making changes, so nothing is overwritten.");
+    if (current !== loadedRaw) throw new Error("Resole was changed in another window or tab. Reload this page before making changes, so nothing is overwritten.");
     var next = clone(data);
     fn(next);
     next.rev = data.rev + 1;
@@ -183,14 +184,14 @@
   /* ---------- catalogues ---------- */
   var catalogues = {};
   function sourceList() {
-    var list = [{ url: BUILTIN, name: "App Shelf", builtin: true, enabled: true }];
+    var list = [{ url: BUILTIN, name: "Resole", builtin: true, enabled: true }];
     for (var i = 0; i < data.sources.length; i++) if (!data.sources[i].removed) list.push(data.sources[i]);
     return list;
   }
   // Other people's lists must give full https addresses. The store's own list may also point
   // to apps kept beside it ("apps/..."), such as Vault.
   function validCatalogue(c, own) {
-    if (!c || c.format !== "pwa-catalogue/1" || !(c.apps instanceof Array)) return "This is not an App Shelf list (format pwa-catalogue/1).";
+    if (!c || c.format !== "pwa-catalogue/1" || !(c.apps instanceof Array)) return "This is not a Resole list (format pwa-catalogue/1).";
     for (var i = 0; i < c.apps.length; i++) { var a = c.apps[i]; if (!a || !a.id || !a.name || !(/^https:\/\//i.test(a.url || "") || (own && /^apps\/[a-z0-9-]+\/$/.test(a.url || "")))) return "Entry " + (i + 1) + " is missing an id, a name or an https address."; }
     return "";
   }
@@ -365,7 +366,7 @@
   function iconHtml(e, large) {
     var a = e.app, cls = "icon" + (large ? " lg" : "");
     if (a.icon) return '<div class="' + cls + '"><img src="' + esc(a.icon) + '" alt=""></div>';
-    // Apps without an icon get a letter on one of six Shelf UI tints, chosen from the name.
+    // Apps without an icon get a letter on one of six Resole UI tints, chosen from the name.
     var h = 0, n = a.name || "?"; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 6;
     return '<div class="' + cls + " letter tint-" + (h + 1) + '">' + esc(n.charAt(0).toUpperCase()) + "</div>";
   }
@@ -406,7 +407,7 @@
     if (t && t !== document) { ev.preventDefault(); onGet(t.getAttribute("data-get")); }
   });
 
-  // The same gear is used for Settings in every App Shelf app.
+  // The same gear is used for Settings in every Resole app.
   var gearSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   function topBar(title, dateLine) {
     return '<div class="title-row"><div class="title-text">' + (dateLine ? '<div class="title-date">' + esc(dateLine) + "</div>" : "") + '<h1 class="title-large">' + esc(title) + '</h1></div><button class="round-btn" type="button" id="settings-btn" aria-label="Settings">' + gearSvg + "</button></div>";
@@ -536,8 +537,8 @@
     if (a.notes) html += '<p class="footnote">' + esc(a.notes) + "</p>";
     if (st === "installed") html += '<a class="btn btn-tinted" href="#/home/' + encodeURIComponent(e.key) + '">Add to Home Screen</a>';
 
-    html += '<div class="section-head"><h2>Reports from Real Phones</h2></div>';
-    if (!e.reports.length) html += '<p class="footnote">No one has reported trying this on an old iPhone yet. Be the first.</p>';
+    html += '<div class="section-head"><h2>Reports from Real Devices</h2></div>';
+    if (!e.reports.length) html += '<p class="footnote">No one has reported trying this on a real device yet.</p>';
     var reps = "";
     for (i = 0; i < e.reports.length; i++) { var r = e.reports[i];
       reps += '<div class="cell"><div class="cell-main"><div class="cell-title">' + esc({ works: "Works", partly: "Partly works", broken: "Does not work" }[r.result] || r.result) + '</div><div class="cell-sub">' +
@@ -556,7 +557,7 @@
     if (dv === "will-not-run") html = html.replace('<div class="strip">', '<div class="msg msg-warn">This app needs a newer browser than this device has. It will probably not start here.</div><div class="strip">');
     if (c && c.apis) for (i = 0; i < c.apis.length; i++) if (device.apis[c.apis[i]] === false) html += irow("Warning", c.apis[i] + " is used, and this browser lacks it. The app may check for it first.");
     html += irow("Licence", a.licence || "Not stated");
-    if (e.bundle && e.bundle.modified && e.bundle.modified.length) html += irow("Changed by App Shelf", e.bundle.modified.join("; ") + ".");
+    if (e.bundle && e.bundle.modified && e.bundle.modified.length) html += irow("Changed by Resole", e.bundle.modified.join("; ") + ".");
     if (st === "installed" || st === "update") html += irow("Downloaded", (data.installed[a.id].at || "").slice(0, 10) + ", checked by " + data.installed[a.id].verified);
     html += irow("Listed by", e.sources.join(", "));
     if (a.source && !/^https?:/.test(a.source)) html += irow("Source code", "Included with this store, in the folder " + a.source);
@@ -585,7 +586,7 @@
     var browserName = device.ios ? "Safari" : "the browser";
     view.innerHTML = navBar("Home Screen", "Back") + (e ? '<p class="body-text">To give ' + esc(e.app.name) + " its own icon:</p>" +
       '<p class="body-text">1. Tap Open in ' + (device.ios ? "Safari" : "Browser") + " below.</p><p class=\"text\">2. " + esc(installSteps()) + "</p>" +
-      '<p class="footnote">It will work with no connection, because it is downloaded. If the button opens the app inside App Shelf instead of ' + browserName + ', copy the address, open ' + browserName + ' and paste it.</p>' +
+      '<p class="footnote">It will work with no connection, because it is downloaded. If the button opens the app inside Resole instead of ' + browserName + ', copy the address, open ' + browserName + ' and paste it.</p>' +
       '<a class="btn" target="_blank" rel="noopener" href="' + esc(absolute(e.bundle.path + (e.bundle.entry === "index.html" ? "" : e.bundle.entry))) + '">Open in ' + (device.ios ? "Safari" : "Browser") + '</a><button class="btn btn-tinted" type="button" id="cp">Copy Address</button>' : "");
     bindChrome();
     if (e) $("cp").onclick = function () { copyText(absolute(e.bundle.path + (e.bundle.entry === "index.html" ? "" : e.bundle.entry))); };
@@ -757,27 +758,27 @@
       '<div class="section-label">Apps</div><div class="group">' + cell("#/lists", "Lists", lists) + cell("#/add", "Add an App") + cell("#/removed", "Removed Apps", removed) + "</div>" +
       '<div class="section-label">Your data</div><div class="group">' + cell("#/backup", "Backup and Restore") + cell("#/log", "Change Log") + "</div>" +
       '<p class="footnote">Everything you add is kept on this device. Keep a backup somewhere else as well, because browsers can clear stored data.</p>' +
-      '<div class="section-label">About</div><div class="group"><div class="cell"><div class="cell-main">App Shelf 1.5</div><div class="cell-value">' + n + ' downloaded</div></div>' + cell("#/legal", "Licences, Credits and Privacy") + "</div>" +
-      '<p class="footnote">App Shelf lists free and open-source web apps for phones, tablets and computers, old and new. Downloaded apps run with no connection, inside the store or from their own home-screen icon.</p>';
+      '<div class="section-label">About</div><div class="group"><div class="cell"><div class="cell-main">Resole 1.6</div><div class="cell-value">' + n + ' downloaded</div></div>' + cell("#/legal", "Licences, Credits and Privacy") + "</div>" +
+      '<p class="footnote">Resole lists free and open-source web apps for phones, tablets and computers, old and new. Downloaded apps run with no connection, inside the store or from their own home-screen icon.</p>';
     bindChrome();
   }
 
   function screenLegal() {
     var c = catalogues[BUILTIN], d = c && c.ok ? c.data : {}, all = allApps(), html = navBar("Licences and Credits", "Settings"), i;
-    html += '<div class="section-head"><h2>App Shelf</h2></div><p class="body-text">App Shelf is free software under the MIT licence' + (d.publisher ? ", copyright " + esc(d.publisher) : "") + (/\.$/.test(d.publisher || "") ? "" : ".") + ' <a href="LICENSE" target="_blank" rel="noopener">Read the licence</a>.</p>' +
-      '<p class="footnote">It comes with no warranty. Every app listed is the work of its own authors, who are credited below; App Shelf is not made, endorsed or checked by them.</p>' +
-      '<div class="section-head"><h2>Privacy</h2></div><p class="footnote">App Shelf collects nothing. It has no accounts, no analytics and no advertising, and keeps what you add on this device. The website hosting it (for example GitHub Pages) can see that your phone asked for its files, as any website can. Apps that are online only, or that you open from other lists, follow their own websites’ privacy rules.</p>' +
-      '<div class="section-head"><h2>Trademarks</h2></div><p class="footnote">iPhone, iPad, iOS, macOS and Safari are trademarks of Apple Inc.; Android, Chrome, ChromeOS and Google Authenticator of Google LLC; Windows and Edge of Microsoft Corporation; Firefox of the Mozilla Foundation; Linux of Linus Torvalds. Other names belong to their owners. App Shelf is not affiliated with or endorsed by any of them or by any app’s authors; names are used only to identify the apps and devices concerned.</p>' +
+    html += '<div class="section-head"><h2>Resole</h2></div><p class="body-text">Resole is free software under the MIT licence' + (d.publisher ? ", copyright " + esc(d.publisher) : "") + (/\.$/.test(d.publisher || "") ? "" : ".") + ' <a href="LICENSE" target="_blank" rel="noopener">Read the licence</a>.</p>' +
+      '<p class="footnote">It comes with no warranty. Every app listed is the work of its own authors, who are credited below; Resole is not made, endorsed or checked by them.</p>' +
+      '<div class="section-head"><h2>Privacy</h2></div><p class="footnote">Resole collects nothing. It has no accounts, no analytics and no advertising, and keeps what you add on this device. The website hosting it (for example GitHub Pages) can see that your device asked for its files, as any website can. Apps that are online only, or that you open from other lists, follow their own websites’ privacy rules.</p>' +
+      '<div class="section-head"><h2>Trademarks</h2></div><p class="footnote">iPhone, iPad, iOS, macOS and Safari are trademarks of Apple Inc.; Android, Chrome, ChromeOS and Google Authenticator of Google LLC; Windows and Edge of Microsoft Corporation; Firefox of the Mozilla Foundation; Linux of Linus Torvalds. Other names belong to their owners. Resole is not affiliated with or endorsed by any of them or by any app’s authors; names are used only to identify the apps and devices concerned.</p>' +
       '<div class="section-head"><h2>Apps and Their Licences</h2></div><div class="group">';
     for (i = 0; i < all.length; i++) { var e = all[i]; if (e.local) continue;
       html += '<div class="cell"><div class="cell-label">' + esc(e.app.name) + '</div><div class="cell-value">' + esc(e.app.licence || "Not stated") + (e.app.provider ? ", " + esc(e.app.provider) : "") +
-        (e.bundle ? '<br><a href="' + esc(e.bundle.path) + 'APP-SHELF-NOTICE.txt" target="_blank" rel="noopener">Notice</a> · <a href="' + esc(e.bundle.path) + 'THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">Credits</a>' : "") +
+        (e.bundle ? '<br><a href="' + esc(e.bundle.path) + 'RESOLE-NOTICE.txt" target="_blank" rel="noopener">Notice</a> · <a href="' + esc(e.bundle.path) + 'THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">Credits</a>' : "") +
         (/^https?:/.test(e.app.source || "") ? (e.bundle ? " · " : "<br>") + '<a href="' + esc(e.app.source) + '" target="_blank" rel="noopener">Source</a>' : "") + "</div></div>"; }
     html += '</div><p class="footnote">A downloaded app’s notice and credits are stored on the device with the app, so they open offline.</p>';
     view.innerHTML = html; bindChrome();
   }
   function screenLists() {
-    var list = sourceList(), html = navBar("Lists", "Settings") + '<p class="footnote">A list is a catalogue.json file anyone can publish on GitHub Pages, Codeberg Pages or any web host. Apps from other lists open from their own websites; only App Shelf’s own list can offer downloads, because downloaded files must come from this web address.</p><div class="group list">', i;
+    var list = sourceList(), html = navBar("Lists", "Settings") + '<p class="footnote">A list is a catalogue.json file anyone can publish on GitHub Pages, Codeberg Pages or any web host. Apps from other lists open from their own websites; only Resole’s own list can offer downloads, because downloaded files must come from this web address.</p><div class="group list">', i;
     for (i = 0; i < list.length; i++) {
       var s = list[i], c = catalogues[s.url], st = !c ? "Loading" : c.ok ? (c.data.apps.length + " apps" + (c.fromCache ? ", saved copy (" + c.error + ")" : "")) : c.error;
       html += '<div class="cell"><div class="cell-main"><div>' + esc(s.name || s.url) + '</div><div class="cell-sub mono">' + esc(s.url) + '</div><div class="cell-sub">' + esc(st) + (s.enabled === false ? ", turned off" : "") + "</div></div>" +
@@ -835,7 +836,7 @@
     try { for (i = 0; i < localStorage.length; i++) if (localStorage.key(i).indexOf("appshelf.quarantine.") === 0) q.push(localStorage.key(i)); } catch (e) {}
     var html = navBar("Backup and Restore", "Settings") + '<p class="footnote">Safari can clear stored data, and iOS 12 cannot save files, so keep a copy of this text somewhere safe (Notes, or an email to yourself). It holds your added apps, lists, reports, the change log and which apps you downloaded. It does not hold the downloaded apps’ own data, such as GAuth keys: back those up inside each app.</p>' +
       '<div class="group"><label class="field"><span>Your backup</span><textarea id="out" readonly>' + esc(text) + '</textarea></label></div><button class="btn" type="button" id="cp">Copy Backup</button>' +
-      '<a class="btn btn-tinted" download="app-shelf-backup-' + today() + '.json" href="data:application/json;charset=utf-8,' + esc(encodeURIComponent(text)) + '">Save as File</a>' +
+      '<a class="btn btn-tinted" download="resole-backup-' + today() + '.json" href="data:application/json;charset=utf-8,' + esc(encodeURIComponent(text)) + '">Save as File</a>' +
       '<div class="section-head"><h2>Restore or Merge</h2></div><p class="footnote">Pasting a backup only adds what is missing. Nothing on this device is overwritten or deleted. Downloads are not restored; tap Get again.</p>' +
       '<div class="group"><label class="field"><span>Paste a backup here</span><textarea id="in"></textarea></label></div><button class="btn btn-tinted" type="button" id="prev">Preview</button><div id="pv"></div>';
     if (q.length) html += '<div class="section-head"><h2>Damaged Copies Kept</h2></div>' + q.map(function (k) { return '<p class="mono">' + esc(k) + "</p>"; }).join("");
@@ -843,7 +844,7 @@
     $("cp").onclick = function () { copyText(text); };
     $("prev").onclick = function () {
       var d; try { d = JSON.parse($("in").value); } catch (e) { return showError("That is not a valid backup: the text is not JSON."); }
-      if (!validData(d)) return showError("That is not an App Shelf backup.");
+      if (!validData(d)) return showError("That is not a Resole backup.");
       var plan = mergePlan(d);
       $("pv").innerHTML = '<div class="msg ' + (plan.total ? "msg-good" : "msg-warn") + '">Will add ' + plan.apps.length + " apps, " + plan.sources.length + " lists and " + plan.reports.length + " reports. Skipping " + plan.skipped + " already here or duplicate.</div>" + (plan.total ? '<button class="btn" type="button" id="apply">Merge Backup</button>' : "");
       if (plan.total) $("apply").onclick = function () {
@@ -871,7 +872,7 @@
     var h = location.hash.replace(/^#\/?/, ""), parts = h.split("/"), arg = decodeURIComponent(parts.slice(1).join("/"));
     if (parts[0] !== "run") closeRunner();
     closeSheet();
-    // navDepth counts pages pushed within this visit, so Back never leaves App Shelf.
+    // navDepth counts pages pushed within this visit, so Back never leaves Resole.
     if (TABS[parts[0]] || !parts[0]) navDepth = 0; else if (!firstRoute) navDepth++;
     firstRoute = false;
     if (parts[0] !== "run") window.scrollTo(0, 0);
@@ -907,7 +908,7 @@
     if ($("sheet").className.indexOf("hidden") < 0) return closeSheet();
     if ($("runner").className.indexOf("hidden") < 0) $("run-done").click();
   });
-  window.addEventListener("storage", function (ev) { if (ev.key === KEY && ev.newValue !== loadedRaw) toast("App Shelf changed in another window. Reload before making changes."); });
+  window.addEventListener("storage", function (ev) { if (ev.key === KEY && ev.newValue !== loadedRaw) toast("Resole changed in another window. Reload before making changes."); });
 
   load();
   route();

@@ -1,4 +1,4 @@
-Third-party notices for 2048 as distributed by App Shelf
+Third-party notices for 2048 as distributed by Resole
 Source: https://github.com/gabrielecirulli/2048 at commit 478b6ec346e3787f589e4af751378d06ded4cbbc
 
 ======================================================================

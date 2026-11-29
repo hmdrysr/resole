@@ -1,6 +1,6 @@
-// App Shelf tests. Run: npm test   (Node 18+, acorn and Playwright with Chromium)
+// Resole tests. Run: npm test   (Node 18+, acorn and Playwright with Chromium)
 // Chromium is not Safari 12. These tests prove behaviour, offline use and layout. The ES5
-// parse test is what guards Safari 12 compatibility of App Shelf's own code.
+// parse test is what guards Safari 12 compatibility of Resole's own code.
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -23,9 +23,9 @@ for (const [name, code] of [["index.html script", inline], ["sw.js", await readF
   ok(parsed, name + " parses as ES5");
 }
 { const me = await checkApp(ROOT);
-  // App Shelf names newer browser features only to test whether they exist, so the checker's
+  // Resole names newer browser features only to test whether they exist, so the checker's
   // feature warnings are expected here; what matters is that every line is ES5.
-  ok(me.edition === 5 && !me.lookbehind && Object.values(me.profiles).every((v) => v !== "will-not-run"), "checker rates App Shelf itself as runnable on every target device"); }
+  ok(me.edition === 5 && !me.lookbehind && Object.values(me.profiles).every((v) => v !== "will-not-run"), "checker rates Resole itself as runnable on every target device"); }
 const cat = JSON.parse(await readFile(path.join(ROOT, "catalogue.json"), "utf8"));
 ok(cat.format === "pwa-catalogue/1" && cat.apps.every((a) => a.id && a.name && (/^https:\/\//.test(a.url) || /^apps\/[a-z0-9-]+\/$/.test(a.url)) && a.check), "catalogue valid; every entry checked");
 ok(cat.apps.every((a) => a.check.profiles && ["ios12", "android5", "current"].every((p) => a.check.profiles[p]) && typeof a.check.edition === "number"), "every entry rated for older iPhone, older Android and current devices");
@@ -159,7 +159,7 @@ for (const width of [320, 360, 390, 768, 1280]) {
   await page.route("https://lists.example/**", async (r) => { const p = new URL(r.request().url()).pathname; const body = other[p]; await r.fulfill(body ? { status: 200, body, headers: { "access-control-allow-origin": "*", "content-type": "application/json" } } : { status: 404, body: "no" }); });
   await go(page, "#/lists"); await page.waitForSelector("#src");
   await page.fill("#src", "http://lists.example/list.json"); await page.click("#addsrc"); ok(await page.isVisible(".msg-bad"), "non-https list refused");
-  await page.fill("#src", "https://lists.example/bad.json"); await page.click("#addsrc"); await page.waitForFunction(() => document.body.textContent.includes("not an App Shelf list"));
+  await page.fill("#src", "https://lists.example/bad.json"); await page.click("#addsrc"); await page.waitForFunction(() => document.body.textContent.includes("not a Resole list"));
   ok(true, "invalid list refused with a plain reason");
   await page.fill("#src", "https://lists.example/list.json"); await page.click("#addsrc"); await page.waitForFunction(() => document.body.textContent.includes("Neighbour"));
   await go(page, "#/apps"); ok((await page.textContent("#view")).includes("Sample Notes"), "apps from an added list appear");
@@ -239,7 +239,7 @@ for (const width of [320, 360, 390, 768, 1280]) {
   const names = await page.evaluate(() => caches.keys());
   ok(names.includes("appshelf-app-gauth@" + bundle.version) && !names.some((n) => n.includes("tmp")), "download stored under its version; temporary copy removed");
 
-  // Open runs it inside App Shelf.
+  // Open runs it inside Resole.
   await page.click(".hero .pill-btn"); await page.waitForSelector("#runner:not(.hidden)");
   const frame = page.frameLocator("#run-frame");
   await frame.locator("body").waitFor(); ok((await frame.locator("body").textContent()).includes("One-time passwords"), "downloaded app runs in the store");
@@ -369,7 +369,7 @@ for (const width of [320, 360, 390, 768, 1280]) {
     page.on("request", (r) => { if (!r.url().startsWith(BASE) && !r.url().startsWith("data:") && !r.url().startsWith("blob:")) outside.push(r.url()); });
     await page.goto(BASE + a.bundle.path + (a.bundle.entry === "index.html" ? "" : a.bundle.entry)); await page.waitForTimeout(2500);
     ok(outside.length === 0, `${a.id} makes no requests to other sites when opened: ${outside.slice(0, 3).join(", ")}`);
-    for (const f of ["APP-SHELF-NOTICE.txt", "THIRD-PARTY-NOTICES.txt"]) { const r = await page.request.get(BASE + a.bundle.path + f); ok(r.ok(), `${a.id} ships ${f}`); }
+    for (const f of ["RESOLE-NOTICE.txt", "THIRD-PARTY-NOTICES.txt"]) { const r = await page.request.get(BASE + a.bundle.path + f); ok(r.ok(), `${a.id} ships ${f}`); }
     await page.close();
   }
   const page = await newPage(ctx);
@@ -547,9 +547,9 @@ for (const doc of ["README.md", "USER-MANUAL.md", "SECURITY.md", "PRIVACY.md", "
   await fsp.writeFile(path.join(dir, "keep.txt"), "existing file");
   py(`import zipfile
 z = zipfile.ZipFile("good.zip", "w")
-z.writestr("app-shelf/index.html", "new page")
-z.writestr("app-shelf/apps/vault/index.html", "vault")
-z.writestr("app-shelf/.github/workflows/test.yml", "new workflow")
+z.writestr("resole/index.html", "new page")
+z.writestr("resole/apps/vault/index.html", "vault")
+z.writestr("resole/.github/workflows/test.yml", "new workflow")
 z.close()
 z = zipfile.ZipFile("evil.zip", "w")
 z.writestr("../outside.txt", "escape")
@@ -569,16 +569,16 @@ z.close()`);
   await fsp.rm(dir, { recursive: true, force: true });
 }
 
-// ---------- One design system: Shelf UI is shared, and the store and Vault look the same ----------
+// ---------- One design system: Resole UI is shared, and the store and Vault look the same ----------
 {
-  const css = await readFile(path.join(ROOT, "ui/shelf.css"), "utf8");
+  const css = await readFile(path.join(ROOT, "ui/resole.css"), "utf8");
   const after = css.split("/* ---------- 2. Base")[1] || "";
-  ok(!/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(after), "Shelf UI: colours appear only as tokens at the top");
+  ok(!/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(after), "Resole UI: colours appear only as tokens at the top");
   for (const [name, text] of [["store", html], ["Vault", vaultHtml]]) {
     ok(!/<style[\s>]/i.test(text) && !/\sstyle="/.test(text) && !/\sstyle='/.test(text), name + " has no styles of its own (no <style> or style attributes)");
   }
-  ok(html.includes('href="ui/shelf.css"') && vaultHtml.includes('href="shelf.css"'), "both apps load Shelf UI");
-  ok((await readFile(path.join(ROOT, "apps/vault/shelf.css"), "utf8")) === css, "Vault ships the same Shelf UI file as the store");
+  ok(html.includes('href="ui/resole.css"') && vaultHtml.includes('href="resole.css"'), "both apps load Resole UI");
+  ok((await readFile(path.join(ROOT, "apps/vault/resole.css"), "utf8")) === css, "Vault ships the same Resole UI file as the store");
   const ctx = await browser.newContext({ serviceWorkers: "block" });
   const a = await newPage(ctx), b = await newPage(ctx);
   const pick = (page, sel, props) => page.evaluate(([sel, props]) => { const el = document.querySelector(sel); if (!el) return null; const cs = getComputedStyle(el); return props.map((p) => cs.getPropertyValue(p)).join(" | "); }, [sel, props]);
@@ -616,7 +616,7 @@ z.close()`);
   ok((await page.textContent("#back")).includes("Games"), "back button names the tab");
   await page.click("#back"); await page.waitForSelector(".app-row"); ok(page.url().endsWith("#/games"), "back returns to the tab");
   await page.goto(BASE + "#/app/" + encodeURIComponent(await keyOf(page, gauthUrl))); await page.waitForSelector(".hero");
-  await page.click("#back"); await page.waitForTimeout(200); ok(page.url().startsWith(BASE), "back on a page opened directly stays in App Shelf");
+  await page.click("#back"); await page.waitForTimeout(200); ok(page.url().startsWith(BASE), "back on a page opened directly stays in Resole");
   await page.click("#settings-btn"); await page.click("a[href='#/backup']"); await page.waitForSelector("#out");
   await page.goBack(); await page.waitForSelector("a[href='#/backup']"); ok(true, "device back goes one page back");
   await ctx.close();

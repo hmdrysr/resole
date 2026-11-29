@@ -4,22 +4,22 @@
  "repo": "https://github.com/gbraad-apps/gauth",
  "ref": "f61ec5842969131fc3eeba042f81c940b60f0352",
  "entry": "index.html",
- "size": 721048,
+ "size": 721039,
  "files": [
-  {
-   "path": "APP-SHELF-NOTICE.txt",
-   "size": 583,
-   "sha256": "caca7a3a314e7d84b3427cc24c5bd1477b3862185794676c2674050e2dad96aa"
-  },
   {
    "path": "LICENCES/GPL-3.0.txt",
    "size": 35178,
    "sha256": "ccb349b4132ed7737f25e5adebfe61f3d52dca33708df1e50352320438d1d4c2"
   },
   {
+   "path": "RESOLE-NOTICE.txt",
+   "size": 577,
+   "sha256": "acffa1af7c7d5874cdd64028ecdb59eeb615f75e24b0ec45c5a8b122c68c4e2f"
+  },
+  {
    "path": "THIRD-PARTY-NOTICES.txt",
-   "size": 5901,
-   "sha256": "9ecab80a5fb9a04b71b11693cbce5088cbed2a0e34a58f5551311623abce9704"
+   "size": 5898,
+   "sha256": "9a1a4997b197e98bdcd073b5c9d3b602f24b41fbc9bdd9a22a45c4766c011d05"
   },
   {
    "path": "cache.manifest",

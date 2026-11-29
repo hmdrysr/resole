@@ -1,4 +1,4 @@
-Third-party notices for KeeWeb as distributed by App Shelf
+Third-party notices for KeeWeb as distributed by Resole
 Source: https://github.com/keeweb/keeweb at commit ddd73ad740ee2a51c8c4bfb7b4617db5e076f3f3
 
 ======================================================================

@@ -4,22 +4,22 @@
  "repo": "https://github.com/Jermolene/jermolene.github.io",
  "ref": "9b07095477be0744d98098371f05727ba80ffbe8",
  "entry": "empty.html",
- "size": 2556393,
+ "size": 2556384,
  "files": [
-  {
-   "path": "APP-SHELF-NOTICE.txt",
-   "size": 506,
-   "sha256": "ec170021519fcf428238e06224ca7467b860e18235e690fd22415de5ceaa7482"
-  },
   {
    "path": "LICENCES/TIDDLYWIKI-LICENSE.txt",
    "size": 1612,
    "sha256": "563955ffb71c1ff7090634d68164a68b8c76f1f9048a98fc6a0526124f447513"
   },
   {
+   "path": "RESOLE-NOTICE.txt",
+   "size": 500,
+   "sha256": "1de0b7d1105fd50fc06ad202191b591d57700eaa3080839b42c7f0795b6bd4f9"
+  },
+  {
    "path": "THIRD-PARTY-NOTICES.txt",
-   "size": 1940,
-   "sha256": "6dc7070ad0afdc6fa74ce45c8373b40138d051807ba1d7bf62de9c7d8a9f770c"
+   "size": 1937,
+   "sha256": "81150bcfe4a6f70ae5021189fe70dd90b4833c8bb4f69bfe3e7796a117827b15"
   },
   {
    "path": "empty.html",

@@ -4,13 +4,8 @@
  "repo": "https://github.com/gabrielecirulli/2048",
  "ref": "478b6ec346e3787f589e4af751378d06ded4cbbc",
  "entry": "index.html",
- "size": 611295,
+ "size": 611286,
  "files": [
-  {
-   "path": "APP-SHELF-NOTICE.txt",
-   "size": 540,
-   "sha256": "42570490029628d9f1f5c5854736138dc6b6e25f75473c1348fa18a0e35fd560"
-  },
   {
    "path": "LICENCES/Apache-2.0.txt",
    "size": 10349,
@@ -22,9 +17,14 @@
    "sha256": "57e12c39a6ad9d98b2e451065bfdfbd15fc9e0c2ed3bf4dc1d09acab41ff02fc"
   },
   {
+   "path": "RESOLE-NOTICE.txt",
+   "size": 534,
+   "sha256": "328481f9ebbb85a4a2c928e1010ccc12bb18a5f35aad83f659476f7b8858f457"
+  },
+  {
    "path": "THIRD-PARTY-NOTICES.txt",
-   "size": 1609,
-   "sha256": "c1781b73478a29f0400f9f6bff5e11d56803fbe6b4338497adbb8e1314725e8b"
+   "size": 1606,
+   "sha256": "55bc807a195e608d3fcce9093f24876d97060d59c8502a0699798644035212c1"
   },
   {
    "path": "favicon.ico",
