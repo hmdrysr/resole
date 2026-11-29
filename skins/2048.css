@@ -1,0 +1,15 @@
+/* 2048: Resole's light and dark backgrounds, type and buttons. The tile colours are the game's own and are kept. */
+html, body { background: #f2f2f7 !important; color: #000000 !important; }
+.heading .title { font-weight: 800; color: #000000 !important; }
+.score-container, .best-container { border-radius: 10px !important; background: #1c1c1e !important; }
+.restart-button, .retry-button, .keep-playing-button { min-height: 44px; border-radius: 12px !important; background: #0066cc !important; color: #ffffff !important; }
+.game-container { border-radius: 14px !important; }
+.game-intro, .game-explanation, .game-explanation strong { color: #3a3a3c !important; }
+hr, .app-notice, .sharing { display: none !important; }
+@media (prefers-color-scheme: dark) {
+  html, body { background: #000000 !important; color: #ffffff !important; }
+  .heading .title { color: #ffffff !important; }
+  .score-container, .best-container { background: #2c2c2e !important; }
+  .restart-button, .retry-button, .keep-playing-button { background: #0a84ff !important; }
+  .game-intro, .game-explanation, .game-explanation strong { color: #e5e5ea !important; }
+}

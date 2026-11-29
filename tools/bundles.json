@@ -2,7 +2,7 @@
   {
     "id": "vault",
     "local": "apps-src/vault",
-    "versionName": "1.2",
+    "versionName": "1.3",
     "entry": "index.html",
     "icon": "icons/icon-180.png",
     "exclude": [],
@@ -10,7 +10,7 @@
     "components": [
       {
         "name": "Vault",
-        "files": "index.html, resole.css (Resole UI), manifest.webmanifest, icons/",
+        "files": "index.html, resole.css and resole.js (Resole UI), manifest.webmanifest, icons/",
         "licence": "MIT",
         "copyright": "Copyright (c) 2026 Hamid Yasir & Co."
       },
@@ -37,6 +37,10 @@
         "to": "icons.js"
       },
       {
+        "from": "ui/resole.js",
+        "to": "resole.js"
+      },
+      {
         "from": "licences/Apache-2.0.txt",
         "to": "LICENCES/Apache-2.0.txt"
       },
@@ -48,61 +52,6 @@
     "shotStorage": {
       "vault.data.v1": "{\"schema\": 1, \"rev\": 1, \"created\": \"2026-11-30T00:00:00Z\", \"accounts\": [{\"id\": \"s0\", \"type\": \"totp\", \"issuer\": \"Example Bank\", \"account\": \"sam.carter@example.com\", \"secret\": \"VXFFT7EOYP6LF25HOI35BDWAYXD22FCK\", \"algorithm\": \"SHA1\", \"digits\": 6, \"period\": 30, \"counter\": 0, \"added\": \"2026-11-30T00:00:00Z\"}, {\"id\": \"s1\", \"type\": \"totp\", \"issuer\": \"ACME Mail\", \"account\": \"sam@acme.example\", \"secret\": \"SG7L66QY634Q5MSVTE2IE3CXEERUSDFR\", \"algorithm\": \"SHA1\", \"digits\": 6, \"period\": 30, \"counter\": 0, \"added\": \"2026-11-30T00:00:00Z\"}, {\"id\": \"s2\", \"type\": \"totp\", \"issuer\": \"Sample Cloud\", \"account\": \"scarter\", \"secret\": \"PSMUSXC3ZWBZRI3SMFO4OTOJJTUC6YJI\", \"algorithm\": \"SHA1\", \"digits\": 6, \"period\": 30, \"counter\": 0, \"added\": \"2026-11-30T00:00:00Z\"}, {\"id\": \"s3\", \"type\": \"totp\", \"issuer\": \"Example Shop\", \"account\": \"sam.carter\", \"secret\": \"S54ZA7UCSQABFZ2KA63EQ4J2FG47UQRF\", \"algorithm\": \"SHA1\", \"digits\": 6, \"period\": 30, \"counter\": 0, \"added\": \"2026-11-30T00:00:00Z\"}], \"log\": [], \"settings\": {\"hideCodes\": false, \"sort\": \"added\", \"autoLock\": 1}}"
     }
-  },
-  {
-    "id": "gauth",
-    "repo": "https://github.com/gbraad-apps/gauth",
-    "ref": "f61ec5842969131fc3eeba042f81c940b60f0352",
-    "entry": "index.html",
-    "licenceFile": null,
-    "icon": "img/icon_256.png",
-    "exclude": [
-      "test",
-      "package.json",
-      "README.md",
-      "CNAME",
-      "img/promo.png",
-      "img/flattr-badge-large.png"
-    ],
-    "patches": [],
-    "components": [
-      {
-        "name": "GAuth",
-        "files": "index.html, js/, css/styling.css, img/",
-        "licence": "GPL-3.0",
-        "copyright": "Copyright Gerard Braad and contributors"
-      },
-      {
-        "name": "jQuery 2.1.3",
-        "files": "lib/jquery-2.1.3.min.js",
-        "licence": "MIT",
-        "copyright": "Copyright 2005, 2014 jQuery Foundation, Inc. and other contributors"
-      },
-      {
-        "name": "jQuery Mobile 1.4.5",
-        "files": "lib/jquery.mobile-1.4.5.min.js, css/jquery.mobile-*.css, css/images/",
-        "licence": "MIT",
-        "copyright": "Copyright 2010, 2014 jQuery Foundation, Inc. and other contributors"
-      },
-      {
-        "name": "jsSHA 1.31",
-        "files": "lib/jssha-1.31.min.js",
-        "licence": "BSD-3-Clause",
-        "copyright": "Copyright Brian Turek 2008-2012"
-      },
-      {
-        "name": "FileSaver.js",
-        "files": "lib/FileSaver.js",
-        "licence": "MIT",
-        "copyright": "Copyright Eli Grey, http://eligrey.com"
-      }
-    ],
-    "addFiles": [
-      {
-        "from": "licences/GPL-3.0.txt",
-        "to": "LICENCES/GPL-3.0.txt"
-      }
-    ]
   },
   {
     "id": "keeweb",
@@ -126,6 +75,13 @@
         "licence": "MIT",
         "copyright": "Copyright (c) 2021 Antelle https://antelle.net",
         "note": "KeeWeb bundles third-party libraries; their licences are reproduced in LICENCES/KEEWEB-DEPS-LICENSE.txt, taken from the KeeWeb source at the commit this build was made from (dfc6201)."
+      },
+      {
+        "name": "Resole skin and icon",
+        "files": "resole-skin.css, resole-icon-180.png, resole-icon-192.png, resole-icon-512.png, resole.webmanifest",
+        "licence": "MIT",
+        "copyright": "Copyright (c) 2026 Hamid Yasir & Co.",
+        "note": "The icon's symbol is from Framework7 Icons 5.0.5, MIT, Copyright (c) 2016 Vladimir Kharlampidi."
       }
     ],
     "addFiles": [
@@ -137,7 +93,11 @@
         "from": "licences/keeweb/DEPS-LICENSE.txt",
         "to": "LICENCES/KEEWEB-DEPS-LICENSE.txt"
       }
-    ]
+    ],
+    "makeover": {
+      "symbol": "lock_fill",
+      "cspStyleSelf": true
+    }
   },
   {
     "id": "tiddlywiki",
@@ -157,6 +117,13 @@
         "files": "empty.html",
         "licence": "BSD-3-Clause",
         "copyright": "Copyright (c) 2004-2007, Jeremy Ruston; Copyright (c) 2007-2025, UnaMesa Association"
+      },
+      {
+        "name": "Resole skin and icon",
+        "files": "resole-skin.css, resole-icon-180.png, resole-icon-192.png, resole-icon-512.png, resole.webmanifest",
+        "licence": "MIT",
+        "copyright": "Copyright (c) 2026 Hamid Yasir & Co.",
+        "note": "The icon's symbol is from Framework7 Icons 5.0.5, MIT, Copyright (c) 2016 Vladimir Kharlampidi."
       }
     ],
     "addFiles": [
@@ -164,7 +131,10 @@
         "from": "licences/tiddlywiki-LICENSE.txt",
         "to": "LICENCES/TIDDLYWIKI-LICENSE.txt"
       }
-    ]
+    ],
+    "makeover": {
+      "symbol": "book_fill"
+    }
   },
   {
     "id": "2048",
@@ -191,6 +161,13 @@
         "files": "style/fonts/",
         "licence": "Apache-2.0",
         "copyright": "Copyright Intel Corporation"
+      },
+      {
+        "name": "Resole skin and icon",
+        "files": "resole-skin.css, resole-icon-180.png, resole-icon-192.png, resole-icon-512.png, resole.webmanifest",
+        "licence": "MIT",
+        "copyright": "Copyright (c) 2026 Hamid Yasir & Co.",
+        "note": "The icon's symbol is from Framework7 Icons 5.0.5, MIT, Copyright (c) 2016 Vladimir Kharlampidi."
       }
     ],
     "addFiles": [
@@ -198,7 +175,10 @@
         "from": "licences/Apache-2.0.txt",
         "to": "LICENCES/Apache-2.0.txt"
       }
-    ]
+    ],
+    "makeover": {
+      "symbol": "number_square_fill"
+    }
   },
   {
     "id": "hextris",
@@ -315,6 +295,13 @@
         "files": "style/fonts/Exo2-*.otf",
         "licence": "OFL-1.1",
         "copyright": "Copyright The Exo 2 Project Authors (Natanael Gama)"
+      },
+      {
+        "name": "Resole skin and icon",
+        "files": "resole-skin.css, resole-icon-180.png, resole-icon-192.png, resole-icon-512.png, resole.webmanifest",
+        "licence": "MIT",
+        "copyright": "Copyright (c) 2026 Hamid Yasir & Co.",
+        "note": "The icon's symbol is from Framework7 Icons 5.0.5, MIT, Copyright (c) 2016 Vladimir Kharlampidi."
       }
     ],
     "addFiles": [
@@ -330,6 +317,9 @@
         "from": "licences/OFL-1.1.txt",
         "to": "LICENCES/OFL-1.1.txt"
       }
-    ]
+    ],
+    "makeover": {
+      "symbol": "hexagon_fill"
+    }
   }
 ]

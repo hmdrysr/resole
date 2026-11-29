@@ -38,7 +38,7 @@ for (const a of cat.apps.filter((x) => x.bundle)) {
   ok(a.check.verdict !== "will-not-run", `bundle ${a.id} passes the Safari 12 check`);
 }
 const precache = JSON.parse(await readFile(path.join(ROOT, "precache.json"), "utf8"));
-let preOk = true; for (const f of precache) if (f !== "./") { try { await readFile(path.join(ROOT, f)); } catch { preOk = false; console.log("missing", f); } }
+let preOk = true; for (const f of precache) if (!f.endsWith("/")) { try { await readFile(path.join(ROOT, f)); } catch { preOk = false; console.log("missing", f); } }
 ok(preOk, "every offline store file exists");
 
 // ---------- 2. Servers ----------
@@ -76,6 +76,24 @@ async function overflow(page) {
       if (el.closest(".strip, .shots, #runner, .hidden")) return; // deliberate sideways scrollers, hidden runner
       const r = el.getBoundingClientRect(); if (r.width && r.right > w + 1 && getComputedStyle(el).position !== "fixed") bad.push(el.tagName + "." + el.className + " right=" + Math.round(r.right));
     });
+    // Text cut off by its box with no ellipsis to show it (names that end in an ellipsis are allowed by design).
+    document.querySelectorAll("body *").forEach((el) => {
+      if (el.closest(".hidden, #runner") || el.children.length || !el.textContent.trim()) return;
+      const cs = getComputedStyle(el);
+      if ((cs.overflowX === "hidden" || cs.overflowX === "clip") && cs.textOverflow !== "ellipsis" && el.scrollWidth > el.clientWidth + 1) bad.push("text cut off: " + el.className + " “" + el.textContent.trim().slice(0, 20) + "”");
+    });
+    // Parts of a row that overlap one another.
+    document.querySelectorAll(".app-row, .cell, .bar, .hero, .hero-actions, .title-row, .acct, .toggle, .strip, .section-head").forEach((row) => {
+      if (row.closest(".hidden, #runner")) return;
+      const boxes = [...row.children].filter((c) => { const st = getComputedStyle(c); return st.display !== "none" && st.position !== "absolute" && st.position !== "fixed" && st.visibility !== "hidden"; })
+        .map((c) => [c, c.getBoundingClientRect()]).filter(([, r]) => r.width > 0 && r.height > 0);
+      for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i][1], b = boxes[j][1], w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (w > 1 && h > 1) bad.push("overlap in " + row.className + ": " + boxes[i][0].className + " / " + boxes[j][0].className);
+      }
+    });
+    // A Back label is either shown whole, shortened to "Back", or left out; never cut short.
+    document.querySelectorAll(".bar-btn.back > span").forEach((sp) => { if (sp.offsetParent && !resoleTextFits(sp)) bad.push("Back label cut short: " + sp.textContent); });
     document.querySelectorAll("button, a.btn, a.cell, input, select").forEach((el) => {
       if (el.closest(".hidden")) return;
       // A field's whole labelled row is its tap target, as in iOS forms.
@@ -87,7 +105,7 @@ async function overflow(page) {
 const go = (page, h) => page.evaluate((x) => { location.hash = x; }, h);
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("appshelf.data.v1")));
 const keyOf = (page, url) => page.evaluate((u) => window.AppShelf.normUrl(u), url);
-const gauthUrl = cat.apps.find((a) => a.id === "gauth").url;
+const gauthUrl = cat.apps.find((a) => a.id === "2048").url;
 async function getApp(page, id, url) {
   const k = await keyOf(page, url);
   await go(page, "#/app/" + encodeURIComponent(k)); await page.waitForSelector(".hero .pill-btn");
@@ -101,8 +119,8 @@ for (const width of [320, 360, 390, 768, 1280]) {
   const ctx = await browser.newContext({ serviceWorkers: "block" });
   const page = await newPage(ctx, width);
   await page.goto(BASE); await page.waitForSelector(".card");
-  const k = await getApp(page, "gauth", gauthUrl);
-  for (const h of ["#/today", "#/games", "#/apps", "#/updates", "#/search", "#/app/" + encodeURIComponent(k), "#/settings", "#/lists", "#/backup", "#/log", "#/removed", "#/legal", "#/settings", "#/add", "#/report/" + encodeURIComponent(k), "#/home/" + encodeURIComponent(k), "#/uninstall/gauth"]) {
+  const k = await getApp(page, "2048", gauthUrl);
+  for (const h of ["#/today", "#/games", "#/apps", "#/updates", "#/search", "#/app/" + encodeURIComponent(k), "#/settings", "#/lists", "#/backup", "#/log", "#/removed", "#/legal", "#/settings", "#/add", "#/report/" + encodeURIComponent(k), "#/home/" + encodeURIComponent(k), "#/uninstall/2048", "#/downloads", "#/customize/2048", "#/links", "#/link/new"]) {
     await go(page, h); await page.waitForTimeout(120);
     const bad = await overflow(page);
     ok(bad.length === 0, `layout ${width}px ${h}: ${bad.slice(0, 3).join("; ")}`);
@@ -111,6 +129,15 @@ for (const width of [320, 360, 390, 768, 1280]) {
   const rb = await page.evaluate(() => { const r = document.querySelector("#runner .bar").getBoundingClientRect(); return r.right <= window.innerWidth + 1; });
   ok(rb, `runner bar fits at ${width}px`);
   ok(page.errors.length === 0, `no script errors at ${width}px: ${page.errors.join("; ")}`);
+  // The reader's own larger text size (browser or system setting): everything must still fit.
+  if (width === 320 || width === 390) {
+    await page.evaluate(() => { document.documentElement.style.fontSize = "150%"; });
+    for (const h of ["#/today", "#/apps", "#/app/" + encodeURIComponent(k), "#/settings", "#/downloads", "#/customize/2048", "#/link/new", "#/legal", "#/report/" + encodeURIComponent(k)]) {
+      await go(page, h); await page.waitForTimeout(120);
+      const bad = await overflow(page);
+      ok(bad.length === 0, `layout ${width}px with text at 150 per cent ${h}: ${bad.slice(0, 3).join("; ")}`);
+    }
+  }
   await ctx.close();
 }
 
@@ -133,7 +160,7 @@ for (const width of [320, 360, 390, 768, 1280]) {
   async function fillAdd(name, url) { await go(page, "#/add"); await page.waitForSelector("#f-name"); await page.fill("#f-name", name); await page.fill("#f-url", url); await page.fill("#f-summary", "Test entry"); }
   await fillAdd("Plain Site", "http://plain.example.org/"); await page.click("button[type=submit]");
   ok(await page.isVisible(".msg-bad"), "http address rejected");
-  await go(page, "#/today"); await fillAdd("Copy of GAuth", gauthUrl + "index.html"); await page.click("button[type=submit]");
+  await go(page, "#/today"); await fillAdd("Copy of 2048", gauthUrl + "index.html"); await page.click("button[type=submit]");
   ok((await page.textContent(".msg-bad")).includes("already listed"), "duplicate address blocked even with index.html added");
   await go(page, "#/today"); await fillAdd("KeeWebb", "https://keewebb.example.org/"); await page.click("button[type=submit]");
   ok((await page.textContent("#f-dupe")).includes("similar name"), "similar name warned");
@@ -175,7 +202,7 @@ for (const width of [320, 360, 390, 768, 1280]) {
   const p2 = await newPage(ctx2);
   await p2.goto(BASE + "#/backup"); await p2.waitForSelector("#in");
   await p2.fill("#in", backup); await p2.click("#prev");
-  ok((await p2.textContent("#pv")).includes("Will add 1 apps, 1 lists and 1 reports"), "backup preview counts");
+  ok((await p2.textContent("#pv")).includes("Will add 1 apps, 1 lists, 1 reports and 0 website shortcuts"), "backup preview counts");
   await p2.click("#apply"); await p2.waitForSelector(".title-row");
   const d2 = await stored(p2), d1 = await stored(page);
   ok(JSON.stringify(d2.apps) === JSON.stringify(d1.apps) && JSON.stringify(d2.reports) === JSON.stringify(d1.reports) && d2.sources.length === 1, "restored data matches exactly");
@@ -225,43 +252,43 @@ for (const width of [320, 360, 390, 768, 1280]) {
   await page.goto(BASE); await page.waitForSelector(".card");
 
   // A tampered file must fail the checksum and leave nothing installed.
-  await page.route("**/apps/gauth/js/main.js?appshelf-dl=*", async (r) => { const res = await r.fetch(); const body = (await res.text()).replace("function", "functio "); await r.fulfill({ status: 200, body, headers: { "content-type": "text/javascript" } }); });
+  await page.route("**/apps/2048/js/application.js?appshelf-dl=*", async (r) => { const res = await r.fetch(); const body = (await res.text()).replace("function", "functio "); await r.fulfill({ status: 200, body, headers: { "content-type": "text/javascript" } }); });
   const k = await keyOf(page, gauthUrl);
   await go(page, "#/app/" + encodeURIComponent(k)); await page.waitForSelector(".hero .pill-btn"); await page.click(".hero .pill-btn");
   await page.waitForSelector(".msg-bad", { timeout: 30000 });
   ok((await page.textContent(".msg-bad")).includes("checksum") || (await page.textContent(".msg-bad")).includes("wrong size"), "tampered file refused");
-  ok(!((await stored(page)) || { installed: {} }).installed.gauth, "nothing recorded as installed after a failed download");
+  ok(!((await stored(page)) || { installed: {} }).installed["2048"], "nothing recorded as installed after a failed download");
   ok((await page.evaluate(() => caches.keys())).filter((n) => n.indexOf("appshelf-app-") === 0).length === 0, "no partial download left behind");
-  await page.unroute("**/apps/gauth/js/main.js?appshelf-dl=*");
+  await page.unroute("**/apps/2048/js/application.js?appshelf-dl=*");
 
   // A good download.
-  await getApp(page, "gauth", gauthUrl);
+  await getApp(page, "2048", gauthUrl);
   let d = await stored(page);
-  const bundle = cat.apps.find((a) => a.id === "gauth").bundle;
-  ok(d.installed.gauth.version === bundle.version && d.installed.gauth.verified === "SHA-256" && d.log.some((l) => l.action === "install"), "download recorded, verified by SHA-256, logged");
+  const bundle = cat.apps.find((a) => a.id === "2048").bundle;
+  ok(d.installed["2048"].version === bundle.version && d.installed["2048"].verified === "SHA-256" && d.log.some((l) => l.action === "install"), "download recorded, verified by SHA-256, logged");
   const names = await page.evaluate(() => caches.keys());
-  ok(names.includes("appshelf-app-gauth@" + bundle.version) && !names.some((n) => n.includes("tmp")), "download stored under its version; temporary copy removed");
+  ok(names.includes("appshelf-app-2048@" + bundle.version) && !names.some((n) => n.includes("tmp")), "download stored under its version; temporary copy removed");
 
   // Open runs it inside Resole.
   await page.click(".hero .pill-btn"); await page.waitForSelector("#runner:not(.hidden)");
   const frame = page.frameLocator("#run-frame");
-  await frame.locator("body").waitFor(); ok((await frame.locator("body").textContent()).includes("One-time passwords"), "downloaded app runs in the store");
+  await frame.locator("body").waitFor(); ok((await frame.locator("body").textContent()).includes("Join the numbers"), "downloaded app runs in the store");
   await page.click("#run-done"); ok(await page.isHidden("#runner"), "Done closes the app");
 
   // An update: pretend the phone holds an older version.
-  await page.evaluate((v) => caches.open("appshelf-app-gauth@" + v).then((src) => caches.open("appshelf-app-gauth@old").then((dst) => src.keys().then((ks) => Promise.all(ks.map((r) => src.match(r).then((res) => dst.put(r, res)))))))
-    .then(() => { const d = JSON.parse(localStorage.getItem("appshelf.data.v1")); d.installed.gauth.version = "old"; const t = JSON.stringify(d); localStorage.setItem("appshelf.data.v1", t); }), bundle.version);
+  await page.evaluate((v) => caches.open("appshelf-app-2048@" + v).then((src) => caches.open("appshelf-app-2048@old").then((dst) => src.keys().then((ks) => Promise.all(ks.map((r) => src.match(r).then((res) => dst.put(r, res)))))))
+    .then(() => { const d = JSON.parse(localStorage.getItem("appshelf.data.v1")); d.installed["2048"].version = "old"; const t = JSON.stringify(d); localStorage.setItem("appshelf.data.v1", t); }), bundle.version);
   await page.goto(BASE + "#/updates"); await page.reload(); await page.waitForFunction(() => document.querySelector("#upd-label .badge-count"));
   ok((await page.textContent("#view")).includes("UPDATE"), "update offered and badge shown");
-  ok(!(await page.evaluate(() => caches.keys())).includes("appshelf-app-gauth@" + bundle.version), "copy not matching the record cleaned up on start");
-  await page.click(".app-row .pill-btn"); await page.waitForFunction((v) => JSON.parse(localStorage.getItem("appshelf.data.v1")).installed.gauth.version === v, bundle.version, { timeout: 30000 });
+  ok(!(await page.evaluate(() => caches.keys())).includes("appshelf-app-2048@" + bundle.version), "copy not matching the record cleaned up on start");
+  await page.click(".app-row .pill-btn"); await page.waitForFunction((v) => JSON.parse(localStorage.getItem("appshelf.data.v1")).installed["2048"].version === v, bundle.version, { timeout: 30000 });
   await page.waitForTimeout(300);
   const after = await page.evaluate(() => caches.keys());
-  ok(after.includes("appshelf-app-gauth@" + bundle.version) && !after.includes("appshelf-app-gauth@old"), "update replaces the old copy only after the new one is complete");
+  ok(after.includes("appshelf-app-2048@" + bundle.version) && !after.includes("appshelf-app-2048@old"), "update replaces the old copy only after the new one is complete");
   ok((await stored(page)).log.some((l) => l.action === "update"), "update logged");
 
   // Damaged download: missing files are detected on start and offered for repair.
-  await page.evaluate((v) => caches.open("appshelf-app-gauth@" + v).then((c) => c.keys().then((ks) => Promise.all(ks.slice(0, 3).map((r) => c.delete(r))))), bundle.version);
+  await page.evaluate((v) => caches.open("appshelf-app-2048@" + v).then((c) => c.keys().then((ks) => Promise.all(ks.slice(0, 3).map((r) => c.delete(r))))), bundle.version);
   await page.goto(BASE + "#/app/" + encodeURIComponent(k)); await page.reload(); await page.waitForFunction(() => document.querySelector(".hero .pill-btn .pill") && document.querySelector(".hero .pill-btn .pill").textContent === "REPAIR");
   ok(true, "damaged download detected and offered for repair");
   await page.click(".hero .pill-btn"); await page.waitForFunction(() => document.querySelector(".hero .pill-btn .pill") && document.querySelector(".hero .pill-btn .pill").textContent === "OPEN", null, { timeout: 30000 });
@@ -275,10 +302,10 @@ for (const width of [320, 360, 390, 768, 1280]) {
 
   // Delete keeps the app's own data.
   await page.evaluate(() => localStorage.setItem("gauth-test-key", "secret"));
-  await go(page, "#/uninstall/gauth"); await page.waitForSelector("#go"); await page.fill("#reason", "space"); await page.click("#go"); await page.click("#sheet .sheet-btn.destructive");
-  await page.waitForFunction(() => !JSON.parse(localStorage.getItem("appshelf.data.v1")).installed.gauth);
+  await go(page, "#/uninstall/2048"); await page.waitForSelector("#go"); await page.fill("#reason", "space"); await page.click("#go"); await page.click("#sheet .sheet-btn.destructive");
+  await page.waitForFunction(() => !JSON.parse(localStorage.getItem("appshelf.data.v1")).installed["2048"]);
   await page.waitForTimeout(200);
-  ok(!(await page.evaluate(() => caches.keys())).some((n) => n.indexOf("appshelf-app-gauth@") === 0), "delete removes the downloaded files");
+  ok(!(await page.evaluate(() => caches.keys())).some((n) => n.indexOf("appshelf-app-2048@") === 0), "delete removes the downloaded files");
   ok((await page.evaluate(() => localStorage.getItem("gauth-test-key"))) === "secret", "delete keeps the app's own saved data");
   ok((await stored(page)).log.some((l) => l.action === "uninstall" && l.reason === "space"), "delete logged with reason");
   ok(page.errors.length === 0, "no script errors during download tests: " + page.errors.join("; "));
@@ -327,7 +354,9 @@ for (const width of [320, 360, 390, 768, 1280]) {
   await page.evaluate(() => window.AppShelf.setDevice({ edition: 5 }));
   ok((await page.textContent(".strip")).includes("No") && (await page.textContent("#view")).includes("needs a newer browser"), "a too-old browser is warned before downloading");
   await go(page, "#/apps"); ok((await page.textContent("#view")).includes("Not for this device"), "lists mark apps that will not run here");
-  ok((await page.textContent("#view")).indexOf("GAuth") < (await page.textContent("#view")).indexOf("KeeWeb"), "apps that run here are listed first");
+  // A browser that reads ES2015: TiddlyWiki runs, KeeWeb (ES2017) does not, so TiddlyWiki moves ahead of it.
+  await page.evaluate(() => window.AppShelf.setDevice({ edition: 2015 })); await go(page, "#/today"); await go(page, "#/apps"); await page.waitForSelector(".app-row");
+  ok((await page.textContent("#view")).indexOf("TiddlyWiki") < (await page.textContent("#view")).indexOf("KeeWeb"), "apps that run here are listed first");
   await page.evaluate((d) => window.AppShelf.setDevice(d), dev);
   // Install offer: browsers that support installing get a real Install button.
   await go(page, "#/today"); await page.waitForSelector(".card");
@@ -663,6 +692,134 @@ z.close()`);
     await ctx.close();
   }
   ok(/Framework7 Icons/.test(await readFile(path.join(ROOT, "THIRD-PARTY-NOTICES.md"), "utf8")) && /Framework7 Icons/.test(await readFile(path.join(ROOT, "apps/vault/THIRD-PARTY-NOTICES.txt"), "utf8")), "Framework7 Icons are credited");
+}
+
+
+// ---------- 10. Downloaded apps: Delete beside Open, the Downloaded Apps list, home-screen names and icons ----------
+{
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  const page = await newPage(ctx, 360);
+  await page.goto(BASE); await page.waitForSelector(".card");
+  const k = await getApp(page, "2048", gauthUrl);
+  await page.reload(); await page.waitForSelector(".hero");
+  ok(await page.evaluate(() => [...document.querySelectorAll("#tabbar .tab-i")].every((s) => s.querySelector("svg"))), "tab bar icons are drawn when a page is opened directly");
+  ok(await page.isVisible("#hero-del"), "Delete sits beside Open once an app is downloaded");
+  await page.click("#hero-del"); ok((await page.textContent("#sheet")).includes("Delete 2048?"), "Delete asks first");
+  await page.click("#sheet .sheet-btn.cancel");
+  await go(page, "#/settings"); await page.click("a[href='#/downloads']"); await page.waitForSelector("[data-open='2048']");
+  ok((await page.textContent("#view")).includes("2048") && await page.isVisible("[data-del='2048']"), "Settings lists downloaded apps with Open and Delete");
+  await page.click("[data-open='2048']"); await page.waitForSelector("#runner:not(.hidden)");
+  await page.frameLocator("#run-frame").locator(".game-container").waitFor({ timeout: 8000 });
+  ok(true, "Open in the Downloaded Apps list runs the app"); await page.click("#run-done");
+  // Home-screen name and icon
+  await go(page, "#/customize/2048"); await page.waitForSelector("#c-name");
+  await page.fill("#c-name", "Numbers"); await page.check("#st-sym"); await page.click("label.swatch:nth-child(3)"); await page.click("label.symbol:nth-child(4)");
+  ok((await page.textContent("#pv")).includes("Numbers") && await page.isVisible("#pv .icon.glyph"), "preview shows the chosen name and icon");
+  await page.click("#c-save"); await page.waitForSelector("#c-reset");
+  const custom = await page.evaluate(async () => {
+    const c = await caches.open("appshelf-custom"), base = new URL("apps/2048/", location.href).href;
+    const html = await (await c.match(base + "index.html")).text(), man = JSON.parse(await (await c.match(base + "__resole-manifest.webmanifest")).text());
+    const icon = await c.match(base + "__resole-icon-180.png"), d = JSON.parse(localStorage.getItem("appshelf.data.v1"));
+    return { title: /apple-mobile-web-app-title" content="Numbers"/.test(html), touch: (html.match(/apple-touch-icon/g) || []).length, man: man.name, icons: man.icons.length, png: icon && icon.headers.get("content-type"), rec: d.custom["2048"], log: d.log.some((l) => l.action === "customize") };
+  });
+  ok(custom.title && custom.touch === 1 && custom.man === "Numbers" && custom.icons === 2 && custom.png === "image/png", "the new name and icon are written over the app's start page and manifest");
+  ok(custom.rec.name === "Numbers" && custom.rec.style === "symbol" && custom.rec.colour === "teal" && custom.log, "the choice is saved and logged");
+  const files = await page.evaluate(async (v) => (await (await caches.open("appshelf-app-2048@" + v)).match(new URL("apps/2048/index.html", location.href).href)).text(), cat.apps.find((a) => a.id === "2048").bundle.version);
+  ok(!/Numbers/.test(files), "the downloaded files themselves are not changed");
+  await go(page, "#/downloads"); await page.waitForSelector("[data-open='2048']");
+  ok((await page.textContent("#view")).includes("Numbers"), "the list shows the chosen name");
+  await go(page, "#/customize/2048"); await page.click("#c-reset"); await page.waitForFunction(() => !document.getElementById("c-reset"));
+  ok(await page.evaluate(async () => !(await (await caches.open("appshelf-custom")).match(new URL("apps/2048/index.html", location.href).href))), "Restore the Original removes the changes");
+  // An app no longer in any list stays usable: it can be opened and deleted.
+  await page.evaluate(async () => {
+    const c = await caches.open("appshelf-app-gauth@old1"); await c.put(new URL("apps/gauth/index.html", location.href).href, new Response("<h1>Old app</h1>", { headers: { "content-type": "text/html" } }));
+    await c.put(new URL("apps/gauth/", location.href).href, new Response("<h1>Old app</h1>", { headers: { "content-type": "text/html" } }));
+    const d = JSON.parse(localStorage.getItem("appshelf.data.v1")); d.installed.gauth = { version: "old1", size: 1000, files: 2, at: "2026-01-01T00:00:00Z", verified: "SHA-256" };
+    localStorage.setItem("appshelf.data.v1", JSON.stringify(d));
+  });
+  await page.reload(); await go(page, "#/downloads"); await page.waitForSelector("[data-open='gauth']");
+  ok((await page.textContent("#view")).includes("no longer listed"), "a download no longer listed is still shown");
+  await page.click("[data-open='gauth']"); await page.waitForSelector("#runner:not(.hidden)");
+  ok(/apps\/gauth\/$/.test(await page.getAttribute("#run-frame", "src")), "a download no longer listed still opens from its own folder (served offline by the service worker)");
+  await page.click("#run-done"); await go(page, "#/downloads"); await page.waitForSelector("[data-del='gauth']");
+  await page.click("[data-del='gauth']"); await page.click("#sheet .sheet-btn.destructive");
+  await page.waitForFunction(() => !JSON.parse(localStorage.getItem("appshelf.data.v1")).installed.gauth);
+  await page.waitForFunction(() => caches.keys().then((k) => !k.includes("appshelf-app-gauth@old1")), null, { timeout: 5000 }).catch(() => {});
+  ok(!(await page.evaluate(() => caches.keys())).includes("appshelf-app-gauth@old1"), "a download no longer listed can be deleted");
+  ok(page.errors.length === 0, "no script errors in downloads and icons: " + page.errors.join("; "));
+  await ctx.close();
+}
+
+// ---------- 11. Website shortcuts ----------
+{
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  const page = await newPage(ctx, 360);
+  await page.goto(BASE + "#/links"); await page.waitForSelector(".empty");
+  await page.click("a[href='#/link/new']"); await page.waitForSelector("#l-url");
+  await page.fill("#l-url", "javascript:alert(1)"); await page.click("#l-save");
+  ok(await page.isVisible(".msg-bad"), "only website addresses are accepted");
+  await page.fill("#l-url", "example.org/news"); await page.fill("#l-name", "News"); await page.click("label.swatch:nth-child(2)"); await page.click("label.symbol:nth-child(4)"); await page.click("#l-save");
+  await page.waitForSelector("[data-unlink]");
+  const d = await stored(page), l = d.links[0];
+  ok(l.url === "https://example.org/news" && l.name === "News" && l.colour === "blue" && l.symbol === "star_fill" && d.log.some((x) => x.action === "link-add"), "a shortcut is saved with its address, name, colour and symbol, and logged");
+  const files = await page.evaluate(async (id) => { const c = await caches.open("appshelf-custom"), dir = new URL("links/" + id + "/", location.href).href; const m = await c.match(dir + "manifest.webmanifest"); return { man: m && JSON.parse(await m.text()), icon: !!(await c.match(dir + "icon-192.png")) }; }, l.id);
+  ok(files.man && files.man.name === "News" && files.man.start_url.indexOf("links/?id=" + l.id) > 0 && files.man.display === "standalone" && files.icon, "the shortcut's manifest and icons are written for the home screen");
+  const href = await page.getAttribute(".app-row .pill-btn", "href");
+  const launch = await newPage(ctx, 360); await launch.goto(BASE + href);
+  ok((await launch.textContent("h1")) === "News" && (await launch.getAttribute("#apple-title", "content")) === "News" && /^data:image\/png/.test(await launch.getAttribute("link[rel=apple-touch-icon]", "href")), "the shortcut page carries its name and icon for Add to Home Screen");
+  ok((await launch.getAttribute("a.btn", "href")) === "https://example.org/news", "the shortcut page opens the website");
+  // Opened from the home screen, the shortcut goes straight to the website.
+  const home = await ctx.newPage(); await home.addInitScript(() => { Object.defineProperty(navigator, "standalone", { get: () => true }); });
+  await home.route("https://example.org/**", (r) => r.fulfill({ status: 200, contentType: "text/html", body: "<title>Example news</title>" }));
+  await home.goto(BASE + href); await home.waitForURL("https://example.org/news");
+  ok(true, "opened from the home screen, a shortcut goes straight to its website");
+  await page.click("[data-unlink]"); await page.click("#sheet .sheet-btn.destructive"); await page.waitForSelector(".empty");
+  ok((await stored(page)).links[0].deleted === true, "deleting a shortcut keeps a record of it");
+  ok((await page.textContent("#view")).includes("only a browser can"), "the page says plainly that Resole cannot block advertising on other sites");
+  ok(page.errors.length === 0 && launch.errors.length === 0, "no script errors in shortcuts: " + page.errors.concat(launch.errors).join("; "));
+  await ctx.close();
+}
+
+// ---------- 12. Vault keeps accounts when the browser refuses or clears one kind of storage ----------
+{
+  const add = async (page, issuer) => {
+    await page.waitForSelector(".title-row"); await page.click("[data-act=add]"); await page.click("#sheet .sheet-btn:has-text('Enter Setup Key')");
+    await page.waitForSelector("#m-key"); await page.fill("#m-iss", issuer); await page.fill("#m-acc", "sam@example.com"); await page.fill("#m-key", "JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"); await page.click("#m-save");
+    await page.waitForSelector(".acct");
+  };
+  // localStorage refused (as when a browser blocks site data for one kind of storage): IndexedDB holds the accounts.
+  let ctx = await browser.newContext({ serviceWorkers: "block" });
+  await ctx.addInitScript(() => { const no = () => { throw new DOMException("refused", "SecurityError"); }; Storage.prototype.setItem = no; Storage.prototype.getItem = no; Storage.prototype.removeItem = no; });
+  let page = await newPage(ctx, 360);
+  await page.goto(BASE + "apps/vault/"); await add(page, "Refused Storage Bank");
+  await page.reload(); await page.waitForSelector(".acct");
+  ok((await page.textContent("#app")).includes("Refused Storage Bank"), "Vault keeps accounts in its second store when localStorage is refused");
+  ok(page.errors.length === 0, "no script errors with localStorage refused: " + page.errors.join("; "));
+  await ctx.close();
+  // Both refused: Vault says so plainly, with what to do.
+  ctx = await browser.newContext({ serviceWorkers: "block" });
+  await ctx.addInitScript(() => { const no = () => { throw new DOMException("refused", "SecurityError"); }; Storage.prototype.setItem = no; Storage.prototype.getItem = no; Storage.prototype.removeItem = no; Object.defineProperty(window, "indexedDB", { get: () => undefined }); });
+  page = await newPage(ctx, 360);
+  await page.goto(BASE + "apps/vault/"); await page.waitForSelector(".msg-warn");
+  ok((await page.textContent(".msg-warn")).includes("not letting Vault save anything") && (await page.textContent(".msg-warn")).includes("To fix this"), "when nothing can be stored, Vault says so and says how to fix it");
+  await ctx.close();
+  // localStorage cleared by the browser while the second copy survived: the accounts come back.
+  ctx = await browser.newContext({ serviceWorkers: "block" });
+  page = await newPage(ctx, 360);
+  await page.goto(BASE + "apps/vault/"); await add(page, "Cleared Storage Bank");
+  await page.waitForTimeout(300); await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForSelector(".acct");
+  ok((await page.textContent("#app")).includes("Cleared Storage Bank") && (await page.textContent("#app")).includes("restored from Vault’s second copy"), "accounts cleared from localStorage are restored from the second copy");
+  ok(await page.evaluate(() => localStorage.getItem("vault.data.v1") !== null), "the restored accounts are written back to the main store");
+  await ctx.close();
+}
+
+// ---------- 13. Wording adapts to the device; no fixed references to one system ----------
+{
+  const store = await readFile(path.join(ROOT, "index.html"), "utf8"), vault = await readFile(path.join(ROOT, "apps-src/vault/index.html"), "utf8");
+  for (const [name, src] of [["store", store], ["Vault", vault]]) {
+    ok(!/iOS 12|iPhone 5s|Older iPhone|Older Android|Safari 12 cannot|GAuth/.test(src.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, "")), `${name}: no on-screen text tied to one old system or to a removed app`);
+    ok(!/Chattogram/.test(src) && !/\b(color|colors|favorite|center)\b/.test(src.replace(/<[^>]+>|[a-z-]+-color|color:|backgroundColor|theme_color|background_color|text-align: center|justify-content: center|align-items: center/g, "")), `${name}: Canadian spelling in on-screen text`);
+  }
 }
 
 await browser.close(); s1.close();

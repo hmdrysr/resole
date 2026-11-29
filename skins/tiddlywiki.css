@@ -1,0 +1,10 @@
+/* TiddlyWiki: its default palette is kept for text and links (TiddlyWiki recolours those itself);
+   the page, panels, tiddlers, fields and buttons take Resole's light look. */
+html body.tc-body { background: #f2f2f7 !important; color: #000000; font-size: 17px; line-height: 1.4; }
+html body.tc-body .tc-story-river { background: transparent !important; }
+html body.tc-body .tc-tiddler-frame { margin-bottom: 16px; border: 0 !important; border-radius: 12px; background: #ffffff !important; box-shadow: none !important; }
+html body.tc-body .tc-title { font-weight: 700; letter-spacing: .01em; }
+html body.tc-body .tc-sidebar-scrollable { background: transparent; }
+html body.tc-body button.tc-btn-big-green, html body.tc-body .tc-btn-big-green { min-height: 44px; border-radius: 12px !important; background: #0066cc !important; color: #ffffff !important; }
+html body.tc-body input[type=text], html body.tc-body input[type=search], html body.tc-body textarea, html body.tc-body select { border: 1px solid #c6c6c8 !important; border-radius: 10px !important; padding: 8px 10px; background: #ffffff; }
+html body.tc-body .tc-tab-buttons button { border-radius: 8px 8px 0 0; }

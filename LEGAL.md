@@ -19,10 +19,12 @@ The MIT licence on Resole's own code does not extend to the bundled apps. Puttin
 
 ## How each licence's conditions are met
 
-- MIT and BSD-3-Clause: the copyright notice and licence text travel with every copy, in each app's `THIRD-PARTY-NOTICES.txt` and `LICENCES` folder. Notices are also shown in the app under Account, then Licences, Credits and Privacy. No author's name is used to promote Resole.
+- MIT and BSD-3-Clause: the copyright notice and licence text travel with every copy, in each app's `THIRD-PARTY-NOTICES.txt` and `LICENCES` folder. Notices are also shown in the store under Settings, then Licences, Credits and Privacy. No author's name is used to promote Resole.
 - Apache-2.0 (Clear Sans font in 2048; Keypress in Hextris; jsQR in Vault): the licence text is included, the copyright notices are kept, and none of these files was changed.
 - SIL Open Font Licence 1.1 (Exo 2 and Font Awesome in Hextris): the fonts are distributed unchanged with their licence text and not sold on their own.
-- GPL-3.0 (GAuth, Hextris): the complete licence text is included with each app. The files distributed are the apps' own source code, and each notice names the exact upstream commit. Hextris was modified: every change is listed, with the date, in its `RESOLE-NOTICE.txt`, and the modified version remains under GPL-3.0. Anyone receiving it may copy, change and share it under the same terms.
+- GPL-3.0 (Hextris; GAuth until version 1.7): the complete licence text is included with the app. The files distributed are the app's own source code, and its notice names the exact upstream commit. Hextris was modified: every change is listed, with the date, in its `RESOLE-NOTICE.txt`, and the modified version remains under GPL-3.0. Anyone receiving it may copy, change and share it under the same terms.
+- The Resole makeover (KeeWeb, TiddlyWiki, 2048, Hextris): each app receives Resole's skin (`resole-skin.css`, from `skins/`), its icons (`resole-icon-*.png`, from `icons-src/`, drawn from Framework7 Icons under MIT) and a manifest that uses them, and its start page's head is edited to link them. These are modifications, so each app's `RESOLE-NOTICE.txt` lists them with the date, and the app keeps its own licence. The added files are Resole's own work under MIT, which is compatible with each app's licence. In KeeWeb the content security policy was widened by one entry, so that it accepts style sheets from its own folder; nothing from another site is allowed.
+- Website shortcuts store only the address, name, colour and symbol the reader chose. Resole does not copy, frame or alter the website, which opens in the reader's own browser.
 
 ## Trademarks
 

@@ -1,10 +1,10 @@
 {
  "id": "keeweb",
- "version": "ddd73ad",
+ "version": "ddd73ad-r9453b",
  "repo": "https://github.com/keeweb/keeweb",
  "ref": "ddd73ad740ee2a51c8c4bfb7b4617db5e076f3f3",
  "entry": "index.html",
- "size": 1806323,
+ "size": 1828453,
  "files": [
   {
    "path": "LICENCES/KEEWEB-DEPS-LICENSE.txt",
@@ -18,13 +18,13 @@
   },
   {
    "path": "RESOLE-NOTICE.txt",
-   "size": 596,
-   "sha256": "eb28cfb3b8a45cc1e45c2b9d632af1977fc46ce34713161766a98e619af6a450"
+   "size": 1037,
+   "sha256": "6bc90b256d4c51595f52a33fd6d16d1dc7764b721225bfd4f49a6a501a106923"
   },
   {
    "path": "THIRD-PARTY-NOTICES.txt",
-   "size": 1607,
-   "sha256": "24a361e23eb2daa277d7d2d6cb12d9ffa08c13ea185c3bb8df9ca21396a3619e"
+   "size": 3015,
+   "sha256": "2c12542bbd013d724bce980ef87cc59b398a01b18ed1893678aaf7956cf176d4"
   },
   {
    "path": "build.txt",
@@ -63,8 +63,8 @@
   },
   {
    "path": "index.html",
-   "size": 1668807,
-   "sha256": "7de74cf702bb167815f1a4a29d94cab6fd34ac671fc2a745987bbbe09a21b530"
+   "size": 1668842,
+   "sha256": "3ebd11359380a030c191becad9eeb51fc872fa75b85cd9815c4caec5064339c7"
   },
   {
    "path": "manifest.json",
@@ -90,6 +90,31 @@
    "path": "oauth-result/teams.html",
    "size": 369,
    "sha256": "80252dc3f85dd2d3e7923906bc9b85c79eb3d7114e13ae6d81466cadf5476901"
+  },
+  {
+   "path": "resole-icon-180.png",
+   "size": 3062,
+   "sha256": "e6baedc36932b8660fe544554e391ccccee10b0f6256b275189d76c74e03623c"
+  },
+  {
+   "path": "resole-icon-192.png",
+   "size": 3182,
+   "sha256": "afd133e58201e1d898ba3938994e54728d78f4129374d76bc2941ccd4640af67"
+  },
+  {
+   "path": "resole-icon-512.png",
+   "size": 11757,
+   "sha256": "42e9bcba5b7ad6ac95ba915b9ffefe96d6a52b2a5082d64728d485f8e61d8671"
+  },
+  {
+   "path": "resole-skin.css",
+   "size": 1762,
+   "sha256": "ee60f634e763413a6326ebc6c326162c0b372326757945608a93d03025882f58"
+  },
+  {
+   "path": "resole.webmanifest",
+   "size": 483,
+   "sha256": "3b0071df6122aeed525a765c957095413e775a4828ba64f684fbce0c3603497c"
   },
   {
    "path": "service-worker.js",

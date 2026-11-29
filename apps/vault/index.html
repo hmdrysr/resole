@@ -20,6 +20,7 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <noscript><p>Vault needs JavaScript turned on.</p></noscript>
 <script src="icons.js"></script>
+<script src="resole.js"></script>
 <script src="jsqr.js"></script>
 <script>
 /* Vault: two-factor codes (TOTP, RFC 6238; HOTP, RFC 4226).
@@ -254,11 +255,94 @@
   }
   function decryptWith(key, box) { return subtle.decrypt({ name: "AES-GCM", iv: b64u8(box.iv) }, key, b64u8(box.ct)).then(bytesStr); }
 
+  /* ---------- where Vault keeps its data ----------
+     Two places, so that a browser that refuses or clears one does not lose the accounts:
+     localStorage (read at once), and IndexedDB as a second copy of every write. If localStorage is refused,
+     IndexedDB becomes the only store; if both are refused, Vault says so plainly and keeps accounts only until
+     it is closed. kvGet and kvSet work on a copy in memory, filled from storage when Vault opens. */
+  var kv = { mode: "none", mem: {}, db: null }, DB_NAME = "vault";
+  var KV_KEYS = [KEY, PREV, LOCKOUT];
+  function lsWorks() { try { var t = "vault.probe"; localStorage.setItem(t, "1"); var ok = localStorage.getItem(t) === "1"; localStorage.removeItem(t); return ok; } catch (e) { return false; } }
+  function idbOpen(done) {
+    var idx = null; try { idx = window.indexedDB; } catch (e) {}
+    if (!idx) return done(null);
+    var finished = false, timer = setTimeout(function () { if (!finished) { finished = true; done(null); } }, 3000);
+    try {
+      var req = idx.open(DB_NAME, 1);
+      req.onupgradeneeded = function () { req.result.createObjectStore("kv"); };
+      req.onsuccess = function () { if (finished) return; finished = true; clearTimeout(timer); done(req.result); };
+      req.onerror = function () { if (finished) return; finished = true; clearTimeout(timer); done(null); };
+    } catch (e) { if (!finished) { finished = true; clearTimeout(timer); done(null); } }
+  }
+  function idbReadAll(db, done) {
+    var out = {}, n = 0;
+    try {
+      var st = db.transaction("kv", "readonly").objectStore("kv");
+      KV_KEYS.forEach(function (k) { var r = st.get(k); r.onsuccess = function () { if (typeof r.result === "string") out[k] = r.result; if (++n === KV_KEYS.length) done(out); }; r.onerror = function () { if (++n === KV_KEYS.length) done(out); }; });
+    } catch (e) { done(out); }
+  }
+  // Write pairs [[key, value or null], ...] to IndexedDB in one transaction; the promise settles when it is on disk.
+  function idbWrite(pairs) {
+    return new Promise(function (resolve, reject) {
+      if (!kv.db) return reject(new Error("no database"));
+      try {
+        var tx = kv.db.transaction("kv", "readwrite"), st = tx.objectStore("kv");
+        pairs.forEach(function (p) { if (p[1] === null) st["delete"](p[0]); else st.put(p[1], p[0]); });
+        tx.oncomplete = function () { resolve(); }; tx.onerror = tx.onabort = function () { reject(tx.error || new Error("write failed")); };
+      } catch (e) { reject(e); }
+    });
+  }
+  function kvOpen(done) {
+    var local = lsWorks();
+    idbOpen(function (db) {
+      kv.db = db;
+      if (local) { kv.mode = "local"; KV_KEYS.forEach(function (k) { var v = localStorage.getItem(k); if (v !== null) kv.mem[k] = v; }); }
+      if (!db) { if (!local) problem = storageRefused(); return finish(); }
+      idbReadAll(db, function (copy) {
+        if (!local) { kv.mode = "idb"; kv.mem = copy; return finish(); }
+        // localStorage emptied (some browsers clear it) while the second copy survived: bring the accounts back.
+        if (kv.mem[KEY] == null && copy[KEY] != null) {
+          KV_KEYS.forEach(function (k) { if (copy[k] != null) { kv.mem[k] = copy[k]; try { localStorage.setItem(k, copy[k]); } catch (e) {} } });
+          problem = "Vault’s main copy of your accounts had been cleared by the browser, so it was restored from Vault’s second copy.";
+        } else if (kv.mem[KEY] != null && copy[KEY] !== kv.mem[KEY]) idbWrite([[KEY, kv.mem[KEY]], [PREV, kv.mem[PREV] == null ? null : kv.mem[PREV]]])["catch"](function () {});
+        finish();
+      });
+    });
+    function finish() { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} done(); }
+  }
+  function storageRefused() {
+    return "This browser is not letting Vault save anything, so accounts added now are lost when Vault closes. " + resoleStorageAdvice();
+  }
+  // In localStorage mode the stored value is read afresh, so a change made in another tab is noticed before saving.
+  function kvGet(k) { if (kv.mode === "local") { try { return localStorage.getItem(k); } catch (e) {} } return kv.mem[k] == null ? null : kv.mem[k]; }
+  // Commit pairs all-or-nothing. In localStorage mode the write is checked by reading it back, and IndexedDB
+  // receives the same values as a second copy; in IndexedDB mode the promise waits for the database.
+  function kvCommit(pairs) {
+    var before = {}; pairs.forEach(function (p) { before[p[0]] = kvGet(p[0]); });
+    function setMem(src) { pairs.forEach(function (p) { var v = src === "new" ? p[1] : before[p[0]]; if (v === null) delete kv.mem[p[0]]; else kv.mem[p[0]] = v; }); }
+    if (kv.mode === "local") {
+      try {
+        pairs.forEach(function (p) { if (p[1] === null) localStorage.removeItem(p[0]); else localStorage.setItem(p[0], p[1]); });
+        pairs.forEach(function (p) { if (localStorage.getItem(p[0]) !== p[1]) throw new Error("read-back"); });
+      } catch (e) {
+        try { pairs.forEach(function (p) { if (before[p[0]] === null) localStorage.removeItem(p[0]); else localStorage.setItem(p[0], before[p[0]]); }); } catch (e2) {}
+        return Promise.reject(e);
+      }
+      setMem("new");
+      if (kv.db) idbWrite(pairs)["catch"](function () {});
+      return Promise.resolve();
+    }
+    setMem("new");
+    if (kv.mode === "idb") return idbWrite(pairs).then(null, function (e) { setMem("old"); throw e; });
+    return Promise.resolve(); // nothing can be stored; the warning is already on screen
+  }
+  function kvSetQuiet(k, v) { kvCommit([[k, v]])["catch"](function () {}); }
+
   /* ---------- storage: one record, all-or-nothing, last good copy kept ---------- */
   var data = null, loadedRaw = null, vaultKey = null, vaultSalt = null, problem = "";
   function emptyData() { return { schema: 1, rev: 0, created: now(), accounts: [], log: [], settings: { hideCodes: false, sort: "added", autoLock: 1 } }; }
   function validData(d) { return d && d.schema === 1 && d.accounts instanceof Array && d.log instanceof Array && d.settings; }
-  function readRaw() { try { return localStorage.getItem(KEY); } catch (e) { problem = "This browser is blocking storage (private browsing?). Accounts cannot be kept."; return null; } }
+  function readRaw() { return kvGet(KEY); }
   function outer(raw) { try { return JSON.parse(raw); } catch (e) { return null; } }
   function load() {
     var raw = readRaw();
@@ -268,10 +352,11 @@
     if (validData(o)) { data = o; loadedRaw = raw; return "open"; }
     // Damaged: keep the evidence and fall back to the last good copy.
     try { localStorage.setItem("vault.quarantine." + Date.now(), raw); } catch (e) {}
-    var prev = null; try { prev = localStorage.getItem(PREV); } catch (e) {}
+    if (kv.db) idbWrite([["quarantine." + Date.now(), raw]])["catch"](function () {});
+    var prev = kvGet(PREV);
     var p = outer(prev);
     if (p && ((p.locked && p.box) || validData(p))) {
-      try { localStorage.setItem(KEY, prev); } catch (e) {}
+      kvSetQuiet(KEY, prev);
       loadedRaw = prev; problem = "Saved data was damaged. The last good copy was restored, and the damaged copy was kept.";
       if (p.locked) return "locked"; data = p; return "open";
     }
@@ -295,24 +380,18 @@
     var next = clone(data); fn(next); next.rev = (data.rev || 0) + 1; entry.at = now(); entry.rev = next.rev; next.log.push(entry);
     var plain = JSON.stringify(next);
     function write(text) {
-      try {
-        if (current !== null) localStorage.setItem(PREV, current);
-        localStorage.setItem(KEY, text);
-        if (localStorage.getItem(KEY) !== text) throw new Error("read-back");
-      } catch (e) {
-        try { if (current !== null) localStorage.setItem(KEY, current); else localStorage.removeItem(KEY); } catch (e2) {}
-        showError("The change could not be saved (storage may be full). Nothing was changed."); return finished();
-      }
-      data = next; loadedRaw = text; vaultKey = useKey; vaultSalt = useSalt;
-      try { done(); } finally { finished(); }
+      kvCommit(current !== null ? [[PREV, current], [KEY, text]] : [[KEY, text]]).then(function () {
+        data = next; loadedRaw = text; vaultKey = useKey; vaultSalt = useSalt;
+        try { done(); } finally { finished(); }
+      }, function () { showError("The change could not be saved (storage may be full). Nothing was changed."); finished(); });
     }
     if (useKey) encryptWith(useKey, useSalt, ITER, plain).then(function (box) { write(JSON.stringify({ schema: 1, locked: true, rev: next.rev, box: box })); }, function () { showError("Encryption failed. Nothing was changed."); finished(); });
     else write(plain);
   }
 
   /* ---------- passcode, lock and lockout ---------- */
-  function lockoutState() { try { return JSON.parse(localStorage.getItem(LOCKOUT)) || { fails: 0, until: 0 }; } catch (e) { return { fails: 0, until: 0 }; } }
-  function setLockout(s) { try { localStorage.setItem(LOCKOUT, JSON.stringify(s)); } catch (e) {} }
+  function lockoutState() { try { return JSON.parse(kvGet(LOCKOUT)) || { fails: 0, until: 0 }; } catch (e) { return { fails: 0, until: 0 }; } }
+  function setLockout(s) { kvSetQuiet(LOCKOUT, JSON.stringify(s)); }
   function unlock(pass, done) {
     var st = lockoutState(); if (Date.now() < st.until) return done("Too many tries. Wait " + Math.ceil((st.until - Date.now()) / 1000) + " seconds.");
     var o = outer(loadedRaw), salt = b64u8(o.box.salt);
@@ -511,7 +590,7 @@
       '<p class="footnote">Point the camera at the QR code on the website. It is added as soon as it is read.</p><button class="btn btn-tinted" type="button" id="s-photo">Choose Photo Instead</button>';
     $("s-photo").onclick = pickPhoto;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      app.querySelector(".camera").outerHTML = '<div class="msg msg-warn">The camera is not available here. On an iPhone with iOS 12, the camera works in a Safari tab but not in an app opened from the Home Screen. Choose a photo or screenshot of the QR code instead, or enter the setup key.</div>';
+      app.querySelector(".camera").outerHTML = '<div class="msg msg-warn">The camera is not available here. ' + (/iP(hone|ad|od)/.test(navigator.userAgent) && navigator.standalone ? "On this iPhone or iPad, the camera works when Vault is open in a Safari tab, but not from its Home Screen icon. " : "") + 'Choose a photo or screenshot of the QR code instead, or enter the setup key.</div>';
       return;
     }
     navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }).then(function (s) {
@@ -613,7 +692,7 @@
       '<div class="section-label">Backup and transfer</div><div class="group">' +
       cell("export", "Export Backup", null, "tray_arrow_up", 2) + cell("import", "Import", null, "tray_arrow_down", 4) + "</div>" +
       '<p class="footnote">Keep a backup somewhere other than this device. If this device is lost, broken or reset, or the browser clears its data, a backup is the only way to get your accounts back.</p>' +
-      '<div class="section-label">About</div><div class="group"><div class="cell with-icon"><span class="cell-icon tint-black">' + resoleIcon("lock_shield") + '</span><div class="cell-main">Vault 1.2</div><div class="cell-value">MIT licence</div></div>' +
+      '<div class="section-label">About</div><div class="group"><div class="cell with-icon"><span class="cell-icon tint-black">' + resoleIcon("lock_shield") + '</span><div class="cell-main">Vault 1.3</div><div class="cell-value">MIT licence</div></div>' +
       '<a class="cell with-icon" href="THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener"><span class="cell-icon tint-5">' + resoleIcon("doc_text") + '</span><div class="cell-main">Licences and Credits</div><span class="cell-chev">' + CHEV + "</span></a></div>" +
       '<p class="footnote">Vault keeps everything on this device and never connects to the internet. It reads the export files of Aegis and the transfer codes of Google Authenticator. QR reading uses jsQR (Apache-2.0).</p>';
     $("hide").onchange = function () { var v = this.checked; save(function (d) { d.settings.hideCodes = v; }, { action: "setting", name: "Hide codes", after: v }, function () { revealed = {}; }); };
@@ -679,7 +758,7 @@
       function show(text, name) {
         $("x-out").innerHTML = '<div class="group"><label class="field"><span>Backup (' + live().length + ' accounts)</span><textarea id="x-txt" readonly>' + esc(text) + '</textarea></label></div>' +
           '<button class="btn btn-tinted" type="button" id="x-copy">Copy Backup</button>' + (navigator.share ? '<button class="btn btn-tinted" type="button" id="x-share">Share…</button>' : "") +
-          '<a class="btn btn-tinted" download="' + name + '" href="data:application/json;charset=utf-8,' + esc(encodeURIComponent(text)) + '">Save as File</a>';
+          ("download" in document.createElement("a") ? '<a class="btn btn-tinted" download="' + name + '" href="data:application/json;charset=utf-8,' + esc(encodeURIComponent(text)) + '">Save as File</a>' : ""); // Safari before 13 cannot save files
         $("x-copy").onclick = function () { copy(text, function (ok) { if (ok) toast("Copied"); else window.prompt("Select and copy by hand:", text); }); };
         if ($("x-share")) $("x-share").onclick = function () { navigator.share({ title: "Vault backup", text: text })["catch"](function () {}); };
         save(function () {}, { action: "export", format: fmt, count: live().length }, function () {});
@@ -761,7 +840,8 @@
   }
 
   /* ---------- wiring ---------- */
-  function render() {
+  function render() { renderScreen(); resoleFit(app); }
+  function renderScreen() {
     stopCamera();
     if (!data) return screenLock();
     switch (screen) {
@@ -803,13 +883,15 @@
     if ((ev.key === "Enter" || ev.key === " ") && ev.target.getAttribute && ev.target.getAttribute("data-acct")) { ev.preventDefault(); onAccount(ev.target.getAttribute("data-acct")); }
     if (ev.key === "Escape" && $("sheet").className.indexOf("hidden") < 0) closeSheet();
   });
-  window.addEventListener("storage", function (ev) { if (ev.key === KEY && ev.newValue !== loadedRaw) toast("Vault changed in another window. Reload before making changes."); });
+  window.addEventListener("storage", function (ev) { if (ev.key === KEY && ev.newValue !== null) kv.mem[KEY] = ev.newValue; if (ev.key === KEY && ev.newValue !== loadedRaw) toast("Vault changed in another window. Reload before making changes."); });
 
-  var state = load();
-  if (history.replaceState) history.replaceState({ s: "list" }, "", location.pathname + location.search);
-  screen = state === "locked" ? "locked" : "list";
-  if (state === "locked") data = null;
-  render();
+  kvOpen(function () {
+    var state = load();
+    if (history.replaceState) history.replaceState({ s: "list" }, "", location.pathname + location.search);
+    screen = state === "locked" ? "locked" : "list";
+    if (state === "locked") data = null;
+    render();
+  });
   // For tests: the code generator and parsers, with no access to stored accounts.
   window.Vault = { hotp: hotp, totp: totp, b32decode: b32decode, b32encode: b32encode, parseOtpauth: parseOtpauth, parseMigration: parseMigration, sha512: sha512 };
 })();

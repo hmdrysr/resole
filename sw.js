@@ -3,9 +3,11 @@
    - catalogue.json is fetched from the network first, so new apps and updates show when online.
    - Downloaded apps live in their own caches (written by the page, one per app version);
      requests for them are answered from those caches, so they run with no connection.
-   - Requests carrying ?appshelf-dl= are downloads in progress and always go to the network. */
-var VERSION = "appshelf-81c81ae8a2ca";
+   - Requests carrying ?appshelf-dl= are downloads in progress and always go to the network.
+   - The reader's own icons, names and website shortcuts (cache "appshelf-custom") come before everything else. */
+var VERSION = "appshelf-ad4053a43fff";
 var SHELL = "appshelf-shell-";
+var CUSTOM = "appshelf-custom"; // the reader's own icons and names, and website shortcuts, written by the page
 
 self.addEventListener("install", function (ev) {
   // Every file is fetched past the browser's ordinary web cache, so a new version can never store
@@ -47,7 +49,10 @@ self.addEventListener("fetch", function (ev) {
     })["catch"](function () { return caches.match("catalogue.json"); }));
     return;
   }
-  ev.respondWith(caches.match(req, { ignoreSearch: true }).then(function (hit) {
+  // The reader's own choices (a renamed app, a new icon, a website shortcut) come before the original files.
+  ev.respondWith(caches.open(CUSTOM).then(function (c) { return c.match(req, { ignoreSearch: true }); }).then(function (mine) {
+    return mine || caches.match(req, { ignoreSearch: true });
+  }).then(function (hit) {
     if (hit) return hit;
     return fetch(req)["catch"](function () {
       if (/\/apps\//.test(url.pathname)) return offlinePage("This app is not downloaded on this phone. Open Resole and tap Get while you have a connection.");

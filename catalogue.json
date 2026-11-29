@@ -67,61 +67,16 @@
       "bundle": {
         "path": "apps/vault/",
         "entry": "index.html",
-        "version": "1.2-1c09ac2",
-        "size": 479572,
-        "files": 14,
+        "version": "1.3-c3f8ac4",
+        "size": 539714,
+        "files": 15,
         "modified": []
       },
       "icon": "media/vault/icon.png",
       "screenshots": [
         "media/vault/shot-1.jpg"
-      ]
-    },
-    {
-      "id": "gauth",
-      "name": "GAuth",
-      "subtitle": "Two-factor sign-in codes",
-      "provider": "Gerard Braad",
-      "url": "https://gauth.apps.gbraad.nl/",
-      "source": "https://github.com/gbraad-apps/gauth",
-      "licence": "GPL-3.0",
-      "category": "Security",
-      "kind": "app",
-      "summary": "Makes the time-based sign-in codes (TOTP) that many websites ask for.",
-      "notes": "Keys are kept only on this device. Write your keys down or keep them elsewhere too: if Safari’s data is cleared, they are gone. On iOS 12 you will probably have to type keys in by hand, because home-screen apps cannot use the camera. Downloaded apps share Resole’s web address, so another downloaded app could in principle read GAuth’s stored keys. Every app here was checked for ads, trackers and code loaded from other sites, but keep this in mind.",
-      "needsInternet": false,
-      "ads": false,
-      "check": {
-        "date": "2026-11-30",
-        "via": "bundled files that Resole downloads",
-        "verdict": "fits",
-        "profiles": {
-          "ios12": "fits",
-          "android5": "fits",
-          "current": "fits"
-        },
-        "edition": 5,
-        "lookbehind": false,
-        "apis": [],
-        "summary": "All scripts fit Safari 12 syntax (newest: ES5).",
-        "offline": "downloaded by Resole",
-        "manifest": false,
-        "appleIcon": true,
-        "warnings": []
-      },
-      "reports": [],
-      "bundle": {
-        "path": "apps/gauth/",
-        "entry": "index.html",
-        "version": "f61ec58",
-        "size": 721039,
-        "files": 32,
-        "modified": []
-      },
-      "icon": "media/gauth/icon.png",
-      "screenshots": [
-        "media/gauth/shot-1.jpg"
-      ]
+      ],
+      "symbol": "lock_shield"
     },
     {
       "id": "keeweb",
@@ -163,15 +118,18 @@
       "bundle": {
         "path": "apps/keeweb/",
         "entry": "index.html",
-        "version": "ddd73ad",
-        "size": 1806323,
-        "files": 19,
-        "modified": []
+        "version": "ddd73ad-r9453b",
+        "size": 1828453,
+        "files": 24,
+        "modified": [
+          "Resole skin and icon added"
+        ]
       },
       "icon": "media/keeweb/icon.png",
       "screenshots": [
         "media/keeweb/shot-1.jpg"
-      ]
+      ],
+      "symbol": "lock_fill"
     },
     {
       "id": "tiddlywiki",
@@ -201,23 +159,26 @@
         "apis": [],
         "summary": "All scripts fit Safari 12 syntax (newest: ES2015).",
         "offline": "downloaded by Resole",
-        "manifest": false,
-        "appleIcon": false,
+        "manifest": true,
+        "appleIcon": true,
         "warnings": []
       },
       "reports": [],
       "bundle": {
         "path": "apps/tiddlywiki/",
         "entry": "empty.html",
-        "version": "9b07095",
-        "size": 2556384,
-        "files": 4,
-        "modified": []
+        "version": "9b07095-rf088d",
+        "size": 2577736,
+        "files": 9,
+        "modified": [
+          "Resole skin and icon added"
+        ]
       },
-      "icon": "",
+      "icon": "media/tiddlywiki/icon.png",
       "screenshots": [
         "media/tiddlywiki/shot-1.jpg"
-      ]
+      ],
+      "symbol": "book_fill"
     },
     {
       "id": "pairdrop",
@@ -251,7 +212,9 @@
         "appleIcon": true,
         "warnings": []
       },
-      "reports": []
+      "reports": [],
+      "icon": "media/pairdrop/icon.png",
+      "symbol": "paperplane_fill"
     },
     {
       "id": "2048",
@@ -281,7 +244,7 @@
         "apis": [],
         "summary": "All scripts fit Safari 12 syntax (newest: ES5).",
         "offline": "downloaded by Resole",
-        "manifest": false,
+        "manifest": true,
         "appleIcon": true,
         "warnings": []
       },
@@ -289,15 +252,18 @@
       "bundle": {
         "path": "apps/2048/",
         "entry": "index.html",
-        "version": "478b6ec",
-        "size": 611286,
-        "files": 32,
-        "modified": []
+        "version": "478b6ec-r41d44",
+        "size": 635641,
+        "files": 37,
+        "modified": [
+          "Resole skin and icon added"
+        ]
       },
       "icon": "media/2048/icon.png",
       "screenshots": [
         "media/2048/shot-1.jpg"
-      ]
+      ],
+      "symbol": "number_square_fill"
     },
     {
       "id": "hextris",
@@ -335,9 +301,9 @@
       "bundle": {
         "path": "apps/hextris/",
         "entry": "index.html",
-        "version": "3f4847d-p7",
-        "size": 1371176,
-        "files": 68,
+        "version": "3f4847d-rb96f1",
+        "size": 1393625,
+        "files": 73,
         "modified": [
           "removed the advertising script",
           "removed Google Analytics",
@@ -345,13 +311,15 @@
           "removed loading of an extra script from hextris.io over plain http",
           "removed loading of a font from Google's servers (the same font is included locally)",
           "removed a second copy of Google Analytics",
-          "removed the Google Play and Apple App Store badges (third-party trademark artwork)"
+          "removed the Google Play and Apple App Store badges (third-party trademark artwork)",
+          "Resole skin and icon added"
         ]
       },
       "icon": "media/hextris/icon.png",
       "screenshots": [
         "media/hextris/shot-1.jpg"
-      ]
+      ],
+      "symbol": "hexagon_fill"
     }
   ]
 }

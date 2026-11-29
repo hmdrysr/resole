@@ -1,0 +1,4 @@
+/* Resole skin: common part. Added by Resole to apps it packages, so that each one shares Resole's type,
+   colours and touch behaviour. It only restyles; it removes no feature. Colours follow Resole UI (ui/resole.css). */
+html, body, button, input, select, textarea { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }

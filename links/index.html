@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Website" id="apple-title">
+<title>Website</title>
+<link rel="stylesheet" href="../ui/resole.css">
+</head>
+<body>
+<!-- A Resole website shortcut. Everything it needs is in its own address (see resoleShortcutPath in ui/resole.js),
+     so it works in any browser. Opened from the home screen, it goes straight to the website; opened in the browser,
+     it explains how to put it on the home screen. It never loads anything from another site. -->
+<main class="page lock" id="view"></main>
+<script src="../ui/icons.js"></script>
+<script src="../ui/resole.js"></script>
+<script>
+(function () {
+  "use strict";
+  function param(k) { var m = new RegExp("[?&]" + k + "=([^&]*)").exec(location.search); try { return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : ""; } catch (e) { return ""; } }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  var link = { id: param("id"), url: param("u"), name: param("n"), colour: param("c") || "black", symbol: param("s") || "globe" };
+  var view = document.getElementById("view"), root = location.href.replace(/links\/[\s\S]*$/, "");
+  if (!resoleValidShortcut(link)) {
+    view.appendChild(el("h1", "title-large", "Shortcut not found"));
+    view.appendChild(el("p", "footnote", "This shortcut’s address is incomplete. Make it again in Store, under Settings, then Website Shortcuts."));
+    return;
+  }
+  var standalone = navigator.standalone === true; try { standalone = standalone || window.matchMedia("(display-mode: standalone)").matches; } catch (e) {}
+  if (standalone) { location.replace(link.url); return; }
+
+  document.title = link.name; document.getElementById("apple-title").setAttribute("content", link.name);
+  var bg = resoleColour(link.colour), meta = el("meta"); meta.name = "theme-color"; meta.content = bg; document.head.appendChild(meta);
+  var png = resolePaintIcon(link.symbol, bg, "#ffffff", 180), touch = el("link"); touch.rel = "apple-touch-icon"; touch.href = png || ""; if (png) document.head.appendChild(touch);
+  // Android and computers read the manifest written beside the shortcut; write it now if this browser has none yet.
+  resoleWriteShortcut(link, root).then(function (ok) { if (!ok) return; var m = el("link"); m.rel = "manifest"; m.href = link.id + "/manifest.webmanifest"; document.head.appendChild(m); });
+
+  var host = link.url.replace(/^https?:\/\//i, "").replace(/\/.*$/, "");
+  var icon = el("div", "icon lg"); if (png) { var img = el("img"); img.src = png; img.alt = ""; icon.appendChild(img); }
+  view.appendChild(icon);
+  view.appendChild(el("h1", "title-large", link.name));
+  view.appendChild(el("p", "footnote", host));
+  var go = el("a", "btn", "Open Website"); go.href = link.url; go.rel = "noopener noreferrer"; view.appendChild(go);
+  var ua = navigator.userAgent, how = /iP(hone|ad|od)/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1) ? "In Safari, tap the Share button, then Add to Home Screen."
+    : /Android/.test(ua) ? "Open the browser menu, then Install app or Add to Home screen." : "Use the browser’s Install option, or add a bookmark.";
+  view.appendChild(el("p", "footnote", "To keep " + link.name + " on your home screen with this icon, add this page there. " + how + " Opened from the home screen, it goes straight to " + host + "."));
+})();
+</script>
+</body>
+</html>

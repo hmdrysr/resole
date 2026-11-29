@@ -21,19 +21,6 @@ Screenshots in `media/` were taken by Resole's build script from these apps and 
 | Framework7 Icons 5.0.5 (icon shapes) | MIT | Copyright (c) 2016 Vladimir Kharlampidi (https://github.com/framework7io/framework7-icons) |
 | jsQR 1.4.0 (QR code reader) | Apache-2.0 | Copyright Cosmo Wolfe and contributors (https://github.com/cozmo/jsQR) |
 
-## GAuth
-
-- Source: https://github.com/gbraad-apps/gauth (commit `f61ec5842969131fc3eeba042f81c940b60f0352`)
-- Modified by Resole: no
-
-| Component | Licence | Copyright |
-|---|---|---|
-| GAuth | GPL-3.0 | Copyright Gerard Braad and contributors |
-| jQuery 2.1.3 | MIT | Copyright 2005, 2014 jQuery Foundation, Inc. and other contributors |
-| jQuery Mobile 1.4.5 | MIT | Copyright 2010, 2014 jQuery Foundation, Inc. and other contributors |
-| jsSHA 1.31 | BSD-3-Clause | Copyright Brian Turek 2008-2012 |
-| FileSaver.js | MIT | Copyright Eli Grey, http://eligrey.com |
-
 ## KeeWeb
 
 - Source: https://github.com/keeweb/keeweb (commit `ddd73ad740ee2a51c8c4bfb7b4617db5e076f3f3`)
@@ -42,6 +29,7 @@ Screenshots in `media/` were taken by Resole's build script from these apps and 
 | Component | Licence | Copyright |
 |---|---|---|
 | KeeWeb 1.18 (web build of July 2021) | MIT | Copyright (c) 2021 Antelle https://antelle.net |
+| Resole skin and icon | MIT | Copyright (c) 2026 Hamid Yasir & Co. |
 
 ## TiddlyWiki
 
@@ -51,6 +39,7 @@ Screenshots in `media/` were taken by Resole's build script from these apps and 
 | Component | Licence | Copyright |
 |---|---|---|
 | TiddlyWiki 5 (empty edition) | BSD-3-Clause | Copyright (c) 2004-2007, Jeremy Ruston; Copyright (c) 2007-2025, UnaMesa Association |
+| Resole skin and icon | MIT | Copyright (c) 2026 Hamid Yasir & Co. |
 
 ## 2048
 
@@ -61,6 +50,7 @@ Screenshots in `media/` were taken by Resole's build script from these apps and 
 |---|---|---|
 | 2048 | MIT | Copyright (c) 2014 Gabriele Cirulli |
 | Clear Sans font | Apache-2.0 | Copyright Intel Corporation |
+| Resole skin and icon | MIT | Copyright (c) 2026 Hamid Yasir & Co. |
 
 ## Hextris
 
@@ -79,6 +69,7 @@ Screenshots in `media/` were taken by Resole's build script from these apps and 
 | RRSSB (share buttons) | MIT | Copyright (c) Kurt Noble (the file carries no notice; attribution as published by the author) |
 | Font Awesome 4.1.0 | OFL-1.1 (font) and MIT (CSS) | Font Awesome by Dave Gandy, http://fontawesome.io |
 | Exo 2 font | OFL-1.1 | Copyright The Exo 2 Project Authors (Natanael Gama) |
+| Resole skin and icon | MIT | Copyright (c) 2026 Hamid Yasir & Co. |
 
 ## Tools used to build and test (not distributed in the app)
 

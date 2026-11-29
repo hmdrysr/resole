@@ -1,10 +1,10 @@
 {
  "id": "2048",
- "version": "478b6ec",
+ "version": "478b6ec-r41d44",
  "repo": "https://github.com/gabrielecirulli/2048",
  "ref": "478b6ec346e3787f589e4af751378d06ded4cbbc",
  "entry": "index.html",
- "size": 611286,
+ "size": 635641,
  "files": [
   {
    "path": "LICENCES/Apache-2.0.txt",
@@ -18,13 +18,13 @@
   },
   {
    "path": "RESOLE-NOTICE.txt",
-   "size": 534,
-   "sha256": "328481f9ebbb85a4a2c928e1010ccc12bb18a5f35aad83f659476f7b8858f457"
+   "size": 833,
+   "sha256": "82830c87d107cd6367dd913052f5ed8044679aa73bf921b702c4f64d3ee2c151"
   },
   {
    "path": "THIRD-PARTY-NOTICES.txt",
-   "size": 1606,
-   "sha256": "55bc807a195e608d3fcce9093f24876d97060d59c8502a0699798644035212c1"
+   "size": 3014,
+   "sha256": "180a5f9766961e3699650bea5e02fdd6a2a9ad586e1fe76cc6e053032d3754a9"
   },
   {
    "path": "favicon.ico",
@@ -33,8 +33,8 @@
   },
   {
    "path": "index.html",
-   "size": 3988,
-   "sha256": "7a76f74c23aeb8ee6af73ff796343834b82f75271a610b7174a8ea6707cc8c77"
+   "size": 4072,
+   "sha256": "93967230f1eea20f714be1b84ba6df5d01b3fc4f00b20d7f52be0b1f74cb1872"
   },
   {
    "path": "js/animframe_polyfill.js",
@@ -100,6 +100,31 @@
    "path": "meta/apple-touch-startup-image-640x920.png",
    "size": 42020,
    "sha256": "a5c99e300ae48deec8a3d7e8598093ee60747d094ba6ad8d8f5e0c910afcd694"
+  },
+  {
+   "path": "resole-icon-180.png",
+   "size": 3405,
+   "sha256": "a0935660484c7c1b407ea22f60d6234405eab2b125afacc3db8ae76a00ae9b4e"
+  },
+  {
+   "path": "resole-icon-192.png",
+   "size": 3727,
+   "sha256": "b30fe16cf14a54c2e9ee018a13bb33dba420b3d6e1cd69c9b21fe06b021fa6f0"
+  },
+  {
+   "path": "resole-icon-512.png",
+   "size": 13424,
+   "sha256": "ffe5c367ad8161eb76f1914eda0be41ba0fd5ead9fa4afbdfbd276a8fc00fbbb"
+  },
+  {
+   "path": "resole-skin.css",
+   "size": 1609,
+   "sha256": "e69786b928e7124213f8cea25a142008cdd68b61b07c703686f1ead6e3bf6a7d"
+  },
+  {
+   "path": "resole.webmanifest",
+   "size": 399,
+   "sha256": "8e1a46f5bc131ca48557731076f3377a5e0fde8e1cdf8cdd0e018a5188c6c7ac"
   },
   {
    "path": "style/fonts/ClearSans-Bold-webfont.eot",

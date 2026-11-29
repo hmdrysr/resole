@@ -31,17 +31,19 @@ Tap any app to see its page.
 ## 3. Reading an app's page
 
 - This device: whether the app should run on the device you are holding. The store tests what your browser can read and compares it with what the app needs. *Fits* means nothing in the app's code is beyond your browser. *Likely* means it fits but uses a feature your browser lacks, which may or may not matter. *No* means the app needs a newer browser and will probably not start; the store warns you before you download it. This is an automatic reading of the code, not a promise.
-- Under Information, the same rating is shown for older iPhones (iOS 12), older Android (5 and later) and current phones and computers.
-- Reports: how many people tried the app on a real phone, and how many said it works.
+- Under Information, On this device says the same in a sentence, and Missing here names any feature your browser lacks.
+- Reports: how many people tried the app on a real device, and how many said it works.
 - Size: how much space the download takes. "Online only" means it cannot be downloaded.
-- Screenshots, a description, and notes on anything you should know (read these, especially for GAuth and KeeWeb).
+- Screenshots, a description, and notes on anything you should know (read these, especially for KeeWeb).
 - Information: who made the app, its licence, its version, and any changes Resole made.
 
 ## 4. Downloading and opening an app
 
 1. Tap GET. A ring fills as the app downloads. Every file is checked as it arrives.
-2. When the button says OPEN, the app is on your phone and works with no connection.
+2. When the button says OPEN, the app is on your device and works with no connection. A round button with a cross appears beside it, for deleting the app.
 3. Tap OPEN to use it. Tap Done at the top to go back to Resole.
+
+Every app you have downloaded is also listed in Settings, under Downloaded Apps, each with OPEN and the cross beside it.
 
 If a download fails (a lost connection, or a damaged file), nothing is changed. Tap GET to try again.
 
@@ -53,38 +55,53 @@ If a download fails (a lost connection, or a damaged file), nothing is changed. 
 
 The icon works with no connection, because the app is already downloaded. If the app opens inside the store instead of the browser, tap Copy Address, open the browser, paste the address and continue from step 3. On a computer, you can also simply keep the app's address as a bookmark.
 
-## 6. Updates
+To choose the name and icon the app shows on your home screen, open Settings, then Downloaded Apps, and tap the app. Type the name you want, and choose either the app's own icon or a symbol on a colour; the preview at the top shows the result. Tap Save, then add the app to your home screen as above. An icon already on your home screen keeps its old look until you remove it and add the app again. Restore the Original undoes your choice.
+
+## 6. Website shortcuts
+
+Any website can have its own name and icon on your home screen.
+
+1. Open Settings, then Website Shortcuts, then Add a Website.
+2. Enter the website's address and the name you want, and choose a colour and a symbol.
+3. Tap Add Shortcut, then OPEN beside the new shortcut.
+4. On the page that opens, add it to your home screen as in section 1.
+
+From then on, the icon opens the website directly. The website opens in your browser, so it shows whatever advertising and trackers it carries there; Resole cannot block them, because only a browser can. The Website Shortcuts page names a browser or blocker that does, for the kind of device you are using. To remove a shortcut, tap the cross beside it.
+
+## 7. Updates
 
 When a newer version of a downloaded app is available, a red number appears on Updates. Open Updates and tap UPDATE, or Update All. Your old version keeps working until the new one has downloaded completely. Tap Check for updates to look again.
 
 If a button says REPAIR, some of that app's files are missing (Safari may have cleared them). Tap it to download them again.
 
-## 7. Deleting a download
+## 8. Deleting a download
 
-Open the app's page and tap Delete Download at the bottom. You can give a reason, which is kept in the change log, then confirm. The app's own saved data, such as GAuth keys, KeeWeb settings or game scores, is kept and comes back if you download the app again.
+Tap the round button with a cross beside OPEN, on the app's page or in Settings under Downloaded Apps, then confirm. The app's own saved data, such as Vault accounts, KeeWeb settings or game scores, is kept and comes back if you download the app again.
 
-## 8. Telling others whether an app works
+An app that is no longer offered by any list (GAuth, for instance, which was withdrawn in favour of Vault) stays in Downloaded Apps, where it can still be opened or deleted.
 
-This is the most useful thing you can do for other people with old phones.
+## 9. Telling others whether an app works
+
+This is the most useful thing you can do for other people with the same kind of device.
 
 1. On the app's page, tap Write a Report.
 2. Enter your device and browser. The store fills in your iOS or Android version where it can.
 3. Choose Works, Partly works or Does not work, and add a note if you like.
 4. Tap Save Report, then Send to open the store's report form, or Copy Text to send it another way.
 
-## 9. Adding an app that is not listed
+## 10. Adding an app that is not listed
 
 Go to Search, then Add an App That Is Not Listed, or open Settings (the gear at the top of each tab), then Add an App. Enter the name and its https address. Resole warns you if the app is already listed or has a very similar name. Apps you add open from their own website and need a connection. To suggest one for everyone, open it and tap Suggest for a Shared List.
 
 To remove an app you added, open it and tap Remove from This Device, then confirm. It moves to Removed Apps, under Settings, where you can restore it.
 
-## 10. Vault, the authenticator
+## 11. Vault, the authenticator
 
 Vault makes the six-digit codes that many services ask for after your password, often called two-factor or two-step sign-in. Download it from the store like any other app (Apps, then Vault, then GET), then open it.
 
 To add an account, turn on two-factor sign-in on the service's website or in its settings. The service shows a QR code and usually a setup key, a string of letters and digits. In Vault, tap +, then choose one of the following.
 
-1. Scan QR Code, and point the camera at the code. On an iPhone with iOS 12 the camera works only when Vault is open in a Safari tab, not from its Home Screen icon.
+1. Scan QR Code, and point the camera at the code. On older iPhones the camera works only when Vault is open in a Safari tab, not from its Home Screen icon; if it does not start, use a photo or screenshot of the code instead.
 2. Choose Photo of QR Code, and pick a screenshot or photo of the code.
 3. Enter Setup Key, and type the service's name, your account name and the key. Leave the advanced settings alone unless the service says otherwise.
 
@@ -96,26 +113,26 @@ Settings also holds the following. A passcode encrypts your accounts on the devi
 
 To rename or delete an account, tap the pencil, then the account. Before deleting an account, make sure you can still sign in to that service another way, because its codes cannot be recovered without the setup key or a backup.
 
-## 11. Other people's lists
+## 12. Other people's lists
 
 Anyone can publish a list of apps. To add one, open Settings, then Lists, enter the list's address and tap Check and Add List. Its apps appear beside the store's own. You can turn a list off at any time. Apps from other lists open from their own websites and cannot be downloaded through Resole.
 
-## 12. Backing up
+## 13. Backing up
 
 Browsers can clear stored data, for example when the device runs short of space, so keep a backup.
 
 1. Open Settings, then Backup and Restore.
-2. Tap Copy Backup and paste the text into Notes or an email to yourself.
+2. Tap Save as File where your browser offers it, or tap Copy Backup and paste the text into a note or an email to yourself.
 
 To restore, paste the text into Paste a backup here, tap Preview to see what will be added, then Add Them. Restoring only adds what is missing; it never overwrites or deletes anything. After restoring, tap GET again for the apps you want, because downloads are not part of the backup.
 
 The backup does not include the apps' own data. Keep your two-factor keys and passwords backed up inside those apps, or written down somewhere safe.
 
-## 13. The change log
+## 14. The change log
 
 Open Settings, then Change Log, to see every change made on this device: apps added, edited, removed or restored, downloads, updates, deletions, reports and lists, with the date and any reason given. The log cannot be edited.
 
-## 14. Troubleshooting
+## 15. Troubleshooting
 
 | What you see | What to do |
 |---|---|
@@ -125,20 +142,22 @@ Open Settings, then Change Log, to see every change made on this device: apps ad
 | "Your saved data was damaged" | Resole restored the last good copy and kept the damaged one. Check your apps, then make a fresh backup. |
 | A downloaded app shows "not downloaded" | The browser cleared it. Open the store and tap GET or REPAIR while connected. |
 | An app is marked "Not for this device" | Your browser is too old for that app. A newer browser (for example Firefox, on Android) may help; otherwise choose another app. |
+| Vault says the browser is not letting it save anything | The browser is blocking site data. Follow the steps Vault shows: on an iPhone, open Settings, then Safari, and turn off Block All Cookies, and do not use Private Browsing; elsewhere, allow the site to save data in the browser's settings. |
+| Vault says it restored your accounts from its second copy | The browser had cleared Vault's main copy. Nothing was lost, but make a fresh backup. |
 | Vault codes are not accepted | The device's clock may be wrong. Set the date and time to update automatically, then try a fresh code. |
 | Vault says the passcode is wrong too many times | Wait the time shown; the wait grows with each wrong try. A forgotten passcode cannot be reset, so restore from a backup if you have one. |
-| An app opens but does not respond | It may not support older phones after all. Please write a report saying so. |
+| An app opens but does not respond | It may not support your device after all. Please write a report saying so. |
 
-## 15. Running the store on a computer with no internet
+## 16. Running the store on a computer with no internet
 
 The store needs a web address the first time. To run it entirely from your own computer, download the project, open a terminal in its folder and run `python3 -m http.server 8000` (Python is built into Linux and macOS, and free for Windows), then open `http://localhost:8000/`. Downloads and the store then work with the network switched off.
 
-## 16. Staying safe on an old device
+## 17. Staying safe on an old device
 
 - Old versions of iOS and Android receive few or no security updates, and Android 5 to 9 no longer receive Chrome updates. Avoid banking or other sensitive accounts on such a device if you can use a newer one for them.
-- Keep the phone locked with a passcode.
+- Keep the device locked with a passcode.
 - Never keep your only copy of two-factor keys or passwords on this device.
-- Downloaded apps share Resole's web address. Turn on Vault's passcode, which encrypts your accounts so that no other app can read them, and read GAuth's notes before storing keys in it.
+- Downloaded apps share Resole's web address. Turn on Vault's passcode, which encrypts your accounts so that no other app can read them.
 - Only add lists from people you trust. A list can include any web address.
 
 See [SECURITY.md](SECURITY.md) for more, and [PRIVACY.md](PRIVACY.md) for what Resole does and does not collect.

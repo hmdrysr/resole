@@ -2,7 +2,7 @@
 // Builds the downloadable app bundles, screenshots and offline file list.
 //
 //   node tools/build.mjs                       clone each app at its pinned commit
-//   node tools/build.mjs --src gauth=../gauth  use a local checkout (must be at the pinned commit)
+//   node tools/build.mjs --src keeweb=../keeweb  use a local checkout (must be at the pinned commit)
 //   node tools/build.mjs --no-shots            skip screenshots (keeps existing ones)
 //
 // Steps, per app in tools/bundles.json:
@@ -72,6 +72,37 @@ async function componentNotices(name, b) {
   }
   return parts.join("\n");
 }
+// The Resole makeover of an outside app: a white-on-black icon drawn from a Framework7 symbol (icons-src/, made by
+// tools/app-icons.mjs), a manifest that uses it, and a skin (skins/base.css plus skins/<id>.css) linked from the start page.
+// It only adds files and edits the start page's head; every change is listed in the app's RESOLE-NOTICE.txt.
+async function applyMakeover(b, entry, out) {
+  const m = b.makeover, done = [];
+  for (const n of [180, 192, 512]) await copyFile(path.join(ROOT, "icons-src", b.id, `icon-${n}.png`), path.join(out, `resole-icon-${n}.png`));
+  await writeFile(path.join(out, "resole-skin.css"), (await readFile(path.join(ROOT, "skins/base.css"), "utf8")) + "\n" + (await readFile(path.join(ROOT, "skins", b.id + ".css"), "utf8")));
+  const file = path.join(out, b.entry);
+  let html = await readFile(file, "utf8");
+  const at = html.lastIndexOf("</head>"); if (at < 0) throw new Error(`${b.id}: no </head> in ${b.entry}`);
+  let head = html.slice(0, at); const rest = html.slice(at);
+  const sAt = head.search(/<script/i); let pre = sAt < 0 ? head : head.slice(0, sAt); const post = sAt < 0 ? "" : head.slice(sAt);
+  const manLink = /<link[^>]*rel=["']?manifest["']?[^>]*>/i.exec(pre), manHref = manLink && /href=["']?([^"' >]+)/i.exec(manLink[0]);
+  pre = pre.replace(/\s*<link[^>]*rel=["']?apple-touch-icon(-precomposed)?["']?[^>]*>/gi, "").replace(/\s*<link[^>]*rel=["']?manifest["']?[^>]*>/gi, "").replace(/\s*<meta[^>]*name=["']?apple-itunes-app["']?[^>]*>/gi, "");
+  if (m.cspStyleSelf) {
+    const n = (pre.match(/style-src /g) || []).length; if (n !== 1) throw new Error(`${b.id}: expected one style-src in the start page, found ${n}`);
+    pre = pre.replace(/style-src ([^;]*);/, (x, list) => `style-src ${list} 'self';`);
+    done.push(`${b.entry}: the content security policy now also allows style sheets from the app's own folder, so the Resole skin can load`);
+  }
+  html = pre + post + '<link rel="apple-touch-icon" href="resole-icon-180.png"><link rel="manifest" href="resole.webmanifest"><link rel="stylesheet" href="resole-skin.css">' + rest;
+  await writeFile(file, html);
+  let man = {};
+  if (manHref) { try { man = JSON.parse(await readFile(path.join(out, manHref[1]), "utf8")); } catch { man = {}; } }
+  man.name = man.name || entry.name; man.short_name = man.short_name || entry.name;
+  man.start_url = man.start_url || "./" + (b.entry === "index.html" ? "" : b.entry); man.display = man.display || "standalone";
+  man.background_color = man.theme_color = "#000000";
+  man.icons = [192, 512].map((n) => ({ src: `resole-icon-${n}.png`, sizes: `${n}x${n}`, type: "image/png", purpose: "any maskable" }));
+  await writeFile(path.join(out, "resole.webmanifest"), JSON.stringify(man, null, 1) + "\n");
+  done.unshift(`${b.entry}: home-screen icon replaced with a Resole icon (resole-icon-180.png, -192, -512; Framework7 symbol "${m.symbol}", MIT), web app manifest replaced with resole.webmanifest${manHref ? " (based on " + manHref[1] + ")" : ""}, and the Resole skin (resole-skin.css) linked; apple-itunes-app banners removed`);
+  return done;
+}
 const bundles = JSON.parse(await readFile(path.join(ROOT, "tools/bundles.json"), "utf8"));
 const catPath = path.join(ROOT, "catalogue.json");
 const cat = JSON.parse(await readFile(catPath, "utf8"));
@@ -95,9 +126,10 @@ for (const b of bundles) {
     const text = await readFile(file, "utf8");
     const matches = text.match(new RegExp(p.find, "g")) || [];
     if (matches.length !== 1) throw new Error(`${b.id}: patch "${p.why}" matched ${matches.length} times in ${p.file}, expected exactly once`);
-    await writeFile(file, text.replace(new RegExp(p.find), ""));
+    await writeFile(file, text.replace(new RegExp(p.find), () => p.replace || ""));
   }
   for (const af of b.addFiles || []) { await mkdir(path.dirname(path.join(out, af.to)), { recursive: true }); await copyFile(path.join(ROOT, af.from), path.join(out, af.to)); }
+  const makeover = b.makeover ? await applyMakeover(b, entry, out) : [];
   await writeFile(path.join(out, "THIRD-PARTY-NOTICES.txt"), await componentNotices(entry.name, b));
   const notice = [
     `${entry.name}, as packaged by Resole`,
@@ -107,8 +139,9 @@ for (const b of bundles) {
     ``,
     `Copyright and licence details for every part: THIRD-PARTY-NOTICES.txt and the LICENCES folder.`,
     ``,
-    b.patches.length ? `Modified by Resole on ${BUILD_DATE}. Changes (everything else is unchanged):` : `No changes were made to the original files.`,
+    b.patches.length || makeover.length ? `Modified by Resole on ${BUILD_DATE}. Changes (everything else is unchanged):` : `No changes were made to the original files.`,
     ...b.patches.map((p) => `- ${p.file}: ${p.why}`),
+    ...makeover.map((m) => `- ${m}`),
     ``, `Files left out of this copy: ${b.only ? "everything except " + b.only.join(", ") : ["repository housekeeping files (names starting with a dot)"].concat(b.exclude).join(", ")}.`,
     ...((b.addFiles || []).length ? [``, `Files added by Resole: THIRD-PARTY-NOTICES.txt, this notice, bundle.json, ${(b.addFiles || []).map((a) => a.to).join(", ")}.`] : [``, `Files added by Resole: THIRD-PARTY-NOTICES.txt, this notice, bundle.json.`]),
     ``,
@@ -123,16 +156,31 @@ for (const b of bundles) {
     total += buf.length;
   }
   // Outside apps take their version from the pinned commit; Resole's own apps from their content.
-  const version = b.local ? (b.versionName || "1.0") + "-" + sha256(list.map((f) => f.path + f.sha256).join("")).slice(0, 7) : b.ref.slice(0, 7) + (b.patches.length ? "-p" + b.patches.length : "");
+  // Outside apps: pinned commit, plus a short hash of the changed files when Resole changed anything, so a new skin is a new version.
+  const changed = b.patches.length + makeover.length;
+  const version = b.local ? (b.versionName || "1.0") + "-" + sha256(list.map((f) => f.path + f.sha256).join("")).slice(0, 7) : b.ref.slice(0, 7) + (changed ? "-r" + sha256(list.map((f) => f.path + f.sha256).join("")).slice(0, 5) : "");
   await writeFile(path.join(out, "bundle.json"), JSON.stringify({ id: b.id, version, repo: b.repo, ref: b.ref, entry: b.entry, size: total, files: list }, null, 1) + "\n");
 
-  if (b.icon) { await mkdir(path.join(work, "media", b.id), { recursive: true }); await copyFile(path.join(src, b.icon), path.join(work, "media", b.id, "icon.png")); }
+  const iconFile = b.makeover ? "resole-icon-180.png" : b.icon;
+  if (iconFile) { await mkdir(path.join(work, "media", b.id), { recursive: true }); await copyFile(path.join(out, iconFile), path.join(work, "media", b.id, "icon.png")); }
 
   const r = await checkApp(path.join(out, b.entry));
   entry.check = { date: r.checked, via: "bundled files that Resole downloads", verdict: r.verdict, profiles: r.profiles, edition: r.edition, lookbehind: r.lookbehind, apis: r.apis, summary: r.summary, offline: "downloaded by Resole", manifest: r.manifest, appleIcon: r.appleIcon, warnings: r.warnings };
-  entry.bundle = { path: "apps/" + b.id + "/", entry: b.entry, version, size: total, files: list.length, modified: b.patches.map((p) => p.why) };
-  entry.icon = b.icon ? "media/" + b.id + "/icon.png" : "";
+  entry.bundle = { path: "apps/" + b.id + "/", entry: b.entry, version, size: total, files: list.length, modified: b.patches.map((p) => p.why).concat(makeover.length ? ["Resole skin and icon added"] : []) };
+  entry.icon = iconFile ? "media/" + b.id + "/icon.png" : "";
+  if (b.makeover) entry.symbol = b.makeover.symbol;
   console.log(b.id.padEnd(12), version.padEnd(12), String(Math.round(total / 1024)).padStart(6) + " KB", JSON.stringify(r.profiles));
+}
+
+// Pictures of apps no longer listed are dropped (kept copies from earlier builds would otherwise linger).
+for (const d of await readdir(path.join(work, "media"))) if (!cat.apps.some((a) => a.id === d)) await rm(path.join(work, "media", d), { recursive: true, force: true });
+
+// Listed apps that Resole does not package can still have a Resole icon (tools/app-icons.json).
+const appIcons = JSON.parse(await readFile(path.join(ROOT, "tools/app-icons.json"), "utf8"));
+for (const a of cat.apps) if (!a.bundle && appIcons[a.id]) {
+  await mkdir(path.join(work, "media", a.id), { recursive: true });
+  await copyFile(path.join(ROOT, "icons-src", a.id, "icon-180.png"), path.join(work, "media", a.id, "icon.png"));
+  a.icon = "media/" + a.id + "/icon.png"; a.symbol = appIcons[a.id];
 }
 
 // Screenshots: open each bundle in Chromium at an iPhone 5s screen size.
@@ -165,7 +213,7 @@ for (const a of cat.apps) {
 }
 
 // Offline file list for the store itself: the page, the list, icons and screenshots.
-const shell = ["./", "index.html", "ui/resole.css", "ui/icons.js", "manifest.webmanifest", "catalogue.json", "LICENSE", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/favicon-32.png"];
+const shell = ["./", "index.html", "ui/resole.css", "ui/icons.js", "ui/resole.js", "links/", "links/index.html", "manifest.webmanifest", "catalogue.json", "LICENSE", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/favicon-32.png"];
 const media = (await walk(path.join(work, "media"))).map((f) => "media/" + f);
 const precache = shell.concat(media);
 cat.updated = new Date().toLocaleDateString("en-CA");
@@ -197,7 +245,7 @@ await writeFile(path.join(ROOT, "precache.json"), JSON.stringify(precache, null,
 // pair a new page with an old stylesheet held in its ordinary web cache (1.7.0 showed this on a phone).
 {
   let page = await readFile(path.join(ROOT, "index.html"), "utf8");
-  for (const f of ["ui/resole.css", "ui/icons.js"]) {
+  for (const f of ["ui/resole.css", "ui/icons.js", "ui/resole.js"]) {
     const v = createHash("sha256").update(await readFile(path.join(ROOT, f))).digest("hex").slice(0, 10);
     const re = new RegExp('"' + f.replace(/[./]/g, "\\$&") + '(\\?v=[0-9a-f]*)?"', "g");
     if ((page.match(re) || []).length !== 1) throw new Error("index.html must link " + f + " exactly once");
@@ -208,7 +256,7 @@ await writeFile(path.join(ROOT, "precache.json"), JSON.stringify(precache, null,
 
 // New version stamp so phones pick up the new store files.
 const h = createHash("sha256");
-for (const f of precache.filter((x) => x !== "./")) h.update(f).update(await readFile(path.join(ROOT, f)));
+for (const f of precache.filter((x) => !x.endsWith("/"))) h.update(f).update(await readFile(path.join(ROOT, f)));
 h.update(await readFile(path.join(ROOT, "sw.js"), "utf8").then((t) => t.replace(/var VERSION = "[^"]*";/, "")));
 const sw = await readFile(path.join(ROOT, "sw.js"), "utf8");
 await writeFile(path.join(ROOT, "sw.js"), sw.replace(/var VERSION = "[^"]*";/, `var VERSION = "appshelf-${h.digest("hex").slice(0, 12)}";`));

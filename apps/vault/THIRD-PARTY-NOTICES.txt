@@ -3,7 +3,7 @@ Source: this repository, folder apps-src/vault
 
 ======================================================================
 Vault
-Files: index.html, resole.css (Resole UI), manifest.webmanifest, icons/
+Files: index.html, resole.css and resole.js (Resole UI), manifest.webmanifest, icons/
 Licence: MIT
 Copyright (c) 2026 Hamid Yasir & Co.
 

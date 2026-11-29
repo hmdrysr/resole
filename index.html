@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
-<link rel="stylesheet" href="ui/resole.css?v=dabf807b16">
+<link rel="stylesheet" href="ui/resole.css?v=1f1c1188b3">
 </head>
 <body>
 <main id="view" class="page with-tabbar" tabindex="-1"></main>
@@ -31,7 +31,8 @@
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <noscript><p>Resole needs JavaScript turned on in the browser’s settings.</p></noscript>
 
-<script src="ui/icons.js?v=0f80c15069"></script>
+<script src="ui/icons.js?v=f898c9c9ad"></script>
+<script src="ui/resole.js?v=cf32c3e269"></script>
 <script>
 /* Resole. Written in ES5 on purpose: Safari 12 on the iPhone 5s, 6 and 6 Plus must be able
    to run every line. No library, no build step, nothing loaded from another site.
@@ -90,7 +91,6 @@
   /* ---------- what this device can run ---------- */
   // Measured, not guessed from the browser's name: each test asks the browser to read a
   // piece of newer syntax. The app checks recorded at build time say what each app needs.
-  var PROFILE_NAMES = { ios12: "Older iPhone (iOS 12)", android5: "Older Android (5 and later)", current: "Current phones and computers" };
   var API_TESTS = {
     "structuredClone": function () { return typeof structuredClone === "function"; },
     "String.prototype.replaceAll": function () { return !!String.prototype.replaceAll; },
@@ -129,6 +129,7 @@
     return { edition: ed, lookbehind: re("(?<=a)b"), apis: apis, ios: ios, android: android, firefox: firefox, samsung: samsung, desktop: !ios && !android, standalone: standalone, name: name };
   }
   var device = detectDevice();
+  var canSaveFiles = "download" in document.createElement("a");   // false in Safari before version 13
   // Rating for this device: newer syntax than the browser reads means the app cannot start;
   // a missing browser feature means it may still work if the app checks before using it.
   function deviceVerdict(check) {
@@ -142,14 +143,20 @@
 
   /* ---------- storage: all-or-nothing writes with a last-good copy ---------- */
   var data = null, loadedRaw = null, storageProblem = "";
-  function emptyData() { return { schema: 1, rev: 0, created: nowStamp(), apps: [], sources: [], reports: [], log: [], installed: {} }; }
+  function emptyData() { return { schema: 1, rev: 0, created: nowStamp(), apps: [], sources: [], reports: [], log: [], installed: {}, custom: {}, links: [] }; }
   function validData(d) { return d && d.schema === 1 && typeof d.rev === "number" && d.apps instanceof Array && d.sources instanceof Array && d.reports instanceof Array && d.log instanceof Array; }
-  function upgrade(d) { if (!d.installed || typeof d.installed !== "object") d.installed = {}; return d; } // 1.0.0 data has no "installed"
+  // Older data lacks later fields; each is added empty, so data from 1.0.0 onward still opens.
+  function upgrade(d) {
+    if (!d.installed || typeof d.installed !== "object") d.installed = {};
+    if (!d.custom || typeof d.custom !== "object") d.custom = {};   // 1.8: home-screen names and icons chosen by the reader
+    if (!(d.links instanceof Array)) d.links = [];                  // 1.8: website shortcuts
+    return d;
+  }
 
   function load() {
     var raw = null, prev = null;
     try { raw = localStorage.getItem(KEY); prev = localStorage.getItem(PREV); }
-    catch (e) { storageProblem = "This browser is blocking storage (private browsing?). Nothing you add or download can be kept."; data = emptyData(); return; }
+    catch (e) { storageProblem = "This browser is not letting Resole save anything, so nothing you add or download can be kept. " + resoleStorageAdvice(); data = emptyData(); return; }
     if (raw === null) { data = emptyData(); loadedRaw = null; return; }
     try { var d = JSON.parse(raw); if (!validData(d)) throw new Error("bad shape"); data = upgrade(d); loadedRaw = raw; return; }
     catch (e) {
@@ -318,12 +325,13 @@
       .then(function (keys) {
         if (keys.length < files.length) throw new Error("The download could not be completed (storage may be full).");
         var wasUpdate = !!data.installed[id];
-        if (!tryChange(function (d) { d.installed[id] = { version: b.version, size: total, files: files.length, at: nowStamp(), verified: unverified ? "size only" : "SHA-256" }; },
+        if (!tryChange(function (d) { d.installed[id] = { version: b.version, size: total, files: files.length, at: nowStamp(), verified: unverified ? "size only" : "SHA-256", name: e.app.name, path: base, entry: b.entry, icon: e.app.icon || "", symbol: e.app.symbol || "" }; },
           { action: wasUpdate ? "update" : "install", id: id, after: { name: e.app.name, version: b.version } })) throw new Error("");
         return caches.keys().then(function (names) {
           return Promise.all(names.filter(function (n) { return n.indexOf(APPCACHE + id + "@") === 0 && n !== cacheName(id, b.version) || n === tmp; }).map(function (n) { return caches.delete(n); }));
         });
       })
+      .then(function () { return applyCustom(id); })
       .then(function () { delete progress[id]; delete damaged[id]; try { localStorage.removeItem(JOURNAL); } catch (err) {} toast(e.app.name + " is ready to use offline"); rerender(); })
       ["catch"](function (err) {
         delete progress[id];
@@ -335,9 +343,10 @@
       });
   }
   function uninstall(id, reason, done) {
-    var e = findById(id), name = e ? e.app.name : id, before = data.installed[id];
+    var name = appName(id), before = data.installed[id];
     if (!tryChange(function (d) { delete d.installed[id]; }, { action: "uninstall", id: id, before: before, after: { name: name }, reason: reason })) return;
     caches.keys().then(function (names) { return Promise.all(names.filter(function (n) { return n.indexOf(APPCACHE + id + "@") === 0; }).map(function (n) { return caches.delete(n); })); })
+      .then(function () { return removeOverrides(id); })
       .then(function () { toast(name + " deleted. Its own saved data was kept."); done(); })["catch"](function () { done(); });
   }
   // On start: clean up after an interrupted download and confirm every downloaded app is complete.
@@ -417,6 +426,7 @@
   function navBar(title, backLabel) { return '<div class="bar"><div class="bar-side"><button class="bar-btn back" type="button" id="back">' + resoleIcon("chevron_left") + "<span>" + esc(backLabel || "Back") + '</span></button></div><div class="bar-title">' + esc(title || "") + '</div><div class="bar-side end"></div></div>'; }
   var CHEV = resoleIcon("chevron_right");
   function bindChrome() {
+    resoleFit(view);
     var a = $("settings-btn"); if (a) a.onclick = function () { location.hash = "#/settings"; };
     var b = $("back"); if (b) b.onclick = goBack;
   }
@@ -528,7 +538,7 @@
     var e = findEntry(key);
     if (!e) { view.innerHTML = navBar("", tabName()) + '<p class="footnote">This app is not in any list that is turned on.</p>'; bindChrome(); return; }
     var a = e.app, c = e.check, st = installState(e), html = navBar("", tabName()), i;
-    html += '<div class="hero">' + iconHtml(e, true) + '<div class="hero-meta"><h1 class="hero-title">' + esc(a.name) + '</h1><div class="hero-sub">' + esc(a.subtitle || a.category || "") + "</div>" + getButton(e, true) + "</div></div>";
+    html += '<div class="hero">' + iconHtml(e, true) + '<div class="hero-meta"><h1 class="hero-title">' + esc(a.name) + '</h1><div class="hero-sub">' + esc(a.subtitle || a.category || "") + "</div>" + '<div class="hero-actions">' + getButton(e, true) + (data.installed[a.id] && e.bundle ? '<button class="round-x" type="button" id="hero-del" aria-label="Delete download">' + resoleIcon("xmark") + "</button>" : "") + "</div></div></div>";
     var w = 0; for (i = 0; i < e.reports.length; i++) if (e.reports[i].result === "works") w++;
     var dv = deviceVerdict(c), cw = verdictWords(dv), cv = [cw[0], cw[1], !c ? "Not checked" : dv === "will-not-run" ? "Will not run" : dv ? "Automatic check" : "Not rated"];
     html += '<div class="strip">' +
@@ -553,26 +563,23 @@
     html += '<a class="btn btn-tinted" href="#/report/' + encodeURIComponent(key) + '">Write a Report</a>';
 
     html += '<div class="section-head"><h2>Information</h2></div><div class="group">';
-    function irow(k, v, raw) { return '<div class="cell"><div class="cell-label">' + esc(k) + '</div><div class="cell-value">' + (raw ? v : esc(v)) + "</div></div>"; }
     html += irow("Provider", a.provider || "Not stated");
     if (e.bundle) html += irow("Size", size(e.bundle.size) + ", " + e.bundle.files + " files") + irow("Version", e.bundle.version);
     html += irow("Category", a.category || "Other");
-    html += irow("This device", device.name + ": " + ({ fits: "fits (automatic check)", "probably-fits": "probably fits; see warnings", "will-not-run": "will not run" }[dv] || "not rated"));
-    if (c && c.profiles) for (var pid in PROFILE_NAMES) html += irow(PROFILE_NAMES[pid], { fits: "Fits", "probably-fits": "Probably fits", "will-not-run": "Will not run" }[c.profiles[pid]] || "Not rated");
-    html += irow("Checked", c ? "Automatically on " + c.date + (c.edition ? ", newest syntax " + (c.edition === 5 ? "ES5" : "ES" + c.edition) : "") + ". Not a test on a real device." : "Not checked yet.");
-    if (dv === "will-not-run") html = html.replace('<div class="strip">', '<div class="msg msg-warn">This app needs a newer browser than this device has. It will probably not start here.</div><div class="strip">');
-    if (c && c.apis) for (i = 0; i < c.apis.length; i++) if (device.apis[c.apis[i]] === false) html += irow("Warning", c.apis[i] + " is used, and this browser lacks it. The app may check for it first.");
+    html += irow("On this device", compatWords(dv, c));
+    if (dv === "will-not-run") html = html.replace('<div class="strip">', '<div class="msg msg-warn">This app needs a newer browser than this device has, so it will probably not start here.</div><div class="strip">');
+    var gaps = missingFeatures(c); if (gaps) html += irow("Missing here", gaps);
     html += irow("Licence", a.licence || "Not stated");
     if (e.bundle && e.bundle.modified && e.bundle.modified.length) html += irow("Changed by Resole", e.bundle.modified.join("; ") + ".");
     if (st === "installed" || st === "update") html += irow("Downloaded", (data.installed[a.id].at || "").slice(0, 10) + ", checked by " + data.installed[a.id].verified);
     html += irow("Listed by", e.sources.join(", "));
-    if (a.source && !/^https?:/.test(a.source)) html += irow("Source code", "Included with this store, in the folder " + a.source);
-    else if (a.source) html += irow("Source code", '<a href="' + esc(a.source) + '" target="_blank" rel="noopener" class="mono">' + esc(a.source) + "</a>", true);
-    if (/^https:/.test(a.url)) html += irow("Website", '<a href="' + esc(a.url) + '" target="_blank" rel="noopener" class="mono">' + esc(a.url) + "</a>", true);
+    if (a.source && !/^https?:/.test(a.source)) html += irow("Source code", "Included with Resole, in the folder " + a.source);
+    else if (a.source) html += irow("Source code", '<div class="cell-links"><a href="' + esc(a.source) + '" target="_blank" rel="noopener">' + esc(a.source.replace(/^https:\/\//, "")) + "</a></div>", true);
+    if (/^https:/.test(a.url)) html += irow("Website", '<div class="cell-links"><a href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.url.replace(/^https:\/\//, "").replace(/\/$/, "")) + "</a></div>", true);
     html += "</div>";
     if (e.local) html += '<a class="btn btn-tinted" href="#/edit/' + encodeURIComponent(e.local.id) + '">Edit</a><a class="btn btn-tinted" href="#/submit/' + encodeURIComponent(e.local.id) + '">Suggest for a Shared List</a><a class="btn btn-destructive" href="#/delete/' + encodeURIComponent(e.local.id) + '">Remove from This Device</a>';
-    if (data.installed[a.id] && e.bundle) html += '<a class="btn btn-destructive" href="#/uninstall/' + encodeURIComponent(a.id) + '">Delete Download</a>';
     view.innerHTML = html; bindChrome();
+    if ($("hero-del")) $("hero-del").onclick = function () { confirmDelete(a.id); };
   }
   function tabName() { return { today: "Today", games: "Games", apps: "Apps", updates: "Updates", search: "Search" }[currentTab]; }
 
@@ -710,8 +717,8 @@
     view.innerHTML = navBar("Write a Report", "Back");
     if (!e) { view.innerHTML += '<p class="footnote">This app is not in any list that is turned on.</p>'; bindChrome(); return; }
     view.innerHTML += '<p class="footnote">Say what happened when you used ' + esc(e.app.name) + ". Your report is kept on this device; you can then send it to the list’s keepers.</p>" +
-      '<div class="group"><label class="field"><span>Device (phone, tablet or computer, and browser)</span><input type="text" id="r-dev" maxlength="60" placeholder="iPhone 5s, Safari"></label>' +
-      '<label class="field"><span>System version (for example iOS 12.5.8 or Android 9)</span><input type="text" id="r-ios" maxlength="20" value="' + esc(osVersion()) + '"></label>' +
+      '<div class="group"><label class="field"><span>Device and browser</span><input type="text" id="r-dev" maxlength="60" value="' + esc(device.name) + '"></label>' +
+      '<label class="field"><span>System version</span><input type="text" id="r-ios" maxlength="20" value="' + esc(osVersion()) + '" placeholder="For example, Windows 11"></label>' +
       '<div class="toggle"><input type="radio" name="r" id="r-w" value="works"><label for="r-w">Works</label></div>' +
       '<div class="toggle"><input type="radio" name="r" id="r-p" value="partly"><label for="r-p">Partly works</label></div>' +
       '<div class="toggle"><input type="radio" name="r" id="r-b" value="broken"><label for="r-b">Does not work</label></div>' +
@@ -752,34 +759,34 @@
   function screenSendReport(id) {
     var r = null; for (var i = 0; i < data.reports.length; i++) if (data.reports[i].id === id) r = data.reports[i];
     if (!r) { view.innerHTML = navBar("Report", "Back") + '<p class="footnote">Report not found.</p>'; bindChrome(); return; }
-    sendScreen("Device report: " + r.appName, "Device report for " + r.appName + " (" + r.appUrl + ")\n\n```json\n" + JSON.stringify({ device: r.device, ios: r.ios, result: r.result, date: r.date, note: r.note }, null, 2) + "\n```\n", "Your report is saved on this device. Sending it helps other people with old phones.");
+    sendScreen("Device report: " + r.appName, "Device report for " + r.appName + " (" + r.appUrl + ")\n\n```json\n" + JSON.stringify({ device: r.device, ios: r.ios, result: r.result, date: r.date, note: r.note }, null, 2) + "\n```\n", "Your report is saved on this device. Sending it helps people with the same kind of device.");
   }
 
   /* ---------- account: lists, backup, change log, removed apps ---------- */
   function screenSettings() {
-    var removed = 0, n = 0, lists = sourceList().length; for (var i = 0; i < data.apps.length; i++) if (data.apps[i].deleted) removed++;
+    var removed = 0, n = 0, lists = sourceList().length, links = data.links.filter(function (l) { return !l.deleted; }).length; for (var i = 0; i < data.apps.length; i++) if (data.apps[i].deleted) removed++;
     for (var k in data.installed) n++;
     function cell(href, label, value, icon, tint) { return '<a class="cell with-icon" href="' + href + '"><span class="cell-icon tint-' + tint + '">' + resoleIcon(icon) + '</span><div class="cell-main">' + label + "</div>" + (value != null ? '<div class="cell-value">' + value + "</div>" : "") + '<span class="cell-chev">' + CHEV + '</span></a>'; }
     view.innerHTML = navBar("Settings", tabName()) +
-      '<div class="section-label">Apps</div><div class="group">' + cell("#/lists", "Lists", lists, "list_bullet", 1) + cell("#/add", "Add an App", null, "plus", 4) + cell("#/removed", "Removed Apps", removed, "trash", 7) + "</div>" +
-      '<div class="section-label">Your data</div><div class="group">' + cell("#/backup", "Backup and Restore", null, "arrow_counterclockwise", 2) + cell("#/log", "Change Log", null, "clock", 8) + "</div>" +
+      '<div class="section-label">Apps</div><div class="group">' + cell("#/downloads", "Downloaded Apps", n, "arrow_down_circle_fill", 1) + cell("#/links", "Website Shortcuts", links, "globe", 2) + cell("#/lists", "Lists", lists, "list_bullet", 5) + cell("#/add", "Add an App", null, "plus", 4) + cell("#/removed", "Removed Apps", removed, "trash", 7) + "</div>" +
+      '<div class="section-label">Your data</div><div class="group">' + cell("#/backup", "Backup and Restore", null, "arrow_counterclockwise", 3) + cell("#/log", "Change Log", null, "clock", 8) + "</div>" +
       '<p class="footnote">Everything you add is kept on this device. Keep a backup somewhere else as well, because browsers can clear stored data.</p>' +
-      '<div class="section-label">About</div><div class="group"><div class="cell with-icon"><span class="cell-icon tint-black">' + resoleIcon("hammer") + '</span><div class="cell-main">Resole 1.7</div><div class="cell-value">' + n + ' downloaded</div></div>' + cell("#/legal", "Licences, Credits and Privacy", null, "doc_text", 5) + "</div>" +
+      '<div class="section-label">About</div><div class="group"><div class="cell with-icon"><span class="cell-icon tint-black">' + resoleIcon("hammer") + '</span><div class="cell-main">Resole</div><div class="cell-value">Version 1.8</div></div>' + cell("#/legal", "Licences, Credits and Privacy", null, "doc_text", 5) + "</div>" +
       '<p class="footnote">Resole lists free and open-source web apps for phones, tablets and computers, old and new. Downloaded apps run with no connection, inside the store or from their own home-screen icon.</p>';
     bindChrome();
   }
 
   function screenLegal() {
-    var c = catalogues[BUILTIN], d = c && c.ok ? c.data : {}, all = allApps(), html = navBar("Licences and Credits", "Settings"), i;
-    html += '<div class="section-head"><h2>Resole</h2></div><p class="body-text">Resole is free software under the MIT licence' + (d.publisher ? ", copyright " + esc(d.publisher) : "") + (/\.$/.test(d.publisher || "") ? "" : ".") + ' <a href="LICENSE" target="_blank" rel="noopener">Read the licence</a>.</p>' +
+    var c = catalogues[BUILTIN], d = c && c.ok ? c.data : {}, all = allApps(), html = navBar("Legal Notices", "Settings"), i;
+    html += '<div class="section-head"><h2>Resole</h2></div><p class="footnote">Resole is free software under the MIT licence' + (d.publisher ? ", copyright " + esc(d.publisher) : "") + (/\.$/.test(d.publisher || "") ? "" : ".") + ' <a href="LICENSE" target="_blank" rel="noopener">Read the licence</a>.</p>' +
       '<p class="footnote">It comes with no warranty. Every app listed is the work of its own authors, who are credited below; Resole is not made, endorsed or checked by them.</p>' +
       '<div class="section-head"><h2>Privacy</h2></div><p class="footnote">Resole collects nothing. It has no accounts, no analytics and no advertising, and keeps what you add on this device. The website hosting it (for example GitHub Pages) can see that your device asked for its files, as any website can. Apps that are online only, or that you open from other lists, follow their own websites’ privacy rules.</p>' +
       '<div class="section-head"><h2>Trademarks</h2></div><p class="footnote">iPhone, iPad, iOS, macOS and Safari are trademarks of Apple Inc.; Android, Chrome, ChromeOS and Google Authenticator of Google LLC; Windows and Edge of Microsoft Corporation; Firefox of the Mozilla Foundation; Linux of Linus Torvalds. Other names belong to their owners. Resole is not affiliated with or endorsed by any of them or by any app’s authors; names are used only to identify the apps and devices concerned.</p>' +
       '<div class="section-head"><h2>Apps and Their Licences</h2></div><div class="group">';
     for (i = 0; i < all.length; i++) { var e = all[i]; if (e.local) continue;
-      html += '<div class="cell"><div class="cell-label">' + esc(e.app.name) + '</div><div class="cell-value">' + esc(e.app.licence || "Not stated") + (e.app.provider ? ", " + esc(e.app.provider) : "") +
-        (e.bundle ? '<br><a href="' + esc(e.bundle.path) + 'RESOLE-NOTICE.txt" target="_blank" rel="noopener">Notice</a> · <a href="' + esc(e.bundle.path) + 'THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">Credits</a>' : "") +
-        (/^https?:/.test(e.app.source || "") ? (e.bundle ? " · " : "<br>") + '<a href="' + esc(e.app.source) + '" target="_blank" rel="noopener">Source</a>' : "") + "</div></div>"; }
+      var links = (e.bundle ? '<a href="' + esc(e.bundle.path) + 'RESOLE-NOTICE.txt" target="_blank" rel="noopener">Notice</a><a href="' + esc(e.bundle.path) + 'THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">Credits</a>' : "") +
+        (/^https?:/.test(e.app.source || "") ? '<a href="' + esc(e.app.source) + '" target="_blank" rel="noopener">Source</a>' : "");
+      html += '<div class="cell stack"><div class="cell-title">' + esc(e.app.name) + '</div><div class="cell-sub">' + esc((e.app.licence || "Licence not stated") + (e.app.provider ? ", " + e.app.provider : "")) + "</div>" + (links ? '<div class="cell-links">' + links + "</div>" : "") + "</div>"; }
     html += '</div><p class="footnote">A downloaded app’s notice and credits are stored on the device with the app, so they open offline.</p>';
     view.innerHTML = html; bindChrome();
   }
@@ -840,9 +847,9 @@
   function screenBackup() {
     var text = JSON.stringify(data, null, 1), q = [], i;
     try { for (i = 0; i < localStorage.length; i++) if (localStorage.key(i).indexOf("appshelf.quarantine.") === 0) q.push(localStorage.key(i)); } catch (e) {}
-    var html = navBar("Backup and Restore", "Settings") + '<p class="footnote">Safari can clear stored data, and iOS 12 cannot save files, so keep a copy of this text somewhere safe (Notes, or an email to yourself). It holds your added apps, lists, reports, the change log and which apps you downloaded. It does not hold the downloaded apps’ own data, such as GAuth keys: back those up inside each app.</p>' +
+    var html = navBar("Backup", "Settings") + '<p class="footnote">Browsers can clear stored data, so keep a copy of this backup somewhere other than this device: ' + (canSaveFiles ? "save it as a file, or copy the text into a note or an email to yourself" : "copy the text into a note or an email to yourself") + '. It holds your added apps, lists, reports, website shortcuts, icon choices, the change log and the list of apps you downloaded. It does not hold each app’s own data, such as Vault accounts; back those up inside each app.</p>' +
       '<div class="group"><label class="field"><span>Your backup</span><textarea id="out" readonly>' + esc(text) + '</textarea></label></div><button class="btn" type="button" id="cp">Copy Backup</button>' +
-      '<a class="btn btn-tinted" download="resole-backup-' + today() + '.json" href="data:application/json;charset=utf-8,' + esc(encodeURIComponent(text)) + '">Save as File</a>' +
+      (canSaveFiles ? '<a class="btn btn-tinted" download="resole-backup-' + today() + '.json" href="data:application/json;charset=utf-8,' + esc(encodeURIComponent(text)) + '">Save as File</a>' : "") +
       '<div class="section-head"><h2>Restore or Merge</h2></div><p class="footnote">Pasting a backup only adds what is missing. Nothing on this device is overwritten or deleted. Downloads are not restored; tap Get again.</p>' +
       '<div class="group"><label class="field"><span>Paste a backup here</span><textarea id="in"></textarea></label></div><button class="btn btn-tinted" type="button" id="prev">Preview</button><div id="pv"></div>';
     if (q.length) html += '<div class="section-head"><h2>Damaged Copies Kept</h2></div>' + q.map(function (k) { return '<p class="mono">' + esc(k) + "</p>"; }).join("");
@@ -852,15 +859,15 @@
       var d; try { d = JSON.parse($("in").value); } catch (e) { return showError("That is not a valid backup: the text is not JSON."); }
       if (!validData(d)) return showError("That is not a Resole backup.");
       var plan = mergePlan(d);
-      $("pv").innerHTML = '<div class="msg ' + (plan.total ? "msg-good" : "msg-warn") + '">Will add ' + plan.apps.length + " apps, " + plan.sources.length + " lists and " + plan.reports.length + " reports. Skipping " + plan.skipped + " already here or duplicate.</div>" + (plan.total ? '<button class="btn" type="button" id="apply">Merge Backup</button>' : "");
+      $("pv").innerHTML = '<div class="msg ' + (plan.total ? "msg-good" : "msg-warn") + '">Will add ' + plan.apps.length + " apps, " + plan.sources.length + " lists, " + plan.reports.length + " reports and " + plan.links.length + " website shortcuts. Skipping " + plan.skipped + " already here or repeated.</div>" + (plan.total ? '<button class="btn" type="button" id="apply">Merge Backup</button>' : "");
       if (plan.total) $("apply").onclick = function () {
-        if (tryChange(function (dd) { var a; for (a = 0; a < plan.apps.length; a++) dd.apps.push(plan.apps[a]); for (a = 0; a < plan.sources.length; a++) dd.sources.push(plan.sources[a]); for (a = 0; a < plan.reports.length; a++) dd.reports.push(plan.reports[a]); },
-          { action: "import", summary: plan.apps.length + " apps, " + plan.sources.length + " lists, " + plan.reports.length + " reports", ids: plan.apps.map(function (x) { return x.id; }) })) { toast("Backup merged"); loadAll(function () {}); location.hash = "#/today"; }
+        if (tryChange(function (dd) { var a; for (a = 0; a < plan.apps.length; a++) dd.apps.push(plan.apps[a]); for (a = 0; a < plan.sources.length; a++) dd.sources.push(plan.sources[a]); for (a = 0; a < plan.reports.length; a++) dd.reports.push(plan.reports[a]); for (a = 0; a < plan.links.length; a++) dd.links.push(plan.links[a]); },
+          { action: "import", summary: plan.apps.length + " apps, " + plan.sources.length + " lists, " + plan.reports.length + " reports, " + plan.links.length + " shortcuts", ids: plan.apps.map(function (x) { return x.id; }) })) { toast("Backup merged"); loadAll(function () {}); location.hash = "#/today"; }
       };
     };
   }
   function mergePlan(d) {
-    var plan = { apps: [], sources: [], reports: [], skipped: 0, total: 0 }, ids = {}, urls = {}, i, all = allApps();
+    var plan = { apps: [], sources: [], reports: [], links: [], skipped: 0, total: 0 }, ids = {}, urls = {}, i, all = allApps();
     for (i = 0; i < data.apps.length; i++) ids[data.apps[i].id] = 1;
     for (i = 0; i < all.length; i++) urls[all[i].key] = 1;
     for (i = 0; i < d.apps.length; i++) { var a = d.apps[i]; if (!a || !a.id || !a.name || !/^https:\/\//i.test(a.url || "") || ids[a.id] || urls[normUrl(a.url)]) { plan.skipped++; continue; } ids[a.id] = 1; urls[normUrl(a.url)] = 1; plan.apps.push(a); }
@@ -868,28 +875,249 @@
     for (i = 0; i < d.sources.length; i++) { var s = d.sources[i]; if (!s || !/^https:\/\//i.test(s.url || "") || su[normUrl(s.url)]) { plan.skipped++; continue; } su[normUrl(s.url)] = 1; plan.sources.push(s); }
     var ri = {}; for (i = 0; i < data.reports.length; i++) ri[data.reports[i].id] = 1;
     for (i = 0; i < d.reports.length; i++) { var r = d.reports[i]; if (!r || !r.id || ri[r.id]) { plan.skipped++; continue; } ri[r.id] = 1; plan.reports.push(r); }
-    plan.total = plan.apps.length + plan.sources.length + plan.reports.length;
+    var li = {}; for (i = 0; i < data.links.length; i++) li[data.links[i].id] = 1;
+    for (i = 0; i < (d.links || []).length; i++) { var l = d.links[i]; if (!resoleValidShortcut(l) || l.deleted || li[l.id]) { plan.skipped++; continue; } li[l.id] = 1; plan.links.push(l); }
+    plan.total = plan.apps.length + plan.sources.length + plan.reports.length + plan.links.length;
     return plan;
+  }
+
+  /* ---------- information rows ---------- */
+  // A value that is long or holds links goes under its label, so the right edge never turns ragged.
+  function irow(k, v, raw) { var stack = raw || String(v).length > 24; return '<div class="cell' + (stack ? " stack" : "") + '"><div class="cell-label">' + esc(k) + '</div><div class="cell-value">' + (raw ? v : esc(v)) + "</div></div>"; }
+  function compatWords(dv, c) {
+    if (dv === "fits") return "Should work. Resole checked the app’s code against this browser; nobody has yet tried it on this device.";
+    if (dv === "probably-fits") return "Should work, though a feature it uses may be missing here.";
+    if (dv === "will-not-run") return "Needs a newer browser than this one.";
+    return c ? "Not rated" : "Not checked yet";
+  }
+  var FEATURE_WORDS = { "navigator.clipboard": "direct clipboard access", "ResizeObserver": "resize tracking", "BroadcastChannel": "messages between windows", "Intl.RelativeTimeFormat": "relative dates", "structuredClone": "data copying", "WeakRef": "memory tracking" };
+  function missingFeatures(c) {
+    var out = [], seen = {}; if (!c || !c.apis) return "";
+    for (var i = 0; i < c.apis.length; i++) if (device.apis[c.apis[i]] === false) { var w = FEATURE_WORDS[c.apis[i]] || "a newer script feature"; if (!seen[w]) { seen[w] = 1; out.push(w); } }
+    if (!out.length) return "";
+    var t = out.join(", "); return t.charAt(0).toUpperCase() + t.slice(1) + ". The app may manage without it.";
+  }
+
+  /* ---------- downloaded apps: names, opening, deleting, home-screen icons ---------- */
+  var CUSTOM = "appshelf-custom";   // cache the service worker serves first: the reader's icons, names and shortcuts
+  var ROOT = location.href.replace(/[#?][\s\S]*$/, "").replace(/[^\/]*$/, "");
+  function appName(id) { var c = data.custom[id], inst = data.installed[id], e = findById(id); return (c && c.name) || (e && e.app.name) || (inst && inst.name) || id; }
+  function appBase(id) { var e = findById(id), inst = data.installed[id]; return e ? e.bundle.path : (inst && inst.path) || "apps/" + id + "/"; }
+  function appEntry(id) { var e = findById(id), inst = data.installed[id]; return (e ? e.bundle.entry : inst && inst.entry) || "index.html"; }
+  function appStart(id) { var en = appEntry(id); return appBase(id) + (en === "index.html" ? "" : en); }
+  function glyphIcon(colour, symbol, large) { return '<div class="icon glyph hue-' + esc(colour) + (large ? " lg" : "") + '">' + resoleIcon(symbol) + "</div>"; }
+  function downloadedIcon(id) {
+    var c = data.custom[id], e = findById(id), inst = data.installed[id];
+    if (c && c.style === "symbol") return glyphIcon(c.colour, c.symbol);
+    if (e) return iconHtml(e);
+    return inst && inst.icon ? '<div class="icon"><img src="' + esc(inst.icon) + '" alt=""></div>' : glyphIcon("grey", "app_fill");
+  }
+  function confirmDelete(id) {
+    var inst = data.installed[id]; if (!inst) return;
+    sheet("Delete " + appName(id) + "? This frees " + size(inst.size) + ". Its own saved data, such as keys, notes or scores, is kept.",
+      [{ label: "Delete Download", destructive: true, run: function () { uninstall(id, "", function () { if (/^#\/customize\//.test(location.hash)) location.hash = "#/downloads"; else rerender(); }); } }]);
+  }
+  function removeOverrides(id) {
+    if (!cachesOk) return Promise.resolve();
+    var base = absolute(appBase(id));
+    return caches.open(CUSTOM).then(function (c) { return c.keys().then(function (keys) { return Promise.all(keys.filter(function (k) { return k.url.indexOf(base) === 0; }).map(function (k) { return c["delete"](k); })); }); })["catch"](function () {});
+  }
+  // Write the reader's name and icon over the downloaded app's start page and manifest, in the custom cache.
+  // The downloaded files themselves are never changed, so their checksums and repair checks still hold.
+  function applyCustom(id) {
+    var cu = data.custom[id], inst = data.installed[id];
+    if (!cachesOk) return Promise.resolve();
+    return removeOverrides(id).then(function () {
+      if (!cu || !inst) return;
+      var base = absolute(appBase(id)), entry = appEntry(id), appCache, html, manUrl, out;
+      return caches.open(cacheName(id, inst.version)).then(function (c) { appCache = c; return c.match(base + entry); }).then(function (res) {
+        if (!res) return null; return res.text();
+      }).then(function (text) {
+        if (text === null || text === undefined) return;
+        html = text;
+        var m = /<link[^>]*rel=["']?manifest["']?[^>]*>/i.exec(html), href = m && /href=["']?([^"' >]+)/i.exec(m[0]);
+        manUrl = href ? new URL(href[1], base + entry).href : null;
+        return (manUrl ? appCache.match(manUrl).then(function (r) { return r ? r.text() : "{}"; }) : Promise.resolve("{}")).then(function (mt) {
+          var man; try { man = JSON.parse(mt) || {}; } catch (e) { man = {}; }
+          var at = manUrl || base + entry, name = cu.name || inst.name || id;
+          if (man.start_url) man.start_url = new URL(man.start_url, at).href; else man.start_url = absolute(appStart(id));
+          if (man.scope) man.scope = new URL(man.scope, at).href;
+          if (man.icons instanceof Array) man.icons = man.icons.map(function (i) { var j = {}; for (var k in i) j[k] = i[k]; if (j.src) j.src = new URL(j.src, at).href; return j; });
+          man.name = name; man.short_name = name;
+          var head = '<meta name="apple-mobile-web-app-title" content="' + esc(name) + '"><link rel="manifest" href="__resole-manifest.webmanifest">', puts = [];
+          html = html.replace(/<meta[^>]*apple-mobile-web-app-title[^>]*>/gi, "").replace(/<link[^>]*rel=["']?manifest["']?[^>]*>/gi, "");
+          return caches.open(CUSTOM).then(function (cc) {
+            out = cc;
+            if (cu.style === "symbol") {
+              var bg = resoleColour(cu.colour), icons = [];
+              [180, 192, 512].forEach(function (n) {
+                var png = resolePaintIcon(cu.symbol, bg, "#ffffff", n); if (!png) return;
+                puts.push(cc.put(base + "__resole-icon-" + n + ".png", new Response(resolePngBytes(png), { headers: { "content-type": "image/png" } })));
+                if (n !== 180) icons.push({ src: base + "__resole-icon-" + n + ".png", sizes: n + "x" + n, type: "image/png", purpose: "any maskable" });
+              });
+              if (icons.length) { man.icons = icons; man.background_color = man.theme_color = bg; head += '<link rel="apple-touch-icon" href="__resole-icon-180.png">'; html = html.replace(/<link[^>]*rel=["']?apple-touch-icon(-precomposed)?["']?[^>]*>/gi, ""); }
+            }
+            html = /<head[^>]*>/i.test(html) ? html.replace(/<head[^>]*>/i, function (h) { return h + head; }) : head + html;
+            var page = function () { return new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } }); };
+            puts.push(cc.put(base + entry, page()));
+            if (entry === "index.html") puts.push(cc.put(base, page()));
+            puts.push(cc.put(base + "__resole-manifest.webmanifest", new Response(JSON.stringify(man), { headers: { "content-type": "application/manifest+json" } })));
+            return Promise.all(puts);
+          });
+        });
+      });
+    })["catch"](function () {});
+  }
+
+  function screenDownloads() {
+    var ids = Object.keys(data.installed).sort(function (x, y) { return appName(x).toLowerCase() < appName(y).toLowerCase() ? -1 : 1; }), html = navBar("Downloaded Apps", "Settings"), used = 0, i;
+    if (!ids.length) html += '<div class="empty">' + resoleIcon("arrow_down_circle") + '<div class="empty-title">No downloads yet</div>Apps you download appear here, ready to open with no connection.</div>';
+    else {
+      html += '<div class="group list">';
+      for (i = 0; i < ids.length; i++) {
+        var id = ids[i], inst = data.installed[id], listed = !!findById(id); used += inst.size || 0;
+        html += '<div class="app-row"><a href="#/customize/' + encodeURIComponent(id) + '">' + downloadedIcon(id) + '</a><a class="meta" href="#/customize/' + encodeURIComponent(id) + '"><div class="name">' + esc(appName(id)) + '</div><div class="sub">' +
+          esc(size(inst.size) + (listed ? ", version " + inst.version : ", no longer listed")) + '</div></a><button class="pill-btn" type="button" data-open="' + esc(id) + '"><span class="pill">OPEN</span></button>' +
+          '<button class="round-x" type="button" data-del="' + esc(id) + '" aria-label="Delete ' + esc(appName(id)) + '">' + resoleIcon("xmark") + "</button></div>";
+      }
+      html += '</div><p class="footnote">' + size(used) + " used on this device. Tap an app to choose the name and icon it shows on your home screen.</p>";
+    }
+    view.innerHTML = html; bindChrome();
+    bindRowButtons();
+  }
+  function bindRowButtons() {
+    var b = view.querySelectorAll("[data-open]"), d = view.querySelectorAll("[data-del]"), i;
+    for (i = 0; i < b.length; i++) b[i].onclick = function () { location.hash = "#/open/" + encodeURIComponent(this.getAttribute("data-open")); };
+    for (i = 0; i < d.length; i++) d[i].onclick = function () { confirmDelete(this.getAttribute("data-del")); };
+  }
+  function screenOpen(id) {
+    if (!data.installed[id]) { location.replace("#/downloads"); return; }
+    $("run-name").textContent = appName(id);
+    $("run-frame").src = appStart(id);
+    $("runner").className = "runner";
+    $("run-done").onclick = function () { if (navDepth > 0) history.back(); else location.hash = "#/downloads"; };
+    $("run-home").onclick = function () { var e = findById(id); location.replace(e ? "#/home/" + encodeURIComponent(e.key) : "#/customize/" + encodeURIComponent(id)); };
+  }
+
+  // The colour and symbol picker shared by home-screen icons and website shortcuts.
+  function pickerHtml(colour, symbol) {
+    var h = '<div class="section-label">Colour</div><div class="group"><div class="swatches" role="radiogroup" aria-label="Colour">', i;
+    for (i = 0; i < RESOLE_COLOURS.length; i++) h += '<label class="swatch"><input type="radio" name="hue" value="' + RESOLE_COLOURS[i][0] + '"' + (RESOLE_COLOURS[i][0] === colour ? " checked" : "") + ' aria-label="' + RESOLE_COLOURS[i][1] + '"><span class="dot hue-' + RESOLE_COLOURS[i][0] + '"></span></label>';
+    h += '</div></div><div class="section-label">Symbol</div><div class="group"><div class="symbols" role="radiogroup" aria-label="Symbol">';
+    for (i = 0; i < RESOLE_SYMBOLS.length; i++) h += '<label class="symbol"><input type="radio" name="sym" value="' + RESOLE_SYMBOLS[i] + '"' + (RESOLE_SYMBOLS[i] === symbol ? " checked" : "") + ' aria-label="' + RESOLE_SYMBOLS[i].replace(/_fill$/, "").replace(/_/g, " ") + '"><span class="tile">' + resoleIcon(RESOLE_SYMBOLS[i]) + "</span></label>";
+    return h + "</div></div>";
+  }
+  function picked(name, fallback) { var r = view.querySelector('input[name="' + name + '"]:checked'); return r ? r.value : fallback; }
+
+  function screenCustomize(id) {
+    var inst = data.installed[id];
+    if (!inst) { view.innerHTML = navBar("Home Screen Icon", "Back") + '<p class="footnote">That app is not downloaded.</p>'; bindChrome(); return; }
+    var e = findById(id), cu = data.custom[id] || {}, own = (e && e.app.name) || inst.name || id, style = cu.style || "own";
+    var symbol = cu.symbol || (e && e.app.symbol) || inst.symbol || "app_fill", colour = cu.colour || "black";
+    view.innerHTML = navBar("Home Screen Icon", "Downloads") +
+      '<div class="preview" id="pv"></div>' +
+      '<div class="group"><label class="field"><span>Name on the home screen</span><input type="text" id="c-name" maxlength="30" value="' + esc(cu.name || "") + '" placeholder="' + esc(own) + '"></label></div>' +
+      '<div class="section-label">Icon</div><div class="group">' +
+      '<div class="toggle"><input type="radio" name="style" id="st-own" value="own"' + (style === "own" ? " checked" : "") + '><label for="st-own">The app’s own icon</label></div>' +
+      '<div class="toggle"><input type="radio" name="style" id="st-sym" value="symbol"' + (style === "symbol" ? " checked" : "") + '><label for="st-sym">A symbol on a colour</label></div></div>' +
+      '<div id="pick">' + pickerHtml(colour, symbol) + "</div>" +
+      '<button class="btn" type="button" id="c-save">Save</button>' + (data.custom[id] ? '<button class="btn btn-tinted" type="button" id="c-reset">Restore the Original</button>' : "") +
+      '<button class="btn btn-tinted" type="button" id="c-open">Open</button><button class="btn btn-destructive" type="button" id="c-del">Delete Download</button>' +
+      '<p class="footnote">The new name and icon appear when you next add the app to your home screen. An icon already there keeps its old look until you remove it and add the app again.</p>';
+    bindChrome();
+    function draw() {
+      var st = picked("style", "own"), nm = $("c-name").value.trim() || own;
+      $("pick").className = st === "symbol" ? "" : "hidden";
+      $("pv").innerHTML = (st === "symbol" ? glyphIcon(picked("hue", colour), picked("sym", symbol), true) : (e ? iconHtml(e, true) : downloadedIcon(id).replace('class="icon', 'class="icon lg'))) + '<div class="preview-name">' + esc(nm) + "</div>";
+    }
+    draw();
+    view.onchange = draw; $("c-name").oninput = draw;
+    $("c-save").onclick = function () {
+      var c = { name: $("c-name").value.trim().slice(0, 30), style: picked("style", "own"), colour: picked("hue", colour), symbol: picked("sym", symbol), at: nowStamp() };
+      if (!c.name && c.style === "own") { if (data.custom[id]) $("c-reset").onclick(); else toast("Nothing to change"); return; }
+      if (c.style === "symbol" && typeof Path2D === "undefined") return showError("This browser cannot draw new icons. The name can still be changed.");
+      if (tryChange(function (d) { d.custom[id] = c; }, { action: "customize", id: id, before: data.custom[id] || null, after: { name: c.name || own, style: c.style, colour: c.colour, symbol: c.symbol } }))
+        applyCustom(id).then(function () { toast("Saved"); screenCustomize(id); });
+    };
+    if ($("c-reset")) $("c-reset").onclick = function () {
+      if (tryChange(function (d) { delete d.custom[id]; }, { action: "customize-reset", id: id, before: data.custom[id], after: { name: own } })) applyCustom(id).then(function () { toast("Original restored"); screenCustomize(id); });
+    };
+    $("c-open").onclick = function () { location.hash = "#/open/" + encodeURIComponent(id); };
+    $("c-del").onclick = function () { confirmDelete(id); };
+  }
+
+  /* ---------- website shortcuts ---------- */
+  function linkHost(u) { return u.replace(/^https?:\/\//i, "").replace(/[\/?#][\s\S]*$/, ""); }
+  function adviceForBlocking() {
+    if (device.ios) return "To block advertising and trackers on iPhone and iPad, install a content blocker for Safari from the App Store and turn it on under Settings, then Safari, then Extensions or Content Blockers.";
+    if (device.android) return "To block advertising and trackers on Android, use a browser that blocks them, such as Brave, or Firefox with the uBlock Origin add-on.";
+    return "To block advertising and trackers on a computer, use a browser that blocks them, such as Brave, or Firefox with the uBlock Origin add-on.";
+  }
+  function screenLinks() {
+    var html = navBar("Website Shortcuts", "Settings"), i, live = data.links.filter(function (l) { return !l.deleted; });
+    if (!live.length) html += '<div class="empty">' + resoleIcon("globe") + '<div class="empty-title">No shortcuts yet</div>Give any website its own name and icon on your home screen.</div>';
+    else {
+      html += '<div class="group list">';
+      for (i = 0; i < live.length; i++) { var l = live[i];
+        html += '<div class="app-row"><a href="#/link/' + encodeURIComponent(l.id) + '">' + glyphIcon(l.colour, l.symbol) + '</a><a class="meta" href="#/link/' + encodeURIComponent(l.id) + '"><div class="name">' + esc(l.name) + '</div><div class="sub">' + esc(linkHost(l.url)) + "</div></a>" +
+          '<a class="pill-btn" href="' + esc(resoleShortcutPath(l)) + '" target="_blank" rel="noopener"><span class="pill">OPEN</span></a>' +
+          '<button class="round-x" type="button" data-unlink="' + esc(l.id) + '" aria-label="Delete ' + esc(l.name) + '">' + resoleIcon("xmark") + "</button></div>"; }
+      html += "</div>";
+    }
+    html += '<a class="btn" href="#/link/new">' + resoleIcon("plus") + "Add a Website</a>" +
+      '<p class="footnote">Open a shortcut, then add it to your home screen from the browser. From then on its icon goes straight to the website. Shortcuts are kept on this device and in your backup.</p>' +
+      '<p class="footnote">A shortcut opens the website in your browser, so the website shows whatever advertising and trackers it carries there. Resole cannot block them, because only a browser can. ' + adviceForBlocking() + "</p>";
+    view.innerHTML = html; bindChrome();
+    var d = view.querySelectorAll("[data-unlink]");
+    for (i = 0; i < d.length; i++) d[i].onclick = function () { deleteLink(this.getAttribute("data-unlink")); };
+  }
+  function findLink(id) { for (var i = 0; i < data.links.length; i++) if (data.links[i].id === id && !data.links[i].deleted) return data.links[i]; return null; }
+  function deleteLink(id) {
+    var l = findLink(id); if (!l) return;
+    sheet("Delete the shortcut to " + l.name + "? An icon already on your home screen stops working.", [{ label: "Delete Shortcut", destructive: true, run: function () {
+      if (tryChange(function (d) { for (var k = 0; k < d.links.length; k++) if (d.links[k].id === id) { d.links[k].deleted = true; d.links[k].deletedAt = nowStamp(); } }, { action: "link-delete", id: id, before: l }))
+        resoleDeleteShortcut(id, ROOT).then(function () { toast("Shortcut deleted"); location.hash = "#/links"; screenLinks(); });
+    } }]);
+  }
+  function screenLinkEdit(id) {
+    var l = id === "new" ? null : findLink(id);
+    if (id !== "new" && !l) { view.innerHTML = navBar("Shortcut", "Back") + '<p class="footnote">That shortcut is not on this device.</p>'; bindChrome(); return; }
+    var colour = l ? l.colour : "black", symbol = l ? l.symbol : "globe";
+    view.innerHTML = navBar(l ? "Edit Shortcut" : "Add a Website", "Shortcuts") + '<div class="preview" id="pv"></div>' +
+      '<div class="group"><label class="field"><span>Website address</span><input type="url" id="l-url" value="' + esc(l ? l.url : "") + '" autocapitalize="none" autocorrect="off" placeholder="https://"></label>' +
+      '<label class="field"><span>Name on the home screen</span><input type="text" id="l-name" maxlength="30" value="' + esc(l ? l.name : "") + '"></label></div>' +
+      pickerHtml(colour, symbol) + '<button class="btn" type="button" id="l-save">' + (l ? "Save Changes" : "Add Shortcut") + "</button>" + (l ? '<button class="btn btn-destructive" type="button" id="l-del">Delete Shortcut</button>' : "");
+    bindChrome();
+    function draw() { var u = $("l-url").value.trim(); $("pv").innerHTML = glyphIcon(picked("hue", colour), picked("sym", symbol), true) + '<div class="preview-name">' + esc($("l-name").value.trim() || (u ? linkHost(u) : "Website")) + "</div>"; }
+    draw(); view.onchange = draw; $("l-name").oninput = draw; $("l-url").oninput = draw;
+    $("l-save").onclick = function () {
+      var u = $("l-url").value.trim(); if (u && !/^[a-z]+:/i.test(u)) u = "https://" + u;
+      if (!/^https?:\/\/[^\s"<>]+\.[^\s"<>]+$/i.test(u)) return showError("Enter the website’s full address, such as https://example.com.");
+      var link = { id: l ? l.id : "l" + Date.now().toString(36), url: u, name: ($("l-name").value.trim() || linkHost(u)).slice(0, 30), colour: picked("hue", colour), symbol: picked("sym", symbol), added: l ? l.added : nowStamp() };
+      if (!tryChange(function (d) { var k; for (k = 0; k < d.links.length; k++) if (d.links[k].id === link.id) { d.links[k] = link; return; } d.links.push(link); }, { action: l ? "link-edit" : "link-add", id: link.id, before: l, after: link })) return;
+      resoleWriteShortcut(link, ROOT).then(function () { toast(l ? "Shortcut saved" : "Shortcut added. Open it to put it on your home screen."); location.hash = "#/links"; });
+    };
+    if ($("l-del")) $("l-del").onclick = function () { deleteLink(l.id); };
   }
 
   /* ---------- routing: Back buttons and the device back gesture both use history ---------- */
   var TABS = { today: 1, games: 1, apps: 1, updates: 1, search: 1 };
   function route() {
     var h = location.hash.replace(/^#\/?/, ""), parts = h.split("/"), arg = decodeURIComponent(parts.slice(1).join("/"));
-    if (parts[0] !== "run") closeRunner();
+    if (parts[0] !== "run" && parts[0] !== "open") closeRunner();
     closeSheet();
     // navStack holds the pages opened from the current tab, so Back never leaves Resole,
     // pages slide the right way, and a page returned to opens where it was left.
     var key = h || "today", dir = "";
-    if (lastKey !== null && parts[0] !== "run") scrollMem[lastKey] = window.pageYOffset || 0;
+    if (lastKey !== null && parts[0] !== "run" && parts[0] !== "open") scrollMem[lastKey] = window.pageYOffset || 0;
     if (navStack.length > 1 && navStack[navStack.length - 2] === key) { navStack.pop(); dir = "go-back"; }
     else if (TABS[parts[0]] || !parts[0]) navStack = [key];
     else if (navStack[navStack.length - 1] !== key) { if (!firstRoute) navStack.push(key); dir = firstRoute ? "" : "go-forward"; }
     navDepth = navStack.length - 1; firstRoute = false; lastKey = key;
-    view.className = "page with-tabbar";
+    view.className = "page with-tabbar"; view.onchange = null;
     if (dir) { void view.offsetWidth; view.className += " " + dir; }
     renderRoute(parts, arg);
-    if (parts[0] !== "run") window.scrollTo(0, dir === "go-forward" ? 0 : scrollMem[key] || 0);
+    if (parts[0] !== "run" && parts[0] !== "open") window.scrollTo(0, dir === "go-forward" ? 0 : scrollMem[key] || 0);
     onScroll();
   }
   var navStack = [], scrollMem = {}, lastKey = null;
@@ -917,6 +1145,11 @@
       case "backup": return screenBackup();
       case "log": return screenLog();
       case "removed": return screenRemoved();
+      case "downloads": return screenDownloads();
+      case "open": return screenOpen(arg);
+      case "customize": return screenCustomize(arg);
+      case "links": return screenLinks();
+      case "link": return screenLinkEdit(arg);
       default: return screenToday();
     }
   }
@@ -932,6 +1165,7 @@
   window.addEventListener("storage", function (ev) { if (ev.key === KEY && ev.newValue !== loadedRaw) toast("Resole changed in another window. Reload before making changes."); });
 
   load();
+  setTab(currentTab);
   route();
   verifyDownloads(function () { loadAll(function () { rerender(); updateBadge(); }); });
   // Offline copy of the store. Browsers allow service workers only on https (or localhost).

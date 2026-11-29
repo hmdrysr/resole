@@ -1,0 +1,22 @@
+// Takes the pictures in docs/images used by the README, from the built store. Run: node tools/readme-images.mjs
+import { chromium } from "playwright";
+import http from "node:http"; import { readFile } from "node:fs/promises"; import path from "node:path"; import { fileURLToPath } from "node:url";
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const types = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".png": "image/png", ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json" };
+const srv = http.createServer(async (q, r) => { let p = decodeURIComponent(q.url.split("?")[0]); if (p.endsWith("/")) p += "index.html"; try { const b = await readFile(path.join(ROOT, p)); r.writeHead(200, { "content-type": types[path.extname(p)] || "application/octet-stream" }); r.end(b); } catch { r.writeHead(404); r.end(); } }).listen(8799);
+const BASE = "http://localhost:8799/", out = (n) => path.join(ROOT, "docs/images", n + ".png");
+const bundles = JSON.parse(await readFile(path.join(ROOT, "tools/bundles.json"), "utf8"));
+const seed = JSON.parse(bundles.find((b) => b.id === "vault").shotStorage["vault.data.v1"]);
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 375, height: 667 }, deviceScaleFactor: 2, serviceWorkers: "block" });
+const p = await ctx.newPage();
+await p.goto(BASE); await p.waitForSelector(".card"); await p.evaluate(() => localStorage.setItem("appshelf.ui.hideInstall", "1")); await p.reload(); await p.waitForSelector(".card"); await p.waitForTimeout(800);
+await p.screenshot({ path: out("today") });
+await p.evaluate(() => { location.hash = document.querySelector(".card > a").getAttribute("href"); }); await p.waitForSelector(".hero"); await p.waitForTimeout(600); await p.screenshot({ path: out("app") });
+await p.evaluate(() => { location.hash = "#/settings"; }); await p.waitForTimeout(600); await p.screenshot({ path: out("settings") });
+await p.evaluate(() => { location.hash = "#/link/new"; }); await p.waitForSelector("#l-url"); await p.fill("#l-url", "https://example.org/"); await p.fill("#l-name", "News"); await p.click("label.swatch:nth-child(2)"); await p.click("label.symbol:nth-child(22)"); await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(500); await p.screenshot({ path: out("shortcut") });
+await p.evaluate(() => { location.hash = "#/updates"; }); await p.waitForTimeout(600); await p.screenshot({ path: out("updates") });
+await p.goto(BASE + "apps/vault/"); await p.evaluate((s) => localStorage.setItem("vault.data.v1", s), JSON.stringify(seed)); await p.reload(); await p.waitForSelector(".acct"); await p.waitForTimeout(600); await p.screenshot({ path: out("vault") });
+const wide = await (await b.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: "block" })).newPage();
+await wide.goto(BASE); await wide.waitForSelector(".card"); await wide.evaluate(() => localStorage.setItem("appshelf.ui.hideInstall", "1")); await wide.reload(); await wide.waitForSelector(".card"); await wide.waitForTimeout(800); await wide.screenshot({ path: out("desktop") });
+await b.close(); srv.close(); console.log("docs/images written");

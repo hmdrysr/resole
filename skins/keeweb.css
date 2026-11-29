@@ -1,0 +1,10 @@
+/* KeeWeb: its own themes are built on colour variables, so the skin sets those to Resole's palette.
+   KeeWeb's Light and Dark themes take Resole's light and dark palettes; its other themes are left as they are. */
+.th-light { --background-color: #f2f2f7; --secondary-background-color: #ffffff; --intermediate-background-color: #e5e5ea;
+  --text-color: #000000; --medium-color: #6e6e73; --muted-color: #c7c7cc; --text-semi-muted-color: #3a3a3c; --base-border-color: #c6c6c8; --light-border-color: #d1d1d6;
+  --action-color: #0066cc; --selected-item-color: #0066cc; --selected-item-text-color: #ffffff; --error-color: #d70015; --green-color: #1a7f37; --orange-color: #b54708; }
+.th-dark { --background-color: #000000; --secondary-background-color: #1c1c1e; --intermediate-background-color: #2c2c2e;
+  --text-color: #ffffff; --medium-color: #98989f; --muted-color: #3a3a3c; --text-semi-muted-color: #e5e5ea; --base-border-color: #38383a; --light-border-color: #2c2c2e;
+  --action-color: #0a84ff; --selected-item-color: #0a84ff; --selected-item-text-color: #ffffff; --error-color: #ff6961; --green-color: #30d158; --orange-color: #ff9f0a; }
+button, .btn, input[type=text], input[type=password], input[type=search], select { border-radius: 10px !important; }
+button, .btn { min-height: 44px; }

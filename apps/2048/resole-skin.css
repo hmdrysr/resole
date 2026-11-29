@@ -1,0 +1,20 @@
+/* Resole skin: common part. Added by Resole to apps it packages, so that each one shares Resole's type,
+   colours and touch behaviour. It only restyles; it removes no feature. Colours follow Resole UI (ui/resole.css). */
+html, body, button, input, select, textarea { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+
+/* 2048: Resole's light and dark backgrounds, type and buttons. The tile colours are the game's own and are kept. */
+html, body { background: #f2f2f7 !important; color: #000000 !important; }
+.heading .title { font-weight: 800; color: #000000 !important; }
+.score-container, .best-container { border-radius: 10px !important; background: #1c1c1e !important; }
+.restart-button, .retry-button, .keep-playing-button { min-height: 44px; border-radius: 12px !important; background: #0066cc !important; color: #ffffff !important; }
+.game-container { border-radius: 14px !important; }
+.game-intro, .game-explanation, .game-explanation strong { color: #3a3a3c !important; }
+hr, .app-notice, .sharing { display: none !important; }
+@media (prefers-color-scheme: dark) {
+  html, body { background: #000000 !important; color: #ffffff !important; }
+  .heading .title { color: #ffffff !important; }
+  .score-container, .best-container { background: #2c2c2e !important; }
+  .restart-button, .retry-button, .keep-playing-button { background: #0a84ff !important; }
+  .game-intro, .game-explanation, .game-explanation strong { color: #e5e5ea !important; }
+}

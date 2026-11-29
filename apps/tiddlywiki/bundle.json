@@ -1,10 +1,10 @@
 {
  "id": "tiddlywiki",
- "version": "9b07095",
+ "version": "9b07095-rf088d",
  "repo": "https://github.com/Jermolene/jermolene.github.io",
  "ref": "9b07095477be0744d98098371f05727ba80ffbe8",
  "entry": "empty.html",
- "size": 2556384,
+ "size": 2577736,
  "files": [
   {
    "path": "LICENCES/TIDDLYWIKI-LICENSE.txt",
@@ -13,18 +13,43 @@
   },
   {
    "path": "RESOLE-NOTICE.txt",
-   "size": 500,
-   "sha256": "1de0b7d1105fd50fc06ad202191b591d57700eaa3080839b42c7f0795b6bd4f9"
+   "size": 790,
+   "sha256": "ef2e460cc7112fdfc118605f2c8adf5cf28dc8b40dd91eddf9d6098175d97abf"
   },
   {
    "path": "THIRD-PARTY-NOTICES.txt",
-   "size": 1937,
-   "sha256": "81150bcfe4a6f70ae5021189fe70dd90b4833c8bb4f69bfe3e7796a117827b15"
+   "size": 3345,
+   "sha256": "cc118bcb9931d65bddbcd4dc8dd316ff18d104e1c7e2b0ae499475dd2fa13c8e"
   },
   {
    "path": "empty.html",
-   "size": 2552335,
-   "sha256": "f161e81d0b25d6902ab259a5a8797c7a2a9abce3dc2d57e63d7a078100084028"
+   "size": 2552484,
+   "sha256": "5be27b6ef0a2b9305143570580ab0433b8060eddc28a1784798bb6acec238b8b"
+  },
+  {
+   "path": "resole-icon-180.png",
+   "size": 2867,
+   "sha256": "6d42ba83778f8a2479ebd60cd1c19d61ec9ece5388ef513b2d41ccb47816b526"
+  },
+  {
+   "path": "resole-icon-192.png",
+   "size": 3169,
+   "sha256": "649cef68feb8e536c78a8690b13dfa14bfc67fb805545754e23a5011743df9d6"
+  },
+  {
+   "path": "resole-icon-512.png",
+   "size": 11406,
+   "sha256": "141932e03b98679a11113ca6942f2ff25d427b58449382670f0964f7871568fc"
+  },
+  {
+   "path": "resole-skin.css",
+   "size": 1642,
+   "sha256": "a875319e083fce841588b8d6209a7c053a89844de48d165864f924c96262dc7b"
+  },
+  {
+   "path": "resole.webmanifest",
+   "size": 421,
+   "sha256": "1a2747395d5f39c63396d29611f118d453873e19ec57e7f9286c922be72b217d"
   }
  ]
 }

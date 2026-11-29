@@ -1,0 +1,9 @@
+/* Resole skin: common part. Added by Resole to apps it packages, so that each one shares Resole's type,
+   colours and touch behaviour. It only restyles; it removes no feature. Colours follow Resole UI (ui/resole.css). */
+html, body, button, input, select, textarea { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+
+/* Hextris: Resole's type and buttons; the buttons that post to Facebook and Twitter are hidden,
+   because Resole's apps send nothing to other sites. The game board is drawn by the game itself and keeps its colours. */
+.rrssb-buttons, #Share-button, .rrssb-facebook, .rrssb-twitter, .rrssb-vk { display: none !important; }
+button, .popup { border-radius: 12px; }

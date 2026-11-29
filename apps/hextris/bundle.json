@@ -1,10 +1,10 @@
 {
  "id": "hextris",
- "version": "3f4847d-p7",
+ "version": "3f4847d-rb96f1",
  "repo": "https://github.com/hextris/hextris",
  "ref": "3f4847dc8fd7dab3d1c87e6324b9159d92fbd396",
  "entry": "index.html",
- "size": 1371176,
+ "size": 1393625,
  "files": [
   {
    "path": "LICENCES/Apache-2.0.txt",
@@ -28,13 +28,13 @@
   },
   {
    "path": "RESOLE-NOTICE.txt",
-   "size": 1301,
-   "sha256": "2de9e0097c720d8f26f7fd6c905327013c510ee421df2039156008af039eb7ab"
+   "size": 1596,
+   "sha256": "bc70fd99b4cc763e8e4c31b726e41b2e2fbef810b4b38cb3bb8bcec0969d221f"
   },
   {
    "path": "THIRD-PARTY-NOTICES.txt",
-   "size": 8915,
-   "sha256": "3faab5c321756ee657a49017dc9118f959d6347bb1a4ca752903ca625e7fc239"
+   "size": 10323,
+   "sha256": "33232a3684a4f39658d26b87f5793b57ba4a3332365f5fa8fe360ce2969cbeed"
   },
   {
    "path": "a.js",
@@ -173,8 +173,8 @@
   },
   {
    "path": "index.html",
-   "size": 10798,
-   "sha256": "8cb22111c36ad12992d273040e62f2d6846ceed56e62766ad972301d0ed6d292"
+   "size": 10394,
+   "sha256": "b271ffece31ddbcea40c06acc2684c703833e380874b38063913592e014a29a2"
   },
   {
    "path": "js/Block.js",
@@ -250,6 +250,31 @@
    "path": "manifest.webmanifest",
    "size": 1642,
    "sha256": "f3b0fbfa0db1d738aa01c5aea97d1ee1d86dc30449cf1eba25f2f45b49c79de2"
+  },
+  {
+   "path": "resole-icon-180.png",
+   "size": 3248,
+   "sha256": "c3de13b4bd3f56777259e54b37ce5fb6eb5781aad636acda95c15d814339a7d6"
+  },
+  {
+   "path": "resole-icon-192.png",
+   "size": 3526,
+   "sha256": "2ae4fb73e7e25840f00ea91e4390b9e684e1de3e02af4f8d25f7aea0072fe1a1"
+  },
+  {
+   "path": "resole-icon-512.png",
+   "size": 13037,
+   "sha256": "6089c379f814880f6ffe11bf1448070424c3f768223a537882844f809d181856"
+  },
+  {
+   "path": "resole-skin.css",
+   "size": 835,
+   "sha256": "57abcb15b9aa1b4706a081062531842de4ff28446910b56ffe7dab6664b0d85f"
+  },
+  {
+   "path": "resole.webmanifest",
+   "size": 504,
+   "sha256": "85fc79f72b356b70be10924ec3c889b12104fa0b1c3c27ff5e3aeac1eb827448"
   },
   {
    "path": "style/fa/css/font-awesome.css",
