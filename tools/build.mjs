@@ -1,0 +1,200 @@
+#!/usr/bin/env node
+// Builds the downloadable app bundles, screenshots and offline file list.
+//
+//   node tools/build.mjs                       clone each app at its pinned commit
+//   node tools/build.mjs --src gauth=../gauth  use a local checkout (must be at the pinned commit)
+//   node tools/build.mjs --no-shots            skip screenshots (keeps existing ones)
+//
+// Steps, per app in tools/bundles.json:
+//   1. copy the app's files at the pinned commit into apps/<id>/
+//   2. apply the listed patches; each must match exactly once or the build stops
+//   3. write APP-SHELF-NOTICE.txt (source, commit, licence, every modification)
+//   4. write apps/<id>/bundle.json: every file with its size and SHA-256, which the
+//      store uses to download and verify the app
+//   5. run tools/check.mjs on the bundled files and record the result in catalogue.json
+// Then: screenshots into media/<id>/, precache.json, and a new version stamp in sw.js.
+// Everything is built in a temporary folder and swapped in only when every step passed.
+
+import { readFile, writeFile, mkdir, readdir, stat, copyFile, rm, rename, cp } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import path from "node:path";
+import os from "node:os";
+import { fileURLToPath } from "node:url";
+import { checkApp } from "./check.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const args = process.argv.slice(2);
+const srcOverride = {};
+for (let i = 0; i < args.length; i++) if (args[i] === "--src") { const [id, dir] = args[++i].split("="); srcOverride[id] = path.resolve(dir); }
+const noShots = args.includes("--no-shots");
+
+const sha256 = (buf) => createHash("sha256").update(buf).digest("hex");
+async function walk(dir, base = dir) {
+  const out = [];
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    if (e.name.startsWith(".")) continue; // repository housekeeping (.git, .github, .gitignore) is not part of the app
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...(await walk(full, base))); else out.push(path.relative(base, full).split(path.sep).join("/"));
+  }
+  return out.sort();
+}
+function checkout(b) {
+  if (srcOverride[b.id]) {
+    const head = execFileSync("git", ["-C", srcOverride[b.id], "rev-parse", "HEAD"]).toString().trim();
+    if (head !== b.ref) throw new Error(`${b.id}: local checkout is at ${head}, expected pinned commit ${b.ref}`);
+    return srcOverride[b.id];
+  }
+  const dir = path.join(os.tmpdir(), "appshelf-src-" + b.id + "-" + b.ref.slice(0, 7));
+  execFileSync("rm", ["-rf", dir]);
+  execFileSync("git", ["init", "-q", dir]);
+  execFileSync("git", ["-C", dir, "fetch", "-q", "--depth", "1", b.repo + ".git", b.ref]);
+  execFileSync("git", ["-C", dir, "checkout", "-q", "FETCH_HEAD"]);
+  return dir;
+}
+
+const BUILD_DATE = new Date().toLocaleDateString("en-CA");
+const MIT_BODY = await readFile(path.join(ROOT, "licences/MIT-body.txt"), "utf8");
+const BSD_BODY = await readFile(path.join(ROOT, "licences/BSD-3-Clause-body.txt"), "utf8");
+// Per-app notice: every component, its copyright line and licence. MIT and BSD texts are
+// written out in full with the copyright line; longer licences are included as files.
+async function componentNotices(name, b) {
+  const parts = [`Third-party notices for ${name} as distributed by App Shelf`, `Source: ${b.repo} at commit ${b.ref}`, ""];
+  for (const c of b.components || []) {
+    parts.push("=".repeat(70), `${c.name}`, `Files: ${c.files}`, `Licence: ${c.licence}`, `${c.copyright}`);
+    if (c.note) parts.push(c.note);
+    parts.push("");
+    if (c.licence === "MIT") parts.push(c.copyright, "", MIT_BODY);
+    else if (c.licence === "BSD-3-Clause") parts.push(c.copyright, "All rights reserved.", "", BSD_BODY);
+    else parts.push("The full licence text is in the LICENCES folder.");
+    parts.push("");
+  }
+  return parts.join("\n");
+}
+const bundles = JSON.parse(await readFile(path.join(ROOT, "tools/bundles.json"), "utf8"));
+const catPath = path.join(ROOT, "catalogue.json");
+const cat = JSON.parse(await readFile(catPath, "utf8"));
+const work = path.join(ROOT, ".build-tmp");
+await rm(work, { recursive: true, force: true });
+await mkdir(path.join(work, "apps"), { recursive: true });
+await mkdir(path.join(work, "media"), { recursive: true });
+// Keep screenshots from earlier builds when --no-shots is used.
+try { await cp(path.join(ROOT, "media"), path.join(work, "media"), { recursive: true }); } catch {}
+
+for (const b of bundles) {
+  const entry = cat.apps.find((a) => a.id === b.id);
+  if (!entry) throw new Error(`${b.id}: no matching entry in catalogue.json`);
+  const src = checkout(b);
+  const out = path.join(work, "apps", b.id);
+  const files = (b.only || (await walk(src))).filter((f) => !b.exclude.some((x) => f === x || f.startsWith(x)));
+  for (const f of files) { await mkdir(path.dirname(path.join(out, f)), { recursive: true }); await copyFile(path.join(src, f), path.join(out, f)); }
+
+  for (const p of b.patches) {
+    const file = path.join(out, p.file);
+    const text = await readFile(file, "utf8");
+    const matches = text.match(new RegExp(p.find, "g")) || [];
+    if (matches.length !== 1) throw new Error(`${b.id}: patch "${p.why}" matched ${matches.length} times in ${p.file}, expected exactly once`);
+    await writeFile(file, text.replace(new RegExp(p.find), ""));
+  }
+  for (const af of b.addFiles || []) { await mkdir(path.dirname(path.join(out, af.to)), { recursive: true }); await copyFile(path.join(ROOT, af.from), path.join(out, af.to)); }
+  await writeFile(path.join(out, "THIRD-PARTY-NOTICES.txt"), await componentNotices(entry.name, b));
+  const notice = [
+    `${entry.name}, as packaged by App Shelf`,
+    ``,
+    `Source: ${b.repo}`,
+    `Commit: ${b.ref}`,
+    `Licence: ${entry.licence}${b.licenceFile ? ` (full text in ${b.licenceFile})` : " (see the source repository)"}`,
+    ``,
+    `Copyright and licence details for every part: THIRD-PARTY-NOTICES.txt and the LICENCES folder.`,
+    ``,
+    b.patches.length ? `Modified by App Shelf on ${BUILD_DATE}. Changes (everything else is unchanged):` : `No changes were made to the original files.`,
+    ...b.patches.map((p) => `- ${p.file}: ${p.why}`),
+    ``, `Files left out of this copy: ${b.only ? "everything except " + b.only.join(", ") : ["repository housekeeping files (names starting with a dot)"].concat(b.exclude).join(", ")}.`,
+    ...((b.addFiles || []).length ? [``, `Files added by App Shelf: THIRD-PARTY-NOTICES.txt, this notice, bundle.json, ${(b.addFiles || []).map((a) => a.to).join(", ")}.`] : [``, `Files added by App Shelf: THIRD-PARTY-NOTICES.txt, this notice, bundle.json.`]),
+    ``,
+  ].join("\n");
+  await writeFile(path.join(out, "APP-SHELF-NOTICE.txt"), notice);
+
+  const list = [];
+  let total = 0;
+  for (const f of await walk(out)) {
+    const buf = await readFile(path.join(out, f));
+    list.push({ path: f, size: buf.length, sha256: sha256(buf) });
+    total += buf.length;
+  }
+  const version = b.ref.slice(0, 7) + (b.patches.length ? "-p" + b.patches.length : "");
+  await writeFile(path.join(out, "bundle.json"), JSON.stringify({ id: b.id, version, repo: b.repo, ref: b.ref, entry: b.entry, size: total, files: list }, null, 1) + "\n");
+
+  if (b.icon) { await mkdir(path.join(work, "media", b.id), { recursive: true }); await copyFile(path.join(src, b.icon), path.join(work, "media", b.id, "icon.png")); }
+
+  const r = await checkApp(path.join(out, b.entry));
+  entry.check = { date: r.checked, via: "bundled files that App Shelf downloads", verdict: r.verdict, summary: r.summary, offline: "downloaded by App Shelf", manifest: r.manifest, appleIcon: r.appleIcon, warnings: r.warnings };
+  entry.bundle = { path: "apps/" + b.id + "/", entry: b.entry, version, size: total, files: list.length, modified: b.patches.map((p) => p.why) };
+  entry.icon = b.icon ? "media/" + b.id + "/icon.png" : "";
+  console.log(b.id.padEnd(12), version.padEnd(12), String(Math.round(total / 1024)).padStart(6) + " KB", r.verdict);
+}
+
+// Screenshots: open each bundle in Chromium at an iPhone 5s screen size.
+if (!noShots) {
+  const http = await import("node:http");
+  const { chromium } = await import("playwright");
+  const server = http.createServer(async (req, res) => {
+    // Same content types GitHub Pages sends, so images such as SVG render as they will for users.
+    const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".json": "application/json", ".woff": "font/woff", ".otf": "font/otf", ".ttf": "font/ttf" };
+    try { const p = decodeURIComponent(req.url.split("?")[0]); const f = path.join(work, p.endsWith("/") ? p + "index.html" : p); res.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream" }); res.end(await readFile(f)); }
+    catch { res.writeHead(404); res.end(); }
+  }).listen(8799);
+  const browser = await chromium.launch();
+  for (const b of bundles) {
+    const page = await browser.newPage({ viewport: { width: 320, height: 568 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+    await page.route(/^https?:\/\/(?!localhost:8799)/, (r) => r.abort()); // the shot must not depend on the network
+    await page.goto(`http://localhost:8799/apps/${b.id}/${b.entry}`, { waitUntil: "load" }).catch(() => {});
+    await page.waitForTimeout(2500);
+    await mkdir(path.join(work, "media", b.id), { recursive: true });
+    await page.screenshot({ path: path.join(work, "media", b.id, "shot-1.jpg"), type: "jpeg", quality: 70 });
+    await page.close();
+  }
+  await browser.close(); server.close();
+}
+for (const a of cat.apps) {
+  if (!a.bundle) continue;
+  try { await stat(path.join(work, "media", a.id, "shot-1.jpg")); a.screenshots = ["media/" + a.id + "/shot-1.jpg"]; } catch { a.screenshots = []; }
+}
+
+// Offline file list for the store itself: the page, the list, icons and screenshots.
+const shell = ["./", "index.html", "manifest.webmanifest", "catalogue.json", "LICENSE", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
+const media = (await walk(path.join(work, "media"))).map((f) => "media/" + f);
+const precache = shell.concat(media);
+cat.updated = new Date().toLocaleDateString("en-CA");
+
+// Repository-wide notice, generated from the same data so it cannot drift from the bundles.
+const md = ["# Third-party notices", "", "App Shelf's own code is under the MIT licence (see LICENSE). The apps in `apps/` are the work of their authors and keep their own licences, listed below. Each app folder also holds `APP-SHELF-NOTICE.txt` (source, commit, every change made), `THIRD-PARTY-NOTICES.txt` and a `LICENCES` folder with the full licence texts.", "",
+  "Screenshots in `media/` were taken by App Shelf's build script from these apps and are distributed under each app's licence. Icons in `media/` are the apps' own icons, taken from their source repositories.", ""];
+for (const b of bundles) {
+  const e = cat.apps.find((a) => a.id === b.id);
+  md.push(`## ${e.name}`, "", `- Source: ${b.repo} (commit \`${b.ref}\`)`, `- Modified by App Shelf: ${b.patches.length ? "yes, " + BUILD_DATE + ": " + b.patches.map((p) => p.why).join("; ") : "no"}`, "", "| Component | Licence | Copyright |", "|---|---|---|");
+  for (const c of b.components || []) md.push(`| ${c.name} | ${c.licence} | ${c.copyright.replace(/\|/g, "/")} |`);
+  md.push("");
+}
+md.push("## Tools used to build and test (not distributed in the app)", "", "- acorn (MIT), used by the compatibility checker", "- Playwright (Apache-2.0), used for screenshots and tests", "");
+await writeFile(path.join(ROOT, "THIRD-PARTY-NOTICES.md"), md.join("\n"));
+
+// Swap in: write the new catalogue and folders only after every step succeeded.
+const catText = JSON.stringify(cat, null, 2) + "\n";
+JSON.parse(catText);
+await rm(path.join(ROOT, "apps.old"), { recursive: true, force: true });
+await rm(path.join(ROOT, "media.old"), { recursive: true, force: true });
+for (const d of ["apps", "media"]) { try { await rename(path.join(ROOT, d), path.join(ROOT, d + ".old")); } catch {} await rename(path.join(work, d), path.join(ROOT, d)); }
+await writeFile(catPath + ".tmp", catText); await rename(catPath + ".tmp", catPath);
+await writeFile(path.join(ROOT, "precache.json"), JSON.stringify(precache, null, 1) + "\n");
+
+// New version stamp so phones pick up the new store files.
+const h = createHash("sha256");
+for (const f of precache.filter((x) => x !== "./")) h.update(f).update(await readFile(path.join(ROOT, f)));
+h.update(await readFile(path.join(ROOT, "sw.js"), "utf8").then((t) => t.replace(/var VERSION = "[^"]*";/, "")));
+const sw = await readFile(path.join(ROOT, "sw.js"), "utf8");
+await writeFile(path.join(ROOT, "sw.js"), sw.replace(/var VERSION = "[^"]*";/, `var VERSION = "appshelf-${h.digest("hex").slice(0, 12)}";`));
+await rm(path.join(ROOT, "apps.old"), { recursive: true, force: true });
+await rm(path.join(ROOT, "media.old"), { recursive: true, force: true });
+await rm(work, { recursive: true, force: true });
+console.log("Built", bundles.length, "apps;", precache.length, "store files cached for offline use.");

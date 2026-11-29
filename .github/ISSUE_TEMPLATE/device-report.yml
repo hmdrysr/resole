@@ -1,0 +1,27 @@
+name: Device report
+description: Say whether an app worked on your phone.
+title: "Device report: "
+labels: ["device report"]
+body:
+  - type: input
+    id: app
+    attributes: { label: App, placeholder: GAuth }
+    validations: { required: true }
+  - type: input
+    id: device
+    attributes: { label: Phone model, placeholder: iPhone 5s }
+    validations: { required: true }
+  - type: input
+    id: ios
+    attributes: { label: iOS version, description: "Settings, General, About", placeholder: "12.5.8" }
+    validations: { required: true }
+  - type: dropdown
+    id: result
+    attributes: { label: Result, options: ["Works", "Partly works", "Does not work"] }
+    validations: { required: true }
+  - type: dropdown
+    id: how
+    attributes: { label: "How did you open it?", options: ["Downloaded, opened inside App Shelf", "Downloaded, opened from its own home-screen icon", "Online"] }
+  - type: textarea
+    id: note
+    attributes: { label: What worked or failed }

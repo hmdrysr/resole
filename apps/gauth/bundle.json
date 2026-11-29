@@ -1,0 +1,170 @@
+{
+ "id": "gauth",
+ "version": "f61ec58",
+ "repo": "https://github.com/gbraad-apps/gauth",
+ "ref": "f61ec5842969131fc3eeba042f81c940b60f0352",
+ "entry": "index.html",
+ "size": 721048,
+ "files": [
+  {
+   "path": "APP-SHELF-NOTICE.txt",
+   "size": 583,
+   "sha256": "caca7a3a314e7d84b3427cc24c5bd1477b3862185794676c2674050e2dad96aa"
+  },
+  {
+   "path": "LICENCES/GPL-3.0.txt",
+   "size": 35178,
+   "sha256": "ccb349b4132ed7737f25e5adebfe61f3d52dca33708df1e50352320438d1d4c2"
+  },
+  {
+   "path": "THIRD-PARTY-NOTICES.txt",
+   "size": 5901,
+   "sha256": "9ecab80a5fb9a04b71b11693cbce5088cbed2a0e34a58f5551311623abce9704"
+  },
+  {
+   "path": "cache.manifest",
+   "size": 319,
+   "sha256": "b482f8c0a00e4e4383eb97e6de3ea1d2baf441d31b0f33ed451e5cdc38beba10"
+  },
+  {
+   "path": "css/images/ajax-loader.gif",
+   "size": 7825,
+   "sha256": "6ad159790587aeed2e2598356ea659fe327c99976f7243899b011695b9ad526f"
+  },
+  {
+   "path": "css/jquery.mobile-1.4.5.min.css",
+   "size": 207465,
+   "sha256": "a1f1132059ae29789542297e710d6d45e60307f961d25acccb12ddb30f8d1bcc"
+  },
+  {
+   "path": "css/jquery.mobile-custom.min.css",
+   "size": 19214,
+   "sha256": "ce069b352c942cde308a1fc8b5f6bd64b9252d0399d13da7c32f1e8b93f9198e"
+  },
+  {
+   "path": "css/styling.css",
+   "size": 1079,
+   "sha256": "c1eb98dc08027913ff511452826ec5bc35a9bf7751eba3f48bd8eeeb67d0fe3e"
+  },
+  {
+   "path": "favicon.ico",
+   "size": 8237,
+   "sha256": "ac195a65612198c96c4629d73eec3da55a51f65e29a6c1cabd6d18e1680ff6f8"
+  },
+  {
+   "path": "img/icon_120.png",
+   "size": 7533,
+   "sha256": "982883d15e8a3a8d0e7533a09e8984c6ee8ff118436c02b85d7bfc7b457cc7e9"
+  },
+  {
+   "path": "img/icon_128-app.png",
+   "size": 2571,
+   "sha256": "6d93a01a102f1b5e2ad22c3b67adb1e0ab2a99072514190f5cf083d3c9835726"
+  },
+  {
+   "path": "img/icon_128.png",
+   "size": 8237,
+   "sha256": "ac195a65612198c96c4629d73eec3da55a51f65e29a6c1cabd6d18e1680ff6f8"
+  },
+  {
+   "path": "img/icon_152.png",
+   "size": 9464,
+   "sha256": "6e4bfca45709f0da194752ce399b0c07fe501506a63531d981df7d1f23db6883"
+  },
+  {
+   "path": "img/icon_16.png",
+   "size": 730,
+   "sha256": "37f7ebe5f80bafd7c0d572a9c61c3e8615c05e39495f6ebef574ba50fee478d2"
+  },
+  {
+   "path": "img/icon_256-app.png",
+   "size": 4590,
+   "sha256": "edac244beaf4c828aea0247ed3ca1003e91f270cf6e4eb938c76356f6d816aef"
+  },
+  {
+   "path": "img/icon_256.png",
+   "size": 15035,
+   "sha256": "ec1d2a81c96dc469934ad7d5e1788e81193e7aff7bba8a1f6ced25552dbd2f71"
+  },
+  {
+   "path": "img/icon_48.png",
+   "size": 2294,
+   "sha256": "313265ab6e2cd9a61493d51b180ff16aa8f78b47a1c803118d9a3628f527b245"
+  },
+  {
+   "path": "img/icon_512.png",
+   "size": 33039,
+   "sha256": "92506e135eee55d6cacdab7574fe5329c680ecf70999e8ae9901443872e71138"
+  },
+  {
+   "path": "img/icon_60.png",
+   "size": 2918,
+   "sha256": "1875957356ff1bcaf6eeef5bad56c02718c6fdfe3bf7c78c255065c51ab74e01"
+  },
+  {
+   "path": "img/icon_64.png",
+   "size": 3954,
+   "sha256": "e0ec5a73d9ef22c6a1b0af15eab184e59412d666e224e49a2d91b87d6368469a"
+  },
+  {
+   "path": "img/icon_scalable-packaged-blue.svg",
+   "size": 7279,
+   "sha256": "0a60c31913bc447ad0440845ffc4f1327acafec7ff39cfd995341e3becbd7e4e"
+  },
+  {
+   "path": "img/icon_scalable-packaged.svg",
+   "size": 7498,
+   "sha256": "49908b871d06bc0bc47cb9ca384bbba75f5d72b9b19c6de5fd78c0c7b1e4a6af"
+  },
+  {
+   "path": "img/icon_scalable.svg",
+   "size": 6712,
+   "sha256": "ed14c7d9f2a6f61309e4ce7509b001abfeea1aef59cefffebb189342d408d4db"
+  },
+  {
+   "path": "index.html",
+   "size": 6209,
+   "sha256": "8907d0bef807df6f6fd06ce9c8672561c97fcff925f302af32b3cdd47df61b61"
+  },
+  {
+   "path": "js/gauth.js",
+   "size": 9024,
+   "sha256": "04c7e0411b9b24caf94a455fd29a13b344ed1d6060821a04da6357aab3f8cb19"
+  },
+  {
+   "path": "js/init.js",
+   "size": 268,
+   "sha256": "8bc25fbb635fc5b3a90c61d793cac83190d83245ccdc3862d542aec65f4748f9"
+  },
+  {
+   "path": "js/main.js",
+   "size": 199,
+   "sha256": "2325c7aafa1ee96de788206e4e6ef00ecf8fea643976f79faa9839b2548069f3"
+  },
+  {
+   "path": "lib/FileSaver.js",
+   "size": 6689,
+   "sha256": "57e4600b20aac1e3c3f24a56b50410ec3a83a4c13e70f41c9dabfa3e94ba467d"
+  },
+  {
+   "path": "lib/jquery-2.1.3.min.js",
+   "size": 84320,
+   "sha256": "8af93bd675e1cfd9ecc850e862819fdac6e3ad1f5d761f970e409c7d9c63bdc3"
+  },
+  {
+   "path": "lib/jquery.mobile-1.4.5.min.js",
+   "size": 200095,
+   "sha256": "9b5fc5a1160907408a68842b3fbeca80ea52641bed34e435ceaa687438be660e"
+  },
+  {
+   "path": "lib/jssha-1.31.min.js",
+   "size": 15918,
+   "sha256": "337737d6840301add30e7467fec2f39d2d3e95d290662af6b42898c678d8f3f3"
+  },
+  {
+   "path": "manifest.webapp",
+   "size": 671,
+   "sha256": "ae5f4b2d4802142f92c4b45bb95b41c9c6b4eb0e7c1b3f009f4d6a55961b35d2"
+  }
+ ]
+}

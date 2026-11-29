@@ -1,0 +1,30 @@
+Third-party notices for KeeWeb as distributed by App Shelf
+Source: https://github.com/keeweb/keeweb at commit ddd73ad740ee2a51c8c4bfb7b4617db5e076f3f3
+
+======================================================================
+KeeWeb 1.18 (web build of July 2021)
+Files: everything in this folder
+Licence: MIT
+Copyright (c) 2021 Antelle https://antelle.net
+KeeWeb bundles third-party libraries; their licences are reproduced in LICENCES/KEEWEB-DEPS-LICENSE.txt, taken from the KeeWeb source at the commit this build was made from (dfc6201).
+
+Copyright (c) 2021 Antelle https://antelle.net
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+

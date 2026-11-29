@@ -1,0 +1,285 @@
+[
+  {
+    "id": "gauth",
+    "repo": "https://github.com/gbraad-apps/gauth",
+    "ref": "f61ec5842969131fc3eeba042f81c940b60f0352",
+    "entry": "index.html",
+    "licenceFile": null,
+    "icon": "img/icon_256.png",
+    "exclude": [
+      "test",
+      "package.json",
+      "README.md",
+      "CNAME",
+      "img/promo.png",
+      "img/flattr-badge-large.png"
+    ],
+    "patches": [],
+    "components": [
+      {
+        "name": "GAuth",
+        "files": "index.html, js/, css/styling.css, img/",
+        "licence": "GPL-3.0",
+        "copyright": "Copyright Gerard Braad and contributors"
+      },
+      {
+        "name": "jQuery 2.1.3",
+        "files": "lib/jquery-2.1.3.min.js",
+        "licence": "MIT",
+        "copyright": "Copyright 2005, 2014 jQuery Foundation, Inc. and other contributors"
+      },
+      {
+        "name": "jQuery Mobile 1.4.5",
+        "files": "lib/jquery.mobile-1.4.5.min.js, css/jquery.mobile-*.css, css/images/",
+        "licence": "MIT",
+        "copyright": "Copyright 2010, 2014 jQuery Foundation, Inc. and other contributors"
+      },
+      {
+        "name": "jsSHA 1.31",
+        "files": "lib/jssha-1.31.min.js",
+        "licence": "BSD-3-Clause",
+        "copyright": "Copyright Brian Turek 2008-2012"
+      },
+      {
+        "name": "FileSaver.js",
+        "files": "lib/FileSaver.js",
+        "licence": "MIT",
+        "copyright": "Copyright Eli Grey, http://eligrey.com"
+      }
+    ],
+    "addFiles": [
+      {
+        "from": "licences/GPL-3.0.txt",
+        "to": "LICENCES/GPL-3.0.txt"
+      }
+    ]
+  },
+  {
+    "id": "keeweb",
+    "repo": "https://github.com/keeweb/keeweb",
+    "ref": "ddd73ad740ee2a51c8c4bfb7b4617db5e076f3f3",
+    "entry": "index.html",
+    "licenceFile": null,
+    "icon": "icons/apple-touch-icon.png",
+    "exclude": [
+      "icons/splash-",
+      "icons/mstile-",
+      "404.html",
+      "browserconfig.xml",
+      "CNAME"
+    ],
+    "patches": [],
+    "components": [
+      {
+        "name": "KeeWeb 1.18 (web build of July 2021)",
+        "files": "everything in this folder",
+        "licence": "MIT",
+        "copyright": "Copyright (c) 2021 Antelle https://antelle.net",
+        "note": "KeeWeb bundles third-party libraries; their licences are reproduced in LICENCES/KEEWEB-DEPS-LICENSE.txt, taken from the KeeWeb source at the commit this build was made from (dfc6201)."
+      }
+    ],
+    "addFiles": [
+      {
+        "from": "licences/keeweb/LICENSE.txt",
+        "to": "LICENCES/KEEWEB-LICENSE.txt"
+      },
+      {
+        "from": "licences/keeweb/DEPS-LICENSE.txt",
+        "to": "LICENCES/KEEWEB-DEPS-LICENSE.txt"
+      }
+    ]
+  },
+  {
+    "id": "tiddlywiki",
+    "repo": "https://github.com/Jermolene/jermolene.github.io",
+    "ref": "9b07095477be0744d98098371f05727ba80ffbe8",
+    "entry": "empty.html",
+    "only": [
+      "empty.html"
+    ],
+    "licenceFile": null,
+    "icon": null,
+    "exclude": [],
+    "patches": [],
+    "components": [
+      {
+        "name": "TiddlyWiki 5 (empty edition)",
+        "files": "empty.html",
+        "licence": "BSD-3-Clause",
+        "copyright": "Copyright (c) 2004-2007, Jeremy Ruston; Copyright (c) 2007-2025, UnaMesa Association"
+      }
+    ],
+    "addFiles": [
+      {
+        "from": "licences/tiddlywiki-LICENSE.txt",
+        "to": "LICENCES/TIDDLYWIKI-LICENSE.txt"
+      }
+    ]
+  },
+  {
+    "id": "2048",
+    "repo": "https://github.com/gabrielecirulli/2048",
+    "ref": "478b6ec346e3787f589e4af751378d06ded4cbbc",
+    "entry": "index.html",
+    "licenceFile": "LICENSE.txt",
+    "icon": "meta/apple-touch-icon.png",
+    "exclude": [
+      "CONTRIBUTING.md",
+      "README.md",
+      "Rakefile"
+    ],
+    "patches": [],
+    "components": [
+      {
+        "name": "2048",
+        "files": "index.html, js/, style/main.css, meta/, favicon.ico",
+        "licence": "MIT",
+        "copyright": "Copyright (c) 2014 Gabriele Cirulli"
+      },
+      {
+        "name": "Clear Sans font",
+        "files": "style/fonts/",
+        "licence": "Apache-2.0",
+        "copyright": "Copyright Intel Corporation"
+      }
+    ],
+    "addFiles": [
+      {
+        "from": "licences/Apache-2.0.txt",
+        "to": "LICENCES/Apache-2.0.txt"
+      }
+    ]
+  },
+  {
+    "id": "hextris",
+    "repo": "https://github.com/hextris/hextris",
+    "ref": "3f4847dc8fd7dab3d1c87e6324b9159d92fbd396",
+    "entry": "index.html",
+    "licenceFile": "LICENSE.md",
+    "icon": "images/icons/apple-touch-180.png",
+    "exclude": [
+      "CNAME",
+      "README.md",
+      "images/facebook-opengraph.png",
+      "images/twitter-opengraph.png",
+      "images/appstore.svg",
+      "images/android.png",
+      "style/fonts/Lovelo.otf",
+      "style/fonts/QuattrocentoSans-Regular.ttf",
+      "style/fonts/roboto.woff"
+    ],
+    "patches": [
+      {
+        "file": "index.html",
+        "why": "removed the advertising script",
+        "find": "<script data-ad-client=[^\\n]*adsbygoogle\\.js\"></script>"
+      },
+      {
+        "file": "index.html",
+        "why": "removed Google Analytics",
+        "find": "<script> \\(function\\(i,s,o,g,r,a,m\\)[^\\n]*ga\\('send', 'pageview'\\);\\s*</script>"
+      },
+      {
+        "file": "js/main.js",
+        "why": "removed the line that sent each final score to a remote server over plain http",
+        "find": "\\$\\.get\\('http://54\\.183\\.184\\.126/' \\+ String\\(score\\)\\)"
+      },
+      {
+        "file": "js/main.js",
+        "why": "removed loading of an extra script from hextris.io over plain http",
+        "find": "\\(function\\(\\)\\{\\s*var script = document\\.createElement\\('script'\\);\\s*script\\.src = 'http://hextris\\.io/a\\.js';\\s*document\\.head\\.appendChild\\(script\\);\\s*\\}\\)\\(\\)"
+      },
+      {
+        "file": "index.html",
+        "why": "removed loading of a font from Google's servers (the same font is included locally)",
+        "find": "<link href='http://fonts\\.googleapis\\.com/css\\?family=Exo\\+2' rel='stylesheet' type='text/css'>"
+      },
+      {
+        "file": "js/initialization.js",
+        "why": "removed a second copy of Google Analytics",
+        "find": "\\(function\\(i, s, o, g, r, a, m\\) \\{[\\s\\S]*?ga\\('send', 'pageview'\\);"
+      },
+      {
+        "file": "index.html",
+        "why": "removed the Google Play and Apple App Store badges (third-party trademark artwork)",
+        "find": "<div id='badges'>[\\s\\S]*?</div>"
+      }
+    ],
+    "components": [
+      {
+        "name": "Hextris",
+        "files": "index.html, js/, style/style.css, images/",
+        "licence": "GPL-3.0",
+        "copyright": "Copyright Logan Engstrom, Garrett Finucane, Noah Moroze, Michael Yang and contributors"
+      },
+      {
+        "name": "jQuery 1.9.1",
+        "files": "vendor/jquery.js",
+        "licence": "MIT",
+        "copyright": "Copyright 2005, 2012 jQuery Foundation, Inc. and other contributors"
+      },
+      {
+        "name": "Hammer.js 1.1.2",
+        "files": "vendor/hammer.min.js",
+        "licence": "MIT",
+        "copyright": "Copyright (c) 2014 Jorik Tangelder"
+      },
+      {
+        "name": "JavaScript Cookie",
+        "files": "vendor/js.cookie.js",
+        "licence": "MIT",
+        "copyright": "Copyright 2006, 2015 Klaus Hartl"
+      },
+      {
+        "name": "JSONfn",
+        "files": "vendor/jsonfn.min.js",
+        "licence": "MIT",
+        "copyright": "Copyright Vadim Kiryukhin (the file carries no notice; attribution as published by the author)"
+      },
+      {
+        "name": "Keypress 1.0.8",
+        "files": "vendor/keypress.min.js",
+        "licence": "Apache-2.0",
+        "copyright": "Copyright (c) 2013 David Mauro"
+      },
+      {
+        "name": "SweetAlert",
+        "files": "vendor/sweet-alert.min.js",
+        "licence": "MIT",
+        "copyright": "Copyright (c) Tristan Edwards (the file carries no notice; attribution as published by the author)"
+      },
+      {
+        "name": "RRSSB (share buttons)",
+        "files": "vendor/rrssb.min.js, style/rrssb.css",
+        "licence": "MIT",
+        "copyright": "Copyright (c) Kurt Noble (the file carries no notice; attribution as published by the author)"
+      },
+      {
+        "name": "Font Awesome 4.1.0",
+        "files": "style/fa/",
+        "licence": "OFL-1.1 (font) and MIT (CSS)",
+        "copyright": "Font Awesome by Dave Gandy, http://fontawesome.io"
+      },
+      {
+        "name": "Exo 2 font",
+        "files": "style/fonts/Exo2-*.otf",
+        "licence": "OFL-1.1",
+        "copyright": "Copyright The Exo 2 Project Authors (Natanael Gama)"
+      }
+    ],
+    "addFiles": [
+      {
+        "from": "licences/GPL-3.0.txt",
+        "to": "LICENCES/GPL-3.0.txt"
+      },
+      {
+        "from": "licences/Apache-2.0.txt",
+        "to": "LICENCES/Apache-2.0.txt"
+      },
+      {
+        "from": "licences/OFL-1.1.txt",
+        "to": "LICENCES/OFL-1.1.txt"
+      }
+    ]
+  }
+]

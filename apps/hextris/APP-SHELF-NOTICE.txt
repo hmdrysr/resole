@@ -1,0 +1,20 @@
+Hextris, as packaged by App Shelf
+
+Source: https://github.com/hextris/hextris
+Commit: 3f4847dc8fd7dab3d1c87e6324b9159d92fbd396
+Licence: GPL-3.0 (full text in LICENSE.md)
+
+Copyright and licence details for every part: THIRD-PARTY-NOTICES.txt and the LICENCES folder.
+
+Modified by App Shelf on 2026-11-30. Changes (everything else is unchanged):
+- index.html: removed the advertising script
+- index.html: removed Google Analytics
+- js/main.js: removed the line that sent each final score to a remote server over plain http
+- js/main.js: removed loading of an extra script from hextris.io over plain http
+- index.html: removed loading of a font from Google's servers (the same font is included locally)
+- js/initialization.js: removed a second copy of Google Analytics
+- index.html: removed the Google Play and Apple App Store badges (third-party trademark artwork)
+
+Files left out of this copy: repository housekeeping files (names starting with a dot), CNAME, README.md, images/facebook-opengraph.png, images/twitter-opengraph.png, images/appstore.svg, images/android.png, style/fonts/Lovelo.otf, style/fonts/QuattrocentoSans-Regular.ttf, style/fonts/roboto.woff.
+
+Files added by App Shelf: THIRD-PARTY-NOTICES.txt, this notice, bundle.json, LICENCES/GPL-3.0.txt, LICENCES/Apache-2.0.txt, LICENCES/OFL-1.1.txt.

@@ -1,0 +1,42 @@
+# Legal notes
+
+This page explains how App Shelf respects other people's rights. It is a plain description of the project's practice, not legal advice. Anyone publishing a copy is responsible for doing so lawfully where they live.
+
+## What is licensed how
+
+| Part | Licence | Where to find it |
+|---|---|---|
+| App Shelf's own code and documentation (`index.html`, `sw.js`, `tools/`, `tests/`, `icons/`, the documents in this repository) | MIT, copyright 2026 Hamid Yasir & Co. | [LICENSE](LICENSE) |
+| Each bundled app in `apps/<id>/` | the app's own licence (GPL-3.0, MIT or BSD-3-Clause), plus the licences of the libraries and fonts inside it | the app's `THIRD-PARTY-NOTICES.txt` and `LICENCES` folder, summarized in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) |
+| Screenshots in `media/<id>/` | taken by the build script from each app, under that app's licence | as above |
+| App icons in `media/<id>/icon.png` | each app's own icon, from its source repository, under that app's licence | as above |
+| Full licence texts used by the bundles | as published by their authors | `licences/` |
+
+The MIT licence on App Shelf's own code does **not** extend to the bundled apps. Putting GPL apps beside MIT code in one repository does not change either licence: they are separate programs stored together, not combined into one program.
+
+## How each licence's conditions are met
+
+- **MIT and BSD-3-Clause:** the copyright notice and licence text travel with every copy, in each app's `THIRD-PARTY-NOTICES.txt` and `LICENCES` folder. Notices are also shown in the app under Account, then Licences, Credits and Privacy. No author's name is used to promote App Shelf.
+- **Apache-2.0** (Clear Sans font in 2048; Keypress in Hextris): the licence text is included, the copyright notices are kept, and none of these files was changed.
+- **SIL Open Font Licence 1.1** (Exo 2 and Font Awesome in Hextris): the fonts are distributed unchanged with their licence text and not sold on their own.
+- **GPL-3.0** (GAuth, Hextris): the complete licence text is included with each app. The files distributed are the apps' own source code, and each notice names the exact upstream commit. Hextris was modified: every change is listed, with the date, in its `APP-SHELF-NOTICE.txt`, and the modified version remains under GPL-3.0. Anyone receiving it may copy, change and share it under the same terms.
+
+## Trademarks
+
+- iPhone, iOS, Safari and App Store are trademarks of Apple Inc.; Google Play of Google LLC; Facebook of Meta Platforms, Inc.; Twitter of X Corp. Other names belong to their owners.
+- App Shelf uses such names only to say which devices and products are meant. It does not use their logos or suggest any affiliation or endorsement.
+- App names in the store are the names their authors publish them under. Apps whose names belong to trademarked products, such as Tetris and Pac-Man, are not included.
+- App Shelf's interface uses common words (Today, Games, Apps, Updates, Search) and its own drawings. It copies no other company's artwork, icons or code.
+- Store badges for Apple's and Google's stores were removed from Hextris, because their use is governed by those companies' rules.
+
+## No warranty
+
+App Shelf and every bundled app are provided "as is", without warranty of any kind, as their licences state. The automatic compatibility check is a reading of code, not a guarantee that an app works or is secure.
+
+## Rights holders
+
+If you hold rights in anything in this repository and believe it is used wrongly, open an issue titled "Rights concern", or use private reporting (see [SECURITY.md](SECURITY.md)) if you prefer. Please identify the material and the right concerned. The material will be withdrawn from the next release while the concern is looked into, and the outcome will be explained to you.
+
+## Third-party services
+
+App Shelf itself uses no third-party service. A copy hosted on GitHub Pages is subject to GitHub's terms and privacy statement. Issue forms opened from the app are submitted on GitHub under GitHub's terms.

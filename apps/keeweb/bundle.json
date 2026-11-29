@@ -1,0 +1,105 @@
+{
+ "id": "keeweb",
+ "version": "ddd73ad",
+ "repo": "https://github.com/keeweb/keeweb",
+ "ref": "ddd73ad740ee2a51c8c4bfb7b4617db5e076f3f3",
+ "entry": "index.html",
+ "size": 1806332,
+ "files": [
+  {
+   "path": "APP-SHELF-NOTICE.txt",
+   "size": 602,
+   "sha256": "168232a2846217eb288ad483bd69d3396c4b854bff8bdc2d0a47e1cf08c6ce5e"
+  },
+  {
+   "path": "LICENCES/KEEWEB-DEPS-LICENSE.txt",
+   "size": 11698,
+   "sha256": "3e1f6ab19435b3f8545b82754b55283106a25dfbc8fb07f3c075c4b80401e9a6"
+  },
+  {
+   "path": "LICENCES/KEEWEB-LICENSE.txt",
+   "size": 1197,
+   "sha256": "038e1daf91e4a6fc4cacabc46ce507628f2ebc15fd9fe70295dbb042ef0906c4"
+  },
+  {
+   "path": "THIRD-PARTY-NOTICES.txt",
+   "size": 1610,
+   "sha256": "07aeff8467d7eea5fe61f1ca76a35ac2195d80a4c9740795e1fc580396301213"
+  },
+  {
+   "path": "build.txt",
+   "size": 70,
+   "sha256": "92d4d351ae083b604a267eea2778801d007c432497aa88a3ee551dacc7c33e24"
+  },
+  {
+   "path": "icons/android-chrome-192x192.png",
+   "size": 32772,
+   "sha256": "9533e5ad313540fff1b2662d60b29439cc2e7e8990f8d070a3d82934394c5da6"
+  },
+  {
+   "path": "icons/android-chrome-512x512.png",
+   "size": 62674,
+   "sha256": "325717ee968d07527117dbde8896dd5394a78060b87b57ef36e014dad0da9b07"
+  },
+  {
+   "path": "icons/apple-touch-icon.png",
+   "size": 20254,
+   "sha256": "dae681f417e7880f8779309cec792ae6f4292121efac61f33f810482f19b70e8"
+  },
+  {
+   "path": "icons/favicon-16x16.png",
+   "size": 685,
+   "sha256": "ceb10449c5b2fec0b8d0be154618fae4e6048ae94292d1926557230801f59cb1"
+  },
+  {
+   "path": "icons/favicon-32x32.png",
+   "size": 1834,
+   "sha256": "84a9286efeade7d4c4e2e19f69996de1ee25185ad1c7c566d283f07cbfbba4e2"
+  },
+  {
+   "path": "icons/safari-pinned-tab.svg",
+   "size": 1536,
+   "sha256": "e67913100d7f59733f40aa41bb79c952fc235c2fef865745e55c8238d321729c"
+  },
+  {
+   "path": "index.html",
+   "size": 1668807,
+   "sha256": "7de74cf702bb167815f1a4a29d94cab6fd34ac671fc2a745987bbbe09a21b530"
+  },
+  {
+   "path": "manifest.json",
+   "size": 554,
+   "sha256": "37b9c151cb4cc2d5d5b3eb2d7c7b2b692ac48f4d5e8016866e31720d48c1f04b"
+  },
+  {
+   "path": "oauth-result/dropbox.html",
+   "size": 371,
+   "sha256": "d9e53f1a653c7ed583205deb71ab994a3a4f7a19da9aaa5b51ac655e6af765a7"
+  },
+  {
+   "path": "oauth-result/gdrive.html",
+   "size": 370,
+   "sha256": "e1f89abd5b2d4999d336811ad616c030c7b994d5f39d2b355e9cad470ff596ca"
+  },
+  {
+   "path": "oauth-result/onedrive.html",
+   "size": 372,
+   "sha256": "4460323b1538696607b1b467599875fec1c88f5eed97973f28bb28c862abcc82"
+  },
+  {
+   "path": "oauth-result/teams.html",
+   "size": 369,
+   "sha256": "80252dc3f85dd2d3e7923906bc9b85c79eb3d7114e13ae6d81466cadf5476901"
+  },
+  {
+   "path": "service-worker.js",
+   "size": 503,
+   "sha256": "d0f071ee24256007e9241900323308701043a4cd7adb5145f19ece1a9d08f8dd"
+  },
+  {
+   "path": "update.json",
+   "size": 54,
+   "sha256": "6d18d419b5baa3f24f33f5140164cb5d254af52c6678fc3dcb436e271c29ad58"
+  }
+ ]
+}

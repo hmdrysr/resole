@@ -1,0 +1,345 @@
+// App Shelf tests. Run: npm test   (Node 18+, acorn and Playwright with Chromium)
+// Chromium is not Safari 12. These tests prove behaviour, offline use and layout. The ES5
+// parse test is what guards Safari 12 compatibility of App Shelf's own code.
+import http from "node:http";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import * as acorn from "acorn";
+import { chromium } from "playwright";
+import { checkApp } from "../tools/check.mjs";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+let failures = 0, passes = 0;
+function ok(cond, name) { if (cond) passes++; else { failures++; console.log("FAIL", name); } }
+
+// ---------- 1. Safari 12 syntax guard, catalogue and bundle integrity ----------
+const html = await readFile(path.join(ROOT, "index.html"), "utf8");
+const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n");
+for (const [name, code] of [["index.html script", inline], ["sw.js", await readFile(path.join(ROOT, "sw.js"), "utf8")]]) {
+  let parsed = true; try { acorn.parse(code, { ecmaVersion: 5 }); } catch (e) { parsed = false; console.log(name, e.message); }
+  ok(parsed, name + " parses as ES5");
+}
+ok((await checkApp(ROOT)).verdict === "fits", "checker rates App Shelf itself as fitting Safari 12");
+const cat = JSON.parse(await readFile(path.join(ROOT, "catalogue.json"), "utf8"));
+ok(cat.format === "pwa-catalogue/1" && cat.apps.every((a) => a.id && a.name && /^https:\/\//.test(a.url) && a.check), "catalogue valid; every entry checked");
+const { createHash } = await import("node:crypto");
+for (const a of cat.apps.filter((x) => x.bundle)) {
+  const bj = JSON.parse(await readFile(path.join(ROOT, a.bundle.path, "bundle.json"), "utf8"));
+  let good = bj.version === a.bundle.version && bj.files.length === a.bundle.files;
+  for (const f of bj.files) { const buf = await readFile(path.join(ROOT, a.bundle.path, f.path)); if (buf.length !== f.size || createHash("sha256").update(buf).digest("hex") !== f.sha256) good = false; }
+  ok(good, `bundle ${a.id}: every file matches its recorded size and SHA-256`);
+  ok(a.check.verdict !== "will-not-run", `bundle ${a.id} passes the Safari 12 check`);
+}
+const precache = JSON.parse(await readFile(path.join(ROOT, "precache.json"), "utf8"));
+let preOk = true; for (const f of precache) if (f !== "./") { try { await readFile(path.join(ROOT, f)); } catch { preOk = false; console.log("missing", f); } }
+ok(preOk, "every offline store file exists");
+
+// ---------- 2. Servers ----------
+const types = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".webmanifest": "application/manifest+json", ".png": "image/png", ".jpg": "image/jpeg", ".css": "text/css", ".svg": "image/svg+xml" };
+function serve(dir, port, extra) {
+  return new Promise((res) => {
+    const s = http.createServer(async (req, resp) => {
+      const p = decodeURIComponent(req.url.split("?")[0]);
+      if (extra && extra[p]) { resp.writeHead(200, { "content-type": "application/json", "access-control-allow-origin": "*" }); return resp.end(extra[p]); }
+      try { const f = path.join(dir, p.endsWith("/") ? p + "index.html" : p); const body = await readFile(f); resp.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream" }); resp.end(body); }
+      catch { resp.writeHead(404); resp.end("not found"); }
+    }).listen(port, "127.0.0.1", () => res(s));
+  });
+}
+const other = { "/list.json": JSON.stringify({ format: "pwa-catalogue/1", name: "Neighbour's list", apps: [{ id: "x1", name: "Sample Notes", url: "https://notes.example.org/", summary: "Example entry", category: "Notes", check: null, reports: [] }] }), "/bad.json": JSON.stringify({ hello: 1 }) };
+const s1 = await serve(ROOT, 8765);
+const BASE = "http://localhost:8765/";
+const browser = await chromium.launch();
+async function newPage(ctx, width = 360) {
+  const page = await ctx.newPage();
+  await page.setViewportSize({ width, height: 640 });
+  page.errors = []; page.on("pageerror", (e) => page.errors.push(e.message)); page.on("dialog", (d) => d.dismiss());
+  return page;
+}
+async function overflow(page) {
+  return page.evaluate(() => {
+    const w = window.innerWidth, bad = [];
+    if (document.documentElement.scrollWidth > w) bad.push("page scrolls sideways");
+    document.querySelectorAll("body *").forEach((el) => {
+      if (el.closest(".strip, .shots, #runner, .hidden")) return; // deliberate sideways scrollers, hidden runner
+      const r = el.getBoundingClientRect(); if (r.width && r.right > w + 1 && getComputedStyle(el).position !== "fixed") bad.push(el.tagName + "." + el.className + " right=" + Math.round(r.right));
+    });
+    document.querySelectorAll("button, a.btn, a.link-row, input, select").forEach((el) => {
+      if (el.closest(".hidden")) return;
+      const r = el.getBoundingClientRect(); if (r.height && r.height < 43.5 && el.type !== "checkbox" && el.type !== "radio") bad.push("small tap target " + el.tagName + " " + (el.id || el.textContent.trim().slice(0, 20)) + " h=" + r.height);
+    });
+    return bad;
+  });
+}
+const go = (page, h) => page.evaluate((x) => { location.hash = x; }, h);
+const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("appshelf.data.v1")));
+const keyOf = (page, url) => page.evaluate((u) => window.AppShelf.normUrl(u), url);
+const gauthUrl = cat.apps.find((a) => a.id === "gauth").url;
+async function getApp(page, id, url) {
+  const k = await keyOf(page, url);
+  await go(page, "#/app/" + encodeURIComponent(k)); await page.waitForSelector(".hero .get");
+  await page.click(".hero .get"); await page.waitForFunction((i) => { const d = JSON.parse(localStorage.getItem("appshelf.data.v1") || "{}"); return d.installed && d.installed[i]; }, id, { timeout: 30000 });
+  await page.waitForFunction(() => document.querySelector(".hero .get .pill") && document.querySelector(".hero .get .pill").textContent === "OPEN");
+  return k;
+}
+
+// ---------- 3. Layout at phone widths, every screen ----------
+for (const width of [320, 360, 390]) {
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  const page = await newPage(ctx, width);
+  await page.goto(BASE); await page.waitForSelector(".card");
+  const k = await getApp(page, "gauth", gauthUrl);
+  for (const h of ["#/today", "#/games", "#/apps", "#/updates", "#/search", "#/app/" + encodeURIComponent(k), "#/account", "#/lists", "#/backup", "#/log", "#/removed", "#/legal", "#/add", "#/report/" + encodeURIComponent(k), "#/home/" + encodeURIComponent(k), "#/uninstall/gauth"]) {
+    await go(page, h); await page.waitForTimeout(120);
+    const bad = await overflow(page);
+    ok(bad.length === 0, `layout ${width}px ${h}: ${bad.slice(0, 3).join("; ")}`);
+  }
+  await go(page, "#/run/" + encodeURIComponent(k)); await page.waitForTimeout(300);
+  const rb = await page.evaluate(() => { const r = document.querySelector("#runner .rbar").getBoundingClientRect(); return r.right <= window.innerWidth + 1; });
+  ok(rb, `runner bar fits at ${width}px`);
+  ok(page.errors.length === 0, `no script errors at ${width}px: ${page.errors.join("; ")}`);
+  await ctx.close();
+}
+
+// ---------- 4. Store behaviour: tabs, search, add/edit/remove, reports, lists, backup ----------
+{
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  const page = await newPage(ctx);
+  await page.goto(BASE); await page.waitForSelector(".card");
+  ok((await page.locator(".card").count()) === cat.today.length, "Today shows every story");
+  await page.click("[data-tab=games]"); await page.waitForFunction(() => document.querySelector("h1.big").textContent === "Games");
+  const games = cat.apps.filter((a) => a.category === "Games").length;
+  ok((await page.locator(".app-row").count()) === games, "Games tab lists games only");
+  await page.click("[data-tab=apps]"); await page.waitForFunction(() => document.querySelector("h1.big").textContent === "Apps");
+  ok((await page.locator(".app-row").count()) === cat.apps.length - games, "Apps tab lists the rest");
+  ok((await page.textContent("#view")).includes("Needs a connection") && (await page.textContent("#view")).includes("Online only"), "online-only app marked as such");
+  await page.click("[data-tab=search]"); await page.fill("#q", "password"); await page.waitForSelector(".app-row");
+  ok((await page.textContent("#results")).includes("KeeWeb"), "search finds by description");
+  await page.fill("#q", ""); await page.click("[data-cat=Games]"); ok((await page.locator("#results .app-row").count()) === games, "Discover category search");
+
+  async function fillAdd(name, url) { await go(page, "#/add"); await page.waitForSelector("#f-name"); await page.fill("#f-name", name); await page.fill("#f-url", url); await page.fill("#f-summary", "Test entry"); }
+  await fillAdd("Plain Site", "http://plain.example.org/"); await page.click("button[type=submit]");
+  ok(await page.isVisible(".msg.bad"), "http address rejected");
+  await go(page, "#/today"); await fillAdd("Copy of GAuth", gauthUrl + "index.html"); await page.click("button[type=submit]");
+  ok((await page.textContent(".msg.bad")).includes("already listed"), "duplicate address blocked even with index.html added");
+  await go(page, "#/today"); await fillAdd("KeeWebb", "https://keewebb.example.org/"); await page.click("button[type=submit]");
+  ok((await page.textContent("#f-dupe")).includes("similar name"), "similar name warned");
+  ok((await stored(page)) === null, "nothing saved before the similar-name confirmation");
+  await page.click("button[type=submit]"); await page.waitForSelector(".hero");
+  let d = await stored(page);
+  ok(d.apps.length === 1 && d.log[0].action === "add", "app added and logged after confirmation");
+  ok((await page.textContent(".hero .get")).includes("OPEN") && (await page.textContent(".hero .get")).includes("Online only"), "own entries open online");
+  const id = d.apps[0].id;
+  await go(page, "#/edit/" + id); await page.waitForSelector("#f-summary"); await page.fill("#f-summary", "Changed summary"); await page.fill("#f-reason", "typo"); await page.click("button[type=submit]"); await page.waitForSelector(".hero");
+  d = await stored(page); const edit = d.log.find((l) => l.action === "edit");
+  ok(edit && edit.before.summary === "Test entry" && edit.after.summary === "Changed summary" && edit.reason === "typo", "edit logged with before, after and reason (no repeated similar-name question)");
+  await go(page, "#/delete/" + id); await page.waitForSelector("#go"); await page.fill("#reason", "testing"); await page.click("#go"); await page.waitForTimeout(150);
+  d = await stored(page); ok(d.apps[0].deleted === true && d.apps.length === 1, "remove keeps the record");
+  await go(page, "#/apps"); ok(!(await page.textContent("#view")).includes("KeeWebb"), "removed app hidden");
+  await go(page, "#/removed"); await page.click("[data-restore]"); await page.waitForTimeout(100);
+  d = await stored(page); ok(d.apps[0].deleted === false && d.log.some((l) => l.action === "restore"), "restore works and is logged");
+
+  const gk = await keyOf(page, gauthUrl);
+  await go(page, "#/report/" + encodeURIComponent(gk)); await page.waitForSelector("#r-dev"); await page.fill("#r-dev", "iPhone 5s"); await page.check("#r-w"); await page.click("#go");
+  await page.waitForSelector("#txt"); ok((await page.inputValue("#txt")).includes("iPhone 5s"), "report saved and send text prepared");
+  await go(page, "#/app/" + encodeURIComponent(gk)); await page.waitForSelector(".hero");
+  ok((await page.textContent(".strip")).includes("1/1"), "report counted on the app page");
+
+  // Independent list via the real button (routed to a stand-in https host).
+  await page.route("https://lists.example/**", async (r) => { const p = new URL(r.request().url()).pathname; const body = other[p]; await r.fulfill(body ? { status: 200, body, headers: { "access-control-allow-origin": "*", "content-type": "application/json" } } : { status: 404, body: "no" }); });
+  await go(page, "#/lists"); await page.waitForSelector("#src");
+  await page.fill("#src", "http://lists.example/list.json"); await page.click("#addsrc"); ok(await page.isVisible(".msg.bad"), "non-https list refused");
+  await page.fill("#src", "https://lists.example/bad.json"); await page.click("#addsrc"); await page.waitForFunction(() => document.body.textContent.includes("not an App Shelf list"));
+  ok(true, "invalid list refused with a plain reason");
+  await page.fill("#src", "https://lists.example/list.json"); await page.click("#addsrc"); await page.waitForFunction(() => document.body.textContent.includes("Neighbour"));
+  await go(page, "#/apps"); ok((await page.textContent("#view")).includes("Sample Notes"), "apps from an added list appear");
+  await go(page, "#/lists"); await page.click("[data-toggle]"); await go(page, "#/apps");
+  ok(!(await page.textContent("#view")).includes("Sample Notes"), "turning a list off hides its apps");
+
+  // Backup round trip into a fresh phone; merging twice adds nothing.
+  await go(page, "#/backup"); await page.waitForSelector("#out"); const backup = await page.inputValue("#out");
+  const ctx2 = await browser.newContext({ serviceWorkers: "block" });
+  const p2 = await newPage(ctx2);
+  await p2.goto(BASE + "#/backup"); await p2.waitForSelector("#in");
+  await p2.fill("#in", backup); await p2.click("#prev");
+  ok((await p2.textContent("#pv")).includes("Will add 1 apps, 1 lists and 1 reports"), "backup preview counts");
+  await p2.click("#apply"); await p2.waitForSelector(".top");
+  const d2 = await stored(p2), d1 = await stored(page);
+  ok(JSON.stringify(d2.apps) === JSON.stringify(d1.apps) && JSON.stringify(d2.reports) === JSON.stringify(d1.reports) && d2.sources.length === 1, "restored data matches exactly");
+  await go(p2, "#/backup"); await p2.waitForSelector("#in"); await p2.fill("#in", backup); await p2.click("#prev");
+  ok((await p2.textContent("#pv")).includes("Will add 0 apps") && !(await p2.isVisible("#apply")), "second merge adds nothing");
+  await p2.fill("#in", "{not json"); await p2.click("#prev"); ok(await p2.isVisible(".msg.bad"), "bad backup text refused");
+
+  // Two windows: the stale one cannot overwrite.
+  const pA = await newPage(ctx2), pB = await newPage(ctx2);
+  await pA.goto(BASE + "#/add"); await pB.goto(BASE + "#/add"); await pA.waitForSelector("#f-name"); await pB.waitForSelector("#f-name");
+  await pA.fill("#f-name", "Window A"); await pA.fill("#f-url", "https://a.example.org/"); await pA.click("button[type=submit]"); await pA.waitForSelector(".hero");
+  await pB.fill("#f-name", "Window B"); await pB.fill("#f-url", "https://b.example.org/"); await pB.click("button[type=submit]");
+  ok((await pB.textContent(".msg.bad")).includes("another window"), "stale window blocked");
+  const d3 = await stored(pA); ok(d3.apps.some((a) => a.name === "Window A") && !d3.apps.some((a) => a.name === "Window B"), "first window's change kept");
+
+  // Injected storage failure leaves everything as it was.
+  await pA.goto(BASE + "#/today"); await pA.reload(); await pA.waitForSelector(".card");
+  const before = await pA.evaluate(() => localStorage.getItem("appshelf.data.v1"));
+  await pA.evaluate(() => { const real = window.__realSet = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === "appshelf.data.v1") throw new Error("QuotaExceededError"); return real.call(this, k, v); }; });
+  await go(pA, "#/add"); await pA.waitForSelector("#f-name"); await pA.fill("#f-name", "Should Fail"); await pA.fill("#f-url", "https://fail.example.org/"); await pA.click("button[type=submit]");
+  ok((await pA.textContent(".msg.bad")).includes("Nothing was changed"), "storage failure reported");
+  ok((await pA.evaluate(() => localStorage.getItem("appshelf.data.v1"))) === before, "storage unchanged after failure");
+
+  // Damaged data: last good copy restored, damage quarantined.
+  await pA.evaluate(() => { Storage.prototype.setItem = window.__realSet; localStorage.setItem("appshelf.data.v1.prev", localStorage.getItem("appshelf.data.v1")); localStorage.setItem("appshelf.data.v1", "{broken"); });
+  await pA.goto(BASE + "#/today"); await pA.reload(); await pA.waitForSelector(".top");
+  ok((await pA.textContent("#view")).includes("last good copy was restored"), "damage reported");
+  ok((await pA.evaluate(() => Object.keys(localStorage))).some((k) => k.startsWith("appshelf.quarantine.")), "damaged copy quarantined");
+  ok((await stored(pA)).apps.some((a) => a.name === "Window A"), "data recovered from last good copy");
+
+  // Data saved by version 1.0.0 (no "installed" field) still opens and can be changed.
+  const old = { schema: 1, rev: 3, created: "2026-11-30T00:00:00Z", apps: [{ id: "old1", name: "Old Entry", url: "https://old.example.org/", summary: "from 1.0.0", category: "Tools", deleted: false, reports: [] }], sources: [], reports: [], log: [] };
+  const ctx3 = await browser.newContext({ serviceWorkers: "block" }); const p3 = await newPage(ctx3);
+  await p3.goto(BASE); await p3.evaluate((o) => localStorage.setItem("appshelf.data.v1", JSON.stringify(o)), old); await p3.reload(); await p3.waitForSelector(".card");
+  await go(p3, "#/apps"); ok((await p3.textContent("#view")).includes("Old Entry"), "1.0.0 data opens");
+  await getApp(p3, "2048", cat.apps.find((a) => a.id === "2048").url);
+  const d4 = await stored(p3); ok(d4.apps[0].name === "Old Entry" && d4.installed["2048"], "1.0.0 data kept and extended by a download");
+
+  ok(page.errors.length === 0 && p2.errors.length === 0 && p3.errors.length === 0, "no script errors during store tests: " + page.errors.concat(p2.errors, p3.errors).join("; "));
+  await ctx.close(); await ctx2.close(); await ctx3.close();
+}
+
+// ---------- 5. Downloads: verify, tamper, update, interrupt, damage, delete ----------
+{
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  const page = await newPage(ctx);
+  await page.goto(BASE); await page.waitForSelector(".card");
+
+  // A tampered file must fail the checksum and leave nothing installed.
+  await page.route("**/apps/gauth/js/main.js?appshelf-dl=*", async (r) => { const res = await r.fetch(); const body = (await res.text()).replace("function", "functio "); await r.fulfill({ status: 200, body, headers: { "content-type": "text/javascript" } }); });
+  const k = await keyOf(page, gauthUrl);
+  await go(page, "#/app/" + encodeURIComponent(k)); await page.waitForSelector(".hero .get"); await page.click(".hero .get");
+  await page.waitForSelector(".msg.bad", { timeout: 30000 });
+  ok((await page.textContent(".msg.bad")).includes("checksum") || (await page.textContent(".msg.bad")).includes("wrong size"), "tampered file refused");
+  ok(!((await stored(page)) || { installed: {} }).installed.gauth, "nothing recorded as installed after a failed download");
+  ok((await page.evaluate(() => caches.keys())).filter((n) => n.indexOf("appshelf-app-") === 0).length === 0, "no partial download left behind");
+  await page.unroute("**/apps/gauth/js/main.js?appshelf-dl=*");
+
+  // A good download.
+  await getApp(page, "gauth", gauthUrl);
+  let d = await stored(page);
+  const bundle = cat.apps.find((a) => a.id === "gauth").bundle;
+  ok(d.installed.gauth.version === bundle.version && d.installed.gauth.verified === "SHA-256" && d.log.some((l) => l.action === "install"), "download recorded, verified by SHA-256, logged");
+  const names = await page.evaluate(() => caches.keys());
+  ok(names.includes("appshelf-app-gauth@" + bundle.version) && !names.some((n) => n.includes("tmp")), "download stored under its version; temporary copy removed");
+
+  // Open runs it inside App Shelf.
+  await page.click(".hero .get"); await page.waitForSelector("#runner:not(.hidden)");
+  const frame = page.frameLocator("#run-frame");
+  await frame.locator("body").waitFor(); ok((await frame.locator("body").textContent()).includes("One-time passwords"), "downloaded app runs in the store");
+  await page.click("#run-done"); ok(await page.isHidden("#runner"), "Done closes the app");
+
+  // An update: pretend the phone holds an older version.
+  await page.evaluate((v) => caches.open("appshelf-app-gauth@" + v).then((src) => caches.open("appshelf-app-gauth@old").then((dst) => src.keys().then((ks) => Promise.all(ks.map((r) => src.match(r).then((res) => dst.put(r, res)))))))
+    .then(() => { const d = JSON.parse(localStorage.getItem("appshelf.data.v1")); d.installed.gauth.version = "old"; const t = JSON.stringify(d); localStorage.setItem("appshelf.data.v1", t); }), bundle.version);
+  await page.goto(BASE + "#/updates"); await page.reload(); await page.waitForFunction(() => document.querySelector("#upd-label .badge-dot"));
+  ok((await page.textContent("#view")).includes("UPDATE"), "update offered and badge shown");
+  ok(!(await page.evaluate(() => caches.keys())).includes("appshelf-app-gauth@" + bundle.version), "copy not matching the record cleaned up on start");
+  await page.click(".app-row .get"); await page.waitForFunction((v) => JSON.parse(localStorage.getItem("appshelf.data.v1")).installed.gauth.version === v, bundle.version, { timeout: 30000 });
+  await page.waitForTimeout(300);
+  const after = await page.evaluate(() => caches.keys());
+  ok(after.includes("appshelf-app-gauth@" + bundle.version) && !after.includes("appshelf-app-gauth@old"), "update replaces the old copy only after the new one is complete");
+  ok((await stored(page)).log.some((l) => l.action === "update"), "update logged");
+
+  // Damaged download: missing files are detected on start and offered for repair.
+  await page.evaluate((v) => caches.open("appshelf-app-gauth@" + v).then((c) => c.keys().then((ks) => Promise.all(ks.slice(0, 3).map((r) => c.delete(r))))), bundle.version);
+  await page.goto(BASE + "#/app/" + encodeURIComponent(k)); await page.reload(); await page.waitForFunction(() => document.querySelector(".hero .get .pill") && document.querySelector(".hero .get .pill").textContent === "REPAIR");
+  ok(true, "damaged download detected and offered for repair");
+  await page.click(".hero .get"); await page.waitForFunction(() => document.querySelector(".hero .get .pill") && document.querySelector(".hero .get .pill").textContent === "OPEN", null, { timeout: 30000 });
+  ok(true, "repair restores the download");
+
+  // Interrupted download: journal and temporary cache are cleaned up on start.
+  await page.evaluate(() => caches.open("appshelf-app-tmp-keeweb").then(() => localStorage.setItem("appshelf.journal", JSON.stringify({ id: "keeweb", version: "x" }))));
+  await page.goto(BASE + "#/today"); await page.reload(); await page.waitForSelector("#toast:not(.hidden)");
+  ok((await page.textContent("#toast")).includes("interrupted"), "interrupted download reported");
+  ok(!(await page.evaluate(() => caches.keys())).includes("appshelf-app-tmp-keeweb") && !(await page.evaluate(() => localStorage.getItem("appshelf.journal"))), "interrupted download cleaned up");
+
+  // Delete keeps the app's own data.
+  await page.evaluate(() => localStorage.setItem("gauth-test-key", "secret"));
+  await go(page, "#/uninstall/gauth"); await page.waitForSelector("#go"); await page.fill("#reason", "space"); await page.click("#go");
+  await page.waitForFunction(() => !JSON.parse(localStorage.getItem("appshelf.data.v1")).installed.gauth);
+  await page.waitForTimeout(200);
+  ok(!(await page.evaluate(() => caches.keys())).some((n) => n.indexOf("appshelf-app-gauth@") === 0), "delete removes the downloaded files");
+  ok((await page.evaluate(() => localStorage.getItem("gauth-test-key"))) === "secret", "delete keeps the app's own saved data");
+  ok((await stored(page)).log.some((l) => l.action === "uninstall" && l.reason === "space"), "delete logged with reason");
+  ok(page.errors.length === 0, "no script errors during download tests: " + page.errors.join("; "));
+  await ctx.close();
+}
+
+// ---------- 6. Fully offline: store, lists, screenshots and downloaded apps ----------
+{
+  const ctx = await browser.newContext();
+  const page = await newPage(ctx);
+  await page.goto(BASE); await page.waitForSelector(".card");
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload(); await page.waitForSelector(".card");
+  await getApp(page, "2048", cat.apps.find((a) => a.id === "2048").url);
+  await ctx.setOffline(true);
+  await page.goto(BASE + "#/today"); await page.reload(); await page.waitForSelector(".card", { timeout: 8000 }).catch(() => {});
+  ok((await page.locator(".card").count()) === cat.today.length, "store opens offline with Today stories");
+  const imgs = await page.evaluate(() => Promise.all([...document.images].map((i) => i.complete ? i.naturalWidth : new Promise((r) => { i.onload = () => r(i.naturalWidth); i.onerror = () => r(0); }))));
+  ok(imgs.length > 0 && imgs.every((w) => w > 0), "screenshots and icons load offline");
+  await go(page, "#/games"); await page.waitForSelector(".app-row");
+  ok((await page.locator(".app-row").count()) > 0, "tabs work offline");
+  const k = await keyOf(page, cat.apps.find((a) => a.id === "2048").url);
+  await go(page, "#/run/" + encodeURIComponent(k)); await page.waitForSelector("#runner:not(.hidden)");
+  await page.frameLocator("#run-frame").locator(".game-container").waitFor({ timeout: 8000 }).catch(() => {});
+  ok((await page.frameLocator("#run-frame").locator(".game-container").count()) === 1, "downloaded game runs offline inside the store");
+  const direct = await ctx.newPage(); await direct.goto(BASE + "apps/2048/");
+  ok((await direct.locator(".game-container").count()) === 1, "downloaded game opens offline at its own address (home-screen icon)");
+  await direct.goto(BASE + "apps/hextris/");
+  ok((await direct.textContent("body")).includes("not downloaded"), "app not downloaded explains itself offline");
+  await ctx.close();
+}
+
+// ---------- 7. Privacy and legal: no third-party requests, notices present ----------
+{
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  for (const a of cat.apps.filter((x) => x.bundle)) {
+    const page = await ctx.newPage(); const outside = [];
+    page.on("request", (r) => { if (!r.url().startsWith(BASE) && !r.url().startsWith("data:") && !r.url().startsWith("blob:")) outside.push(r.url()); });
+    await page.goto(BASE + a.bundle.path + (a.bundle.entry === "index.html" ? "" : a.bundle.entry)); await page.waitForTimeout(2500);
+    ok(outside.length === 0, `${a.id} makes no requests to other sites when opened: ${outside.slice(0, 3).join(", ")}`);
+    for (const f of ["APP-SHELF-NOTICE.txt", "THIRD-PARTY-NOTICES.txt"]) { const r = await page.request.get(BASE + a.bundle.path + f); ok(r.ok(), `${a.id} ships ${f}`); }
+    await page.close();
+  }
+  const page = await newPage(ctx);
+  await page.goto(BASE + "#/legal"); await page.waitForFunction(() => document.body.textContent.includes("GPL-3.0"));
+  ok((await page.textContent("#view")).includes("not affiliated"), "legal screen shows licences, privacy and trademarks");
+  ok(await page.evaluate(() => window.AppShelf.githubIssues() === ""), "no issue link guessed off GitHub Pages");
+  await ctx.close();
+}
+const fs = await import("node:fs/promises");
+for (const doc of ["README.md", "USER-MANUAL.md", "SECURITY.md", "PRIVACY.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "LEGAL.md", "THIRD-PARTY-NOTICES.md", "CHANGELOG.md", "LICENSE", "docs/MAINTAINING.md", ".nojekyll"]) {
+  let exists = true; try { await fs.access(path.join(ROOT, doc)); } catch { exists = false; } ok(exists, "repository has " + doc);
+}
+for (const doc of ["README.md", "USER-MANUAL.md", "SECURITY.md", "PRIVACY.md", "CONTRIBUTING.md", "LEGAL.md", "docs/MAINTAINING.md"]) {
+  const text = await fs.readFile(path.join(ROOT, doc), "utf8").catch(() => "");
+  for (const m of text.matchAll(/\]\((?!https?:|#|mailto:)([^)#\s]+)/g)) { let good = true; try { await fs.access(path.join(ROOT, path.dirname(doc), m[1])); } catch { good = false; } ok(good, `${doc} link ${m[1]} resolves`); }
+}
+
+// ---------- 8. Back buttons ----------
+{
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  const page = await newPage(ctx);
+  await page.goto(BASE + "#/games"); await page.waitForSelector(".app-row");
+  await page.click(".app-row a.meta"); await page.waitForSelector(".hero");
+  ok((await page.textContent("#back")).includes("Games"), "back button names the tab");
+  await page.click("#back"); await page.waitForSelector(".app-row"); ok(page.url().endsWith("#/games"), "back returns to the tab");
+  await page.goto(BASE + "#/app/" + encodeURIComponent(await keyOf(page, gauthUrl))); await page.waitForSelector(".hero");
+  await page.click("#back"); await page.waitForTimeout(200); ok(page.url().startsWith(BASE), "back on a page opened directly stays in App Shelf");
+  await page.click("#acct"); await page.click("a[href='#/backup']"); await page.waitForSelector("#out");
+  await page.goBack(); await page.waitForSelector("a[href='#/backup']"); ok(true, "device back goes one page back");
+  await ctx.close();
+}
+
+await browser.close(); s1.close();
+console.log(`\n${passes} passed, ${failures} failed`);
+process.exit(failures ? 1 : 0);

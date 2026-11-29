@@ -1,0 +1,30 @@
+{
+ "id": "tiddlywiki",
+ "version": "9b07095",
+ "repo": "https://github.com/Jermolene/jermolene.github.io",
+ "ref": "9b07095477be0744d98098371f05727ba80ffbe8",
+ "entry": "empty.html",
+ "size": 2556393,
+ "files": [
+  {
+   "path": "APP-SHELF-NOTICE.txt",
+   "size": 506,
+   "sha256": "ec170021519fcf428238e06224ca7467b860e18235e690fd22415de5ceaa7482"
+  },
+  {
+   "path": "LICENCES/TIDDLYWIKI-LICENSE.txt",
+   "size": 1612,
+   "sha256": "563955ffb71c1ff7090634d68164a68b8c76f1f9048a98fc6a0526124f447513"
+  },
+  {
+   "path": "THIRD-PARTY-NOTICES.txt",
+   "size": 1940,
+   "sha256": "6dc7070ad0afdc6fa74ce45c8373b40138d051807ba1d7bf62de9c7d8a9f770c"
+  },
+  {
+   "path": "empty.html",
+   "size": 2552335,
+   "sha256": "f161e81d0b25d6902ab259a5a8797c7a2a9abce3dc2d57e63d7a078100084028"
+  }
+ ]
+}

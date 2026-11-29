@@ -1,0 +1,19 @@
+name: Bug report
+description: Something in App Shelf does not work as it should.
+labels: ["bug"]
+body:
+  - type: input
+    id: device
+    attributes: { label: "Phone or computer, and browser", placeholder: "iPhone 6, Safari, iOS 12.5.8" }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: What you did, placeholder: "1. Opened Updates 2. Tapped UPDATE on GAuth" }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: "What you expected, and what happened instead" }
+    validations: { required: true }
+  - type: textarea
+    id: message
+    attributes: { label: "Any message shown, exactly as written" }

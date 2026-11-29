@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="App Shelf">
+<meta name="theme-color" content="#ffffff">
+<title>App Shelf</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+/* Design tokens: the only place raw colours, sizes and durations appear. */
+:root {
+  --bg: #ffffff; --bg-2: #f2f2f7; --text: #000000; --muted: #8a8a8e; --line: #e0e0e5; --card: #ffffff;
+  --accent: #0a60c9; --pill: #eff0f5; --pill-text: #0a60c9; --on-accent: #ffffff;
+  --good: #1a7f37; --warn: #9a6700; --bad: #b42318; --good-bg: #e6f4ea; --warn-bg: #fff4d6; --bad-bg: #fde8e6;
+  --shadow: 0 8px 24px rgba(0,0,0,.14); --bar: rgba(248,248,250,.94);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --s-xs: 12px; --s-s: 13px; --s-m: 16px; --s-l: 20px; --s-xl: 22px; --s-xxl: 32px;
+  --g-xs: 4px; --g-s: 8px; --g-m: 12px; --g-l: 16px; --g-xl: 20px; --g-xxl: 28px;
+  --r-s: 8px; --r-m: 12px; --r-l: 16px; --tap: 44px; --tabbar: 50px;
+  --icon-s: 64px; --icon-l: 112px; --t: .2s;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #000000; --bg-2: #1c1c1e; --text: #ffffff; --muted: #98989f; --line: #2c2c2e; --card: #1c1c1e;
+    --accent: #4c9bff; --pill: #2c2c2e; --pill-text: #4c9bff; --on-accent: #000000;
+    --good: #5bd17a; --warn: #f0c050; --bad: #ff7b6e; --good-bg: #12301b; --warn-bg: #332a0d; --bad-bg: #3a1512;
+    --shadow: 0 8px 24px rgba(0,0,0,.6); --bar: rgba(22,22,24,.94); }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: var(--s-m); line-height: 1.35; -webkit-text-size-adjust: 100%; }
+a { color: var(--accent); text-decoration: none; }
+button { font: inherit; color: inherit; }
+.hidden { display: none !important; }
+img { display: block; }
+
+#view { max-width: 680px; margin: 0 auto; padding: env(safe-area-inset-top) var(--g-xl) calc(var(--tabbar) + env(safe-area-inset-bottom) + var(--g-xxl)); min-height: 100vh; }
+
+/* Large titles, as on a phone's app store */
+.top { display: -webkit-flex; display: flex; -webkit-align-items: flex-end; align-items: flex-end; padding: var(--g-l) 0 var(--g-s); margin-bottom: var(--g-s); }
+.top .titles { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; }
+.date { font-size: var(--s-s); font-weight: 600; color: var(--muted); text-transform: uppercase; }
+h1.big { margin: 0; font-size: var(--s-xxl); font-weight: 700; letter-spacing: -.02em; overflow-wrap: break-word; word-wrap: break-word; }
+.avatar { -webkit-flex: 0 0 auto; flex: 0 0 auto; width: var(--tap); height: var(--tap); border: 0; border-radius: 50%; background: var(--pill); color: var(--accent); padding: 0; cursor: pointer; }
+.avatar svg { width: 24px; height: 24px; vertical-align: middle; }
+h2 { font-size: var(--s-xl); margin: var(--g-xxl) 0 var(--g-s); letter-spacing: -.01em; }
+.h2row { display: -webkit-flex; display: flex; -webkit-align-items: baseline; align-items: baseline; -webkit-justify-content: space-between; justify-content: space-between; border-top: 1px solid var(--line); margin-top: var(--g-xl); }
+.h2row h2 { margin-top: var(--g-l); }
+
+/* Navigation bar for pushed pages */
+.nav { position: -webkit-sticky; position: sticky; top: 0; z-index: 5; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin: 0 calc(-1 * var(--g-xl)); padding: env(safe-area-inset-top) var(--g-s) 0;
+  min-height: var(--tap); background: var(--bar); border-bottom: 1px solid var(--line); }
+.nav .back { min-height: var(--tap); min-width: var(--tap); border: 0; background: transparent; color: var(--accent); font-size: var(--s-m); padding: 0 var(--g-s); cursor: pointer; }
+.nav .ntitle { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; text-align: center; font-weight: 600; padding-right: var(--tap); overflow-wrap: break-word; word-wrap: break-word; }
+
+/* App rows */
+.list { margin: 0; padding: 0; }
+.app-row { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: var(--g-m) 0; border-top: 1px solid var(--line); }
+.app-row:first-child { border-top: 0; }
+.app-row .rank { width: 22px; -webkit-flex: 0 0 auto; flex: 0 0 auto; font-weight: 600; color: var(--muted); }
+.app-row .meta { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; margin: 0 var(--g-m); color: var(--text); }
+.app-row .name { font-size: var(--s-m); overflow-wrap: break-word; word-wrap: break-word; }
+.app-row .sub { font-size: var(--s-s); color: var(--muted); overflow-wrap: break-word; word-wrap: break-word; }
+.icon { -webkit-flex: 0 0 auto; flex: 0 0 auto; width: var(--icon-s); height: var(--icon-s); border-radius: 22%; border: 1px solid var(--line); overflow: hidden; background: var(--bg-2); }
+.icon img { width: 100%; height: 100%; }
+.icon.letter { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; color: #ffffff; font-weight: 700; font-size: 28px; border: 0; }
+.icon.lg { width: var(--icon-l); height: var(--icon-l); }
+.icon.lg.letter { font-size: 48px; }
+
+/* Get / Open buttons: a 44px tap area around a smaller pill */
+.get { -webkit-flex: 0 0 auto; flex: 0 0 auto; min-width: 76px; min-height: var(--tap); border: 0; background: transparent; padding: 0; cursor: pointer; text-align: center; }
+.get .pill { display: inline-block; min-width: 72px; padding: 5px var(--g-m); border-radius: 999px; background: var(--pill); color: var(--pill-text); font-weight: 700; font-size: var(--s-m); letter-spacing: .02em; }
+.get.primary .pill { background: var(--accent); color: var(--on-accent); }
+.get .cap { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+.ring { width: 30px; height: 30px; vertical-align: middle; }
+.ring circle { fill: none; stroke-width: 3; }
+.ring .track { stroke: var(--pill); }
+.ring .done { stroke: var(--accent); -webkit-transition: stroke-dashoffset var(--t); transition: stroke-dashoffset var(--t); }
+
+/* Today cards */
+.card { display: block; position: relative; margin: 0 0 var(--g-xxl); border-radius: var(--r-l); overflow: hidden; background: var(--card); box-shadow: var(--shadow); color: var(--text); }
+.card > a { color: inherit; }
+.card .shot { height: 250px; overflow: hidden; background: var(--bg-2); }
+.card .shot img { width: 100%; }
+.card .words { padding: var(--g-l) var(--g-l) var(--g-s); }
+.eyebrow { font-size: var(--s-s); font-weight: 700; color: var(--muted); text-transform: uppercase; }
+.card h3 { margin: var(--g-xs) 0 var(--g-s); font-size: 26px; line-height: 1.12; letter-spacing: -.01em; overflow-wrap: break-word; word-wrap: break-word; }
+.card p { margin: 0; color: var(--muted); }
+.card .app-row { margin: 0 var(--g-l); }
+
+/* App page */
+.hero { display: -webkit-flex; display: flex; padding: var(--g-l) 0; }
+.hero .meta { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; margin-left: var(--g-l); display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+.hero h1 { margin: 0; font-size: var(--s-xl); line-height: 1.15; overflow-wrap: break-word; word-wrap: break-word; }
+.hero .sub { color: var(--muted); margin: var(--g-xs) 0 auto; overflow-wrap: break-word; word-wrap: break-word; }
+.hero .get { text-align: left; margin-top: var(--g-s); }
+.strip { display: -webkit-flex; display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: var(--g-m) 0; }
+.strip .cell { -webkit-flex: 0 0 auto; flex: 0 0 auto; min-width: 104px; padding: 0 var(--g-m); text-align: center; border-left: 1px solid var(--line); }
+.strip .cell:first-child { border-left: 0; padding-left: 0; }
+.strip .k { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 600; }
+.strip .v { font-size: var(--s-l); font-weight: 700; color: var(--muted); }
+.strip .v.good { color: var(--good); } .strip .v.warn { color: var(--warn); } .strip .v.bad { color: var(--bad); }
+.strip .d { font-size: 11px; color: var(--muted); }
+.shots { display: -webkit-flex; display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch; padding: var(--g-s) 0; }
+.shots img { -webkit-flex: 0 0 auto; flex: 0 0 auto; width: 200px; height: 355px; border-radius: var(--r-m); border: 1px solid var(--line); margin-right: var(--g-m); }
+.text { margin: 0 0 var(--g-m); overflow-wrap: break-word; word-wrap: break-word; }
+.muted { color: var(--muted); }
+.small { font-size: var(--s-s); }
+.info { margin: 0; }
+.info .irow { display: -webkit-flex; display: flex; -webkit-justify-content: space-between; justify-content: space-between; padding: var(--g-m) 0; border-top: 1px solid var(--line); min-height: var(--tap); }
+.info .irow:first-child { border-top: 0; }
+.info .ik { color: var(--muted); -webkit-flex: 0 0 auto; flex: 0 0 auto; margin-right: var(--g-l); }
+.info .iv { text-align: right; min-width: 0; overflow-wrap: break-word; word-wrap: break-word; word-break: break-word; }
+.report { background: var(--bg-2); border-radius: var(--r-m); padding: var(--g-m) var(--g-l); margin: 0 0 var(--g-s); }
+.report b { display: block; }
+
+/* Buttons and forms */
+.btn { display: block; width: 100%; min-height: var(--tap); margin: 0 0 var(--g-m); padding: var(--g-m); border: 0; border-radius: var(--r-m); background: var(--accent); color: var(--on-accent);
+  font-weight: 600; text-align: center; cursor: pointer; }
+.btn.secondary { background: var(--pill); color: var(--accent); }
+.btn.danger { background: var(--pill); color: var(--bad); }
+.btn:disabled { opacity: .5; }
+.link-row { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; min-height: var(--tap); padding: var(--g-m) 0; border-top: 1px solid var(--line); color: var(--text); }
+.link-row:first-child { border-top: 0; }
+.link-row .grow { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; word-wrap: break-word; }
+.link-row .chev { color: var(--muted); margin-left: var(--g-s); }
+.link-row .act { min-height: var(--tap); border: 0; background: transparent; color: var(--accent); padding: 0 var(--g-s); cursor: pointer; }
+.panel { background: var(--bg-2); border-radius: var(--r-m); padding: 0 var(--g-l); margin: 0 0 var(--g-l); }
+label.field { display: block; padding: var(--g-m) 0; border-top: 1px solid var(--line); }
+label.field:first-child { border-top: 0; }
+label.field span { display: block; font-size: var(--s-s); color: var(--muted); margin-bottom: var(--g-xs); }
+input[type=text], input[type=url], input[type=search], select, textarea { width: 100%; min-height: var(--tap); padding: var(--g-s); border: 1px solid var(--line); border-radius: var(--r-s);
+  background: var(--bg); color: var(--text); font: inherit; font-size: var(--s-m); -webkit-appearance: none; }
+textarea { min-height: 120px; resize: vertical; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: var(--s-s); }
+.check { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; min-height: var(--tap); border-top: 1px solid var(--line); }
+.check input { width: 22px; height: 22px; margin: 0 var(--g-m) 0 0; -webkit-flex: 0 0 auto; flex: 0 0 auto; }
+.searchbox { margin: 0 0 var(--g-l); }
+.msg { padding: var(--g-m) var(--g-l); border-radius: var(--r-m); margin: var(--g-m) 0; overflow-wrap: break-word; word-wrap: break-word; }
+.msg.bad { background: var(--bad-bg); color: var(--bad); } .msg.warn { background: var(--warn-bg); color: var(--warn); } .msg.good { background: var(--good-bg); color: var(--good); }
+.mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: var(--s-s); word-break: break-all; }
+
+/* Tab bar */
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 8; display: -webkit-flex; display: flex; background: var(--bar); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.tabbar button { -webkit-flex: 1 1 0; flex: 1 1 0; min-width: 0; min-height: var(--tabbar); border: 0; background: transparent; color: var(--muted); font-size: 10px; padding: 4px 0 2px; cursor: pointer; }
+.tabbar button svg { display: block; width: 26px; height: 26px; margin: 0 auto 2px; }
+.tabbar button.on { color: var(--accent); }
+.badge-dot { display: inline-block; min-width: 16px; padding: 0 4px; border-radius: 8px; background: var(--bad); color: #ffffff; font-size: 10px; margin-left: 2px; }
+
+/* App runner: a downloaded app opens full screen inside App Shelf */
+#runner { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 20; background: var(--bg); display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+#runner .rbar { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: env(safe-area-inset-top) var(--g-s) 0; min-height: var(--tap); border-bottom: 1px solid var(--line); background: var(--bar); }
+#runner .rbar button { min-height: var(--tap); border: 0; background: transparent; color: var(--accent); font-weight: 600; padding: 0 var(--g-s); cursor: pointer; }
+#runner .rbar .rname { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; text-align: center; font-weight: 600; overflow-wrap: break-word; word-wrap: break-word; }
+#runner iframe { -webkit-flex: 1 1 auto; flex: 1 1 auto; width: 100%; border: 0; background: #ffffff; }
+#toast { position: fixed; left: var(--g-l); right: var(--g-l); bottom: calc(var(--tabbar) + var(--g-l) + env(safe-area-inset-bottom)); z-index: 30; padding: var(--g-m) var(--g-l);
+  border-radius: var(--r-m); background: var(--text); color: var(--bg); text-align: center; }
+</style>
+</head>
+<body>
+<main id="view" tabindex="-1"></main>
+<nav class="tabbar" id="tabbar" aria-label="Sections">
+  <button type="button" data-tab="today"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="4" y="3" width="18" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 9h10M8 13h10M8 17h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Today</button>
+  <button type="button" data-tab="games"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M7 9h12a4 4 0 0 1 4 4v1a4 4 0 0 1-7 2.6L15 15h-4l-1 1.6A4 4 0 0 1 3 14v-1a4 4 0 0 1 4-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 11v4M6 13h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="12.5" r="1.3" fill="currentColor"/></svg>Games</button>
+  <button type="button" data-tab="apps"><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="4" y="4" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14.5" y="4" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="14.5" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="14.5" y="14.5" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>Apps</button>
+  <button type="button" data-tab="updates"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 4v12M8 11l5 5 5-5M5 21h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="upd-label">Updates</span></button>
+  <button type="button" data-tab="search"><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l5.5 5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Search</button>
+</nav>
+<div id="runner" class="hidden" role="dialog" aria-label="App">
+  <div class="rbar"><button type="button" id="run-done">Done</button><div class="rname" id="run-name"></div><button type="button" id="run-home">Home Screen</button></div>
+  <iframe id="run-frame" title="App"></iframe>
+</div>
+<div id="toast" class="hidden" role="status"></div>
+<noscript><p>App Shelf needs JavaScript turned on in Safari settings.</p></noscript>
+
+<script>
+/* App Shelf. Written in ES5 on purpose: Safari 12 on the iPhone 5s, 6 and 6 Plus must be able
+   to run every line. No library, no build step, nothing loaded from another site.
+   tests/test.mjs parses this script as ES5 to enforce it. */
+(function () {
+  "use strict";
+
+  var KEY = "appshelf.data.v1";          // the user's own data (same key as 1.0.0, so old data opens)
+  var PREV = "appshelf.data.v1.prev";    // last good copy, written before every change
+  var CACHE = "appshelf.cache.";         // saved copies of catalogue lists
+  var JOURNAL = "appshelf.journal";      // marks a download in progress, to clean up after a crash
+  var BUILTIN = "catalogue.json";
+  var APPCACHE = "appshelf-app-";        // Cache Storage name prefix for downloaded apps
+  var CATEGORIES = ["Security", "Notes", "Sharing", "Tools", "Reading", "Maps", "Messaging", "Games", "Other"];
+  var DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  var view = document.getElementById("view");
+
+  /* ---------- helpers ---------- */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function nowStamp() { return new Date().toISOString(); }
+  function uid() { return "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function toast(t) { var el = $("toast"); el.textContent = t; el.className = ""; clearTimeout(toast.t); toast.t = setTimeout(function () { el.className = "hidden"; }, 2800); }
+  function size(n) { if (!n && n !== 0) return "—"; if (n < 1024 * 1024) return Math.max(1, Math.round(n / 1024)) + " KB"; return (n / 1048576).toFixed(1) + " MB"; }
+  function normUrl(u) {
+    var s = String(u || "").trim().replace(/#.*$/, "");
+    var m = /^(https?):\/\/([^\/?]+)(.*)$/i.exec(s);
+    if (!m) return s.toLowerCase();
+    var rest = (m[3] || "/").replace(/\/index\.html?$/i, "/").replace(/\/+$/, "");
+    return m[1].toLowerCase() + "://" + m[2].toLowerCase().replace(/^www\./, "") + rest;
+  }
+  function normName(n) { return String(n || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
+  function distance(a, b) {
+    var i, j, cur, row = [];
+    for (j = 0; j <= b.length; j++) row[j] = j;
+    for (i = 1; i <= a.length; i++) {
+      cur = [i];
+      for (j = 1; j <= b.length; j++) cur[j] = Math.min(row[j] + 1, cur[j - 1] + 1, row[j - 1] + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+      row = cur;
+    }
+    return row[b.length];
+  }
+  function iosVersion() { var m = /OS (\d+)_(\d+)(?:_(\d+))?/.exec(navigator.userAgent); return m ? m[1] + "." + m[2] + (m[3] ? "." + m[3] : "") : ""; }
+  function absolute(rel) { var a = document.createElement("a"); a.href = rel; return a.href; }
+
+  /* ---------- storage: all-or-nothing writes with a last-good copy ---------- */
+  var data = null, loadedRaw = null, storageProblem = "";
+  function emptyData() { return { schema: 1, rev: 0, created: nowStamp(), apps: [], sources: [], reports: [], log: [], installed: {} }; }
+  function validData(d) { return d && d.schema === 1 && typeof d.rev === "number" && d.apps instanceof Array && d.sources instanceof Array && d.reports instanceof Array && d.log instanceof Array; }
+  function upgrade(d) { if (!d.installed || typeof d.installed !== "object") d.installed = {}; return d; } // 1.0.0 data has no "installed"
+
+  function load() {
+    var raw = null, prev = null;
+    try { raw = localStorage.getItem(KEY); prev = localStorage.getItem(PREV); }
+    catch (e) { storageProblem = "This browser is blocking storage (private browsing?). Nothing you add or download can be kept."; data = emptyData(); return; }
+    if (raw === null) { data = emptyData(); loadedRaw = null; return; }
+    try { var d = JSON.parse(raw); if (!validData(d)) throw new Error("bad shape"); data = upgrade(d); loadedRaw = raw; return; }
+    catch (e) {
+      try { localStorage.setItem("appshelf.quarantine." + Date.now(), raw); } catch (e2) {}
+      try { var p = JSON.parse(prev); if (!validData(p)) throw new Error("bad prev"); data = upgrade(p); localStorage.setItem(KEY, prev); loadedRaw = prev;
+        storageProblem = "Your saved data was damaged. The last good copy was restored, and the damaged copy was kept for recovery."; }
+      catch (e3) { data = emptyData(); loadedRaw = null; storageProblem = "Your saved data was damaged and no good copy was found. The damaged copy was kept; see Account, then Backup."; }
+    }
+  }
+  // change(fn, entry): apply fn to a copy, record entry in the change log, write once.
+  // If anything fails, storage and memory are left exactly as they were.
+  function change(fn, entry) {
+    var current;
+    try { current = localStorage.getItem(KEY); } catch (e) { throw new Error("Storage is not available, so the change was not saved."); }
+    if (current !== loadedRaw) throw new Error("App Shelf was changed in another window or tab. Reload this page before making changes, so nothing is overwritten.");
+    var next = clone(data);
+    fn(next);
+    next.rev = data.rev + 1;
+    entry.at = nowStamp(); entry.rev = next.rev;
+    next.log.push(entry);
+    var text = JSON.stringify(next);
+    try {
+      if (current !== null) localStorage.setItem(PREV, current);
+      localStorage.setItem(KEY, text);
+      if (localStorage.getItem(KEY) !== text) throw new Error("read-back mismatch");
+    } catch (e) {
+      try { if (current !== null) localStorage.setItem(KEY, current); else localStorage.removeItem(KEY); } catch (e2) {}
+      throw new Error("The change could not be saved (storage may be full). Nothing was changed.");
+    }
+    data = next; loadedRaw = text;
+  }
+  function tryChange(fn, entry) { try { change(fn, entry); return true; } catch (e) { showError(e.message); return false; } }
+
+  /* ---------- catalogues ---------- */
+  var catalogues = {};
+  function sourceList() {
+    var list = [{ url: BUILTIN, name: "App Shelf", builtin: true, enabled: true }];
+    for (var i = 0; i < data.sources.length; i++) if (!data.sources[i].removed) list.push(data.sources[i]);
+    return list;
+  }
+  function validCatalogue(c) {
+    if (!c || c.format !== "pwa-catalogue/1" || !(c.apps instanceof Array)) return "This is not an App Shelf list (format pwa-catalogue/1).";
+    for (var i = 0; i < c.apps.length; i++) { var a = c.apps[i]; if (!a || !a.id || !a.name || !/^https:\/\//i.test(a.url || "")) return "Entry " + (i + 1) + " is missing an id, a name or an https address."; }
+    return "";
+  }
+  function getJson(url, done) {
+    var x = new XMLHttpRequest();
+    x.open("GET", url + (url.indexOf("?") < 0 ? "?" : "&") + "t=" + Date.now(), true);
+    x.timeout = 20000;
+    x.onload = function () {
+      if (x.status < 200 || x.status >= 300) return done("The list could not be fetched (HTTP " + x.status + ").");
+      var d; try { d = JSON.parse(x.responseText); } catch (e) { return done("The list is not valid JSON."); }
+      done(null, d);
+    };
+    x.onerror = function () { done("The list could not be reached. You may be offline, or the site may not allow other sites to read it."); };
+    x.ontimeout = function () { done("The list took too long to answer."); };
+    x.send();
+  }
+  function loadCatalogue(url, done) {
+    getJson(url, function (err, d) {
+      var bad = err || validCatalogue(d);
+      if (!bad) { catalogues[url] = { ok: true, data: d, fetched: nowStamp() }; try { localStorage.setItem(CACHE + url, JSON.stringify(catalogues[url])); } catch (e) {} }
+      else {
+        var cached = null; try { cached = JSON.parse(localStorage.getItem(CACHE + url)); } catch (e) {}
+        if (cached && cached.ok) { cached.fromCache = true; cached.error = bad; catalogues[url] = cached; } else catalogues[url] = { ok: false, error: bad };
+      }
+      if (done) done();
+    });
+  }
+  function loadAll(done) { var list = sourceList(), left = list.length; for (var i = 0; i < list.length; i++) loadCatalogue(list[i].url, function () { if (--left === 0 && done) done(); }); }
+
+  // One merged view of every list and the user's own entries. Same address = same app.
+  function allApps() {
+    var byUrl = {}, out = [], list = sourceList(), i, j;
+    function add(app, srcName, builtin, isLocal) {
+      var k = normUrl(app.url), e = byUrl[k];
+      if (!e) { e = byUrl[k] = { app: app, key: k, sources: [], local: null, check: null, reports: [], bundle: null }; out.push(e); }
+      e.sources.push(srcName);
+      if (isLocal) e.local = app;
+      if (!e.check && app.check) e.check = app.check;
+      // Only the store's own list can offer downloads: the files must live at this web address.
+      if (builtin && app.bundle && !e.bundle) { e.bundle = app.bundle; e.app = app; }
+      if (app.reports) for (var r = 0; r < app.reports.length; r++) e.reports.push(app.reports[r]);
+    }
+    for (i = 0; i < list.length; i++) {
+      var c = catalogues[list[i].url];
+      if (list[i].enabled === false || !c || !c.ok) continue;
+      for (j = 0; j < c.data.apps.length; j++) add(c.data.apps[j], list[i].name || c.data.name || list[i].url, !!list[i].builtin, false);
+    }
+    for (i = 0; i < data.apps.length; i++) if (!data.apps[i].deleted) add(data.apps[i], "Added by you", false, true);
+    for (i = 0; i < data.reports.length; i++) { var rep = data.reports[i]; if (byUrl[rep.appKey]) byUrl[rep.appKey].reports.push(rep); }
+    return out;
+  }
+  function findEntry(key) { var all = allApps(); for (var i = 0; i < all.length; i++) if (all[i].key === key) return all[i]; return null; }
+  function findById(id) { var all = allApps(); for (var i = 0; i < all.length; i++) if (all[i].bundle && all[i].app.id === id) return all[i]; return null; }
+  function isGame(e) { return e.app.kind === "game" || e.app.category === "Games"; }
+
+  /* ---------- downloads ---------- */
+  var progress = {};   // id -> 0..1 while downloading
+  var damaged = {};    // id -> true when a downloaded app's files are incomplete
+  var cachesOk = typeof caches !== "undefined" && typeof fetch === "function";
+
+  function installState(e) {
+    if (!e.bundle) return "web";
+    var id = e.app.id, inst = data.installed[id];
+    if (progress[id] != null) return "loading";
+    if (!inst) return "none";
+    if (damaged[id]) return "damaged";
+    if (inst.version !== e.bundle.version) return "update";
+    return "installed";
+  }
+  function hex(buf) { var b = new Uint8Array(buf), s = ""; for (var i = 0; i < b.length; i++) s += (b[i] < 16 ? "0" : "") + b[i].toString(16); return s; }
+  function digest(buf) {
+    if (window.crypto && crypto.subtle && crypto.subtle.digest) return crypto.subtle.digest("SHA-256", buf).then(hex);
+    return Promise.resolve(null); // no Web Crypto (plain http): size is still checked
+  }
+  function cacheName(id, version) { return APPCACHE + id + "@" + version; }
+
+  // Download every file into a temporary cache, verify each one, then publish the
+  // finished copy under a new name. The old version stays usable until the new one is complete.
+  function install(e) {
+    var id = e.app.id, b = e.bundle, base = b.path, tmp = APPCACHE + "tmp-" + id, files, done = 0, total = 0, unverified = 0;
+    if (!cachesOk) { showError("This browser cannot store downloads (no Cache Storage). The app can still be opened online."); return; }
+    if (progress[id] != null) return;
+    try { localStorage.setItem(JOURNAL, JSON.stringify({ id: id, version: b.version, started: nowStamp() })); } catch (err) {}
+    progress[id] = 0; refreshButtons();
+    var q = "?appshelf-dl=" + encodeURIComponent(b.version);
+    fetch(base + "bundle.json" + q, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("The download list is missing (HTTP " + r.status + ")."); return r.json(); })
+      .then(function (bj) {
+        if (bj.version !== b.version) throw new Error("The store's list and the app's files disagree on the version. Refresh lists and try again.");
+        files = bj.files; for (var i = 0; i < files.length; i++) total += files[i].size;
+        return caches.delete(tmp).then(function () { return caches.open(tmp); });
+      })
+      .then(function (cache) {
+        var i = 0, got = 0;
+        function next() {
+          if (i >= files.length) return Promise.resolve(cache);
+          var f = files[i++];
+          return fetch(base + f.path + q, { cache: "no-store" }).then(function (r) {
+            if (!r.ok) throw new Error(f.path + " could not be downloaded (HTTP " + r.status + ").");
+            var type = r.headers.get("content-type") || "application/octet-stream";
+            return r.arrayBuffer().then(function (buf) {
+              if (buf.byteLength !== f.size) throw new Error(f.path + " arrived damaged (wrong size).");
+              return digest(buf).then(function (h) {
+                if (h === null) unverified++; else if (h !== f.sha256) throw new Error(f.path + " arrived damaged (checksum does not match).");
+                var res = new Response(buf, { headers: { "content-type": type } });
+                var puts = [cache.put(base + f.path, res.clone())];
+                if (f.path === "index.html") puts.push(cache.put(base, res.clone())); // the folder address opens the start page
+                return Promise.all(puts);
+              });
+            });
+          }).then(function () { got += f.size; done++; progress[id] = total ? got / total : done / files.length; refreshButtons(); return next(); });
+        }
+        return next();
+      })
+      .then(function (cache) {
+        // Copy the complete, verified set to its final name, then drop older versions.
+        return caches.open(cacheName(id, b.version)).then(function (fin) {
+          return cache.keys().then(function (keys) {
+            return Promise.all(keys.map(function (k) { return cache.match(k).then(function (res) { return fin.put(k, res); }); }));
+          }).then(function () { return fin.keys(); });
+        });
+      })
+      .then(function (keys) {
+        if (keys.length < files.length) throw new Error("The download could not be completed (storage may be full).");
+        var wasUpdate = !!data.installed[id];
+        if (!tryChange(function (d) { d.installed[id] = { version: b.version, size: total, files: files.length, at: nowStamp(), verified: unverified ? "size only" : "SHA-256" }; },
+          { action: wasUpdate ? "update" : "install", id: id, after: { name: e.app.name, version: b.version } })) throw new Error("");
+        return caches.keys().then(function (names) {
+          return Promise.all(names.filter(function (n) { return n.indexOf(APPCACHE + id + "@") === 0 && n !== cacheName(id, b.version) || n === tmp; }).map(function (n) { return caches.delete(n); }));
+        });
+      })
+      .then(function () { delete progress[id]; delete damaged[id]; try { localStorage.removeItem(JOURNAL); } catch (err) {} toast(e.app.name + " is ready to use offline"); rerender(); })
+      ["catch"](function (err) {
+        delete progress[id];
+        caches.delete(tmp)["catch"](function () {});
+        caches.delete(cacheName(id, b.version)).then(function () { if (data.installed[id] && data.installed[id].version === b.version) damaged[id] = true; })["catch"](function () {});
+        try { localStorage.removeItem(JOURNAL); } catch (e2) {}
+        rerender();
+        if (err && err.message) showError("Download of " + e.app.name + " failed: " + err.message + " Nothing was changed; any earlier version still works.");
+      });
+  }
+  function uninstall(id, reason, done) {
+    var e = findById(id), name = e ? e.app.name : id, before = data.installed[id];
+    if (!tryChange(function (d) { delete d.installed[id]; }, { action: "uninstall", id: id, before: before, after: { name: name }, reason: reason })) return;
+    caches.keys().then(function (names) { return Promise.all(names.filter(function (n) { return n.indexOf(APPCACHE + id + "@") === 0; }).map(function (n) { return caches.delete(n); })); })
+      .then(function () { toast(name + " deleted. Its own saved data was kept."); done(); })["catch"](function () { done(); });
+  }
+  // On start: clean up after an interrupted download and confirm every downloaded app is complete.
+  function verifyDownloads(done) {
+    if (!cachesOk) return done();
+    var j = null; try { j = JSON.parse(localStorage.getItem(JOURNAL)); } catch (e) {}
+    caches.keys().then(function (names) {
+      var work = [];
+      names.forEach(function (n) {
+        if (n.indexOf(APPCACHE) !== 0) return;
+        var rest = n.slice(APPCACHE.length), at = rest.indexOf("@");
+        if (rest.indexOf("tmp-") === 0) { work.push(caches.delete(n)); return; }
+        var id = rest.slice(0, at), ver = rest.slice(at + 1), inst = data.installed[id];
+        if (!inst || inst.version !== ver) work.push(caches.delete(n)); // a copy the record does not point to
+      });
+      Object.keys(data.installed).forEach(function (id) {
+        var inst = data.installed[id];
+        work.push(caches.open(cacheName(id, inst.version)).then(function (c) { return c.keys(); }).then(function (k) { if (k.length < inst.files) damaged[id] = true; }));
+      });
+      return Promise.all(work);
+    }).then(function () {
+      if (j) { try { localStorage.removeItem(JOURNAL); } catch (e) {} toast("A download was interrupted. Tap Get to try again."); }
+      done();
+    })["catch"](function () { done(); });
+  }
+
+  /* ---------- pieces of the interface ---------- */
+  function iconHtml(e, large) {
+    var a = e.app, cls = "icon" + (large ? " lg" : "");
+    if (a.icon) return '<div class="' + cls + '"><img src="' + esc(a.icon) + '" alt=""></div>';
+    var hue = 0, n = a.name || "?"; for (var i = 0; i < n.length; i++) hue = (hue * 31 + n.charCodeAt(i)) % 360;
+    return '<div class="' + cls + ' letter" style="background:hsl(' + hue + ',55%,45%)">' + esc(n.charAt(0).toUpperCase()) + "</div>";
+  }
+  function ring(p) { var c = 2 * Math.PI * 12; return '<svg class="ring" viewBox="0 0 30 30" aria-label="Downloading ' + Math.round(p * 100) + ' per cent"><circle class="track" cx="15" cy="15" r="12"/><circle class="done" cx="15" cy="15" r="12" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - p)).toFixed(1) + '" transform="rotate(-90 15 15)"/></svg>'; }
+  function getButton(e, primary) {
+    var st = installState(e), key = esc(e.key), cls = "get" + (primary ? " primary" : "");
+    if (st === "loading") return '<button type="button" class="' + cls + '" data-get="' + key + '" aria-busy="true">' + ring(progress[e.app.id]) + "</button>";
+    var label = { web: "OPEN", none: "GET", update: "UPDATE", installed: "OPEN", damaged: "REPAIR" }[st];
+    var cap = st === "web" ? "Online only" : st === "none" ? size(e.bundle.size) : "";
+    return '<button type="button" class="' + cls + '" data-get="' + key + '"><span class="pill">' + label + "</span>" + (cap ? '<span class="cap">' + cap + "</span>" : "") + "</button>";
+  }
+  function appRow(e, rank) {
+    return '<div class="app-row">' + (rank ? '<div class="rank">' + rank + "</div>" : "") + '<a href="#/app/' + encodeURIComponent(e.key) + '">' + iconHtml(e) + "</a>" +
+      '<a class="meta" href="#/app/' + encodeURIComponent(e.key) + '"><div class="name">' + esc(e.app.name) + '</div><div class="sub">' + esc(e.app.subtitle || e.app.summary || "") + "</div></a>" + getButton(e) + "</div>";
+  }
+  function refreshButtons() {
+    var btns = document.querySelectorAll("[data-get]");
+    for (var i = 0; i < btns.length; i++) {
+      var e = findEntry(btns[i].getAttribute("data-get")); if (!e) continue;
+      var tmp = document.createElement("div"); tmp.innerHTML = getButton(e, btns[i].className.indexOf("primary") >= 0);
+      btns[i].parentNode.replaceChild(tmp.firstChild, btns[i]);
+    }
+    updateBadge();
+  }
+  function updateBadge() {
+    var n = 0, all = allApps(); for (var i = 0; i < all.length; i++) { var s = installState(all[i]); if (s === "update" || s === "damaged") n++; }
+    $("upd-label").innerHTML = "Updates" + (n ? ' <span class="badge-dot">' + n + "</span>" : "");
+  }
+  function onGet(key) {
+    var e = findEntry(key); if (!e) return;
+    var st = installState(e);
+    if (st === "web") { window.open(e.app.url, "_blank"); return; }
+    if (st === "none" || st === "update" || st === "damaged") return install(e);
+    if (st === "installed") location.hash = "#/run/" + encodeURIComponent(key);
+  }
+  document.addEventListener("click", function (ev) {
+    var t = ev.target; while (t && t !== document && !(t.getAttribute && t.getAttribute("data-get"))) t = t.parentNode;
+    if (t && t !== document) { ev.preventDefault(); onGet(t.getAttribute("data-get")); }
+  });
+
+  var avatarSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  function topBar(title, dateLine) {
+    return '<div class="top"><div class="titles">' + (dateLine ? '<div class="date">' + esc(dateLine) + "</div>" : "") + '<h1 class="big">' + esc(title) + '</h1></div><button class="avatar" type="button" id="acct" aria-label="Account and settings">' + avatarSvg + "</button></div>";
+  }
+  function navBar(title, backLabel) { return '<div class="nav"><button class="back" type="button" id="back">&#8249; ' + esc(backLabel || "Back") + '</button><div class="ntitle">' + esc(title || "") + "</div></div>"; }
+  function bindChrome() {
+    var a = $("acct"); if (a) a.onclick = function () { location.hash = "#/account"; };
+    var b = $("back"); if (b) b.onclick = goBack;
+  }
+  function goBack() { if (history.length > 1 && navDepth > 0) history.back(); else location.hash = "#/" + currentTab; }
+  function showError(m) { var el = document.createElement("div"); el.className = "msg bad"; el.setAttribute("role", "alert"); el.textContent = m; var top = view.querySelector(".top, .nav"); view.insertBefore(el, top ? top.nextSibling : view.firstChild); window.scrollTo(0, 0); }
+  function notices() {
+    var html = "", list = sourceList(), failed = [];
+    if (storageProblem) html += '<div class="msg warn">' + esc(storageProblem) + "</div>";
+    for (var i = 0; i < list.length; i++) { var c = catalogues[list[i].url]; if (c && (!c.ok || c.fromCache)) failed.push((list[i].name || list[i].url) + (c.ok ? " (showing saved copy)" : "")); }
+    if (failed.length) html += '<div class="msg warn">Could not refresh: ' + esc(failed.join(", ")) + ".</div>";
+    return html;
+  }
+
+  /* ---------- tabs ---------- */
+  var currentTab = "today", navDepth = 0, firstRoute = true;
+  function setTab(t) { currentTab = t; var b = document.querySelectorAll("#tabbar button"); for (var i = 0; i < b.length; i++) b[i].className = b[i].getAttribute("data-tab") === t ? "on" : ""; }
+
+  function screenToday() {
+    setTab("today");
+    var d = new Date(), all = allApps(), html = topBar("Today", DAYS[d.getDay()] + " " + d.getDate() + " " + MONTHS[d.getMonth()]) + notices(), stories = [], c = catalogues[BUILTIN];
+    if (c && c.ok && c.data.today) stories = c.data.today;
+    for (var i = 0; i < stories.length; i++) {
+      var e = findById(stories[i].app) || null; if (!e) continue;
+      var shot = e.app.screenshots && e.app.screenshots[0];
+      html += '<div class="card"><a href="#/app/' + encodeURIComponent(e.key) + '">' + (shot ? '<div class="shot"><img src="' + esc(shot) + '" alt=""></div>' : "") +
+        '<div class="words"><div class="eyebrow">' + esc(stories[i].eyebrow) + "</div><h3>" + esc(stories[i].title) + "</h3><p>" + esc(stories[i].blurb) + "</p></div></a>" + appRow(e) + "</div>";
+    }
+    if (!all.length) html += '<p class="muted">Loading…</p>';
+    html += '<p class="muted small">Every app here is free and open source. Apps with a Get button download onto this phone and run with no connection.</p>';
+    view.innerHTML = html; bindChrome();
+  }
+  function screenCategory(tab) {
+    setTab(tab);
+    var games = tab === "games", all = allApps().filter(function (e) { return games ? isGame(e) : !isGame(e); }), html = topBar(games ? "Games" : "Apps") + notices(), i;
+    all.sort(function (a, b) {
+      function rank(e) { var v = e.check && e.check.verdict; return (e.bundle ? 0 : 2) + (v === "fits" ? 0 : v === "probably-fits" ? 0.5 : 1); }
+      return rank(a) - rank(b) || a.app.name.localeCompare(b.app.name);
+    });
+    var offline = all.filter(function (e) { return !!e.bundle; }), online = all.filter(function (e) { return !e.bundle && !e.local; }), mine = all.filter(function (e) { return !!e.local; });
+    function section(title, list, ranked) { if (!list.length) return ""; var s = '<div class="h2row"><h2>' + title + '</h2></div><div class="list">'; for (var k = 0; k < list.length; k++) s += appRow(list[k], ranked ? k + 1 : 0); return s + "</div>"; }
+    html += section(games ? "Play offline" : "Works offline", offline, true) + section("Needs a connection", online, false) + section("Added by you", mine, false);
+    if (!all.length) html += '<p class="muted">' + (catalogues[BUILTIN] ? "Nothing here yet." : "Loading…") + "</p>";
+    view.innerHTML = html; bindChrome();
+  }
+  function screenUpdates() {
+    setTab("updates");
+    var all = allApps(), pending = [], have = [], used = 0, i;
+    for (i = 0; i < all.length; i++) { var s = installState(all[i]); if (s === "update" || s === "damaged") pending.push(all[i]); else if (s === "installed" || (s === "loading" && data.installed[all[i].app.id])) have.push(all[i]); }
+    for (var id in data.installed) used += data.installed[id].size || 0;
+    var html = topBar("Updates") + notices();
+    html += '<div class="h2row"><h2>Available</h2>' + (pending.length > 1 ? '<button class="get" type="button" id="all"><span class="pill">Update All</span></button>' : "") + "</div>";
+    html += pending.length ? '<div class="list">' + pending.map(function (e) { return appRow(e); }).join("") + "</div>" : '<p class="muted">All downloaded apps are up to date.</p>';
+    html += '<div class="h2row"><h2>Downloaded</h2></div>';
+    html += have.length ? '<div class="list">' + have.map(function (e) { return appRow(e); }).join("") + '</div><p class="muted small">' + size(used) + " used on this phone.</p>" : '<p class="muted">Nothing downloaded yet. Tap Get on any app marked with a size.</p>';
+    html += '<button class="btn secondary" type="button" id="refresh">Check for updates</button>';
+    view.innerHTML = html; bindChrome();
+    if ($("all")) $("all").onclick = function () { for (var k = 0; k < pending.length; k++) install(pending[k]); };
+    $("refresh").onclick = function () { var b = this; b.disabled = true; b.textContent = "Checking…"; loadAll(function () { screenUpdates(); toast("Lists refreshed"); }); };
+  }
+  var query = "";
+  function screenSearch() {
+    setTab("search");
+    var html = topBar("Search") + '<input type="search" class="searchbox" id="q" placeholder="Games, apps and more" value="' + esc(query) + '" aria-label="Search" autocapitalize="none">' + '<div id="results"></div>';
+    view.innerHTML = html; bindChrome();
+    $("q").oninput = function () { query = this.value; drawResults(); };
+    drawResults();
+  }
+  function drawResults() {
+    var q = query.trim().toLowerCase(), out = "", all = allApps(), i;
+    if (!q) {
+      out += '<div class="h2row"><h2>Discover</h2></div><div class="list">';
+      for (i = 0; i < CATEGORIES.length; i++) out += '<a class="link-row" href="#" data-cat="' + CATEGORIES[i] + '"><div class="grow">' + CATEGORIES[i] + '</div><span class="chev">&#8250;</span></a>';
+      out += '</div><a class="btn secondary" href="#/add">Add an app that is not listed</a>';
+    } else {
+      var hits = all.filter(function (e) { return (e.app.name + " " + (e.app.subtitle || "") + " " + (e.app.summary || "") + " " + (e.app.category || "")).toLowerCase().indexOf(q) >= 0; });
+      out += hits.length ? '<div class="list">' + hits.map(function (e) { return appRow(e); }).join("") + "</div>" : '<p class="muted">No results for “' + esc(query) + '”.</p><a class="btn secondary" href="#/add">Add it yourself</a>';
+    }
+    $("results").innerHTML = out;
+    var cats = $("results").querySelectorAll("[data-cat]");
+    for (i = 0; i < cats.length; i++) cats[i].onclick = function (ev) { ev.preventDefault(); query = this.getAttribute("data-cat"); $("q").value = query; drawResults(); };
+  }
+
+  /* ---------- the app page ---------- */
+  function screenApp(key) {
+    var e = findEntry(key);
+    if (!e) { view.innerHTML = navBar("", tabName()) + '<p class="muted">This app is not in any list that is turned on.</p>'; bindChrome(); return; }
+    var a = e.app, c = e.check, st = installState(e), html = navBar("", tabName()), i;
+    html += '<div class="hero">' + iconHtml(e, true) + '<div class="meta"><h1>' + esc(a.name) + '</h1><div class="sub">' + esc(a.subtitle || a.category || "") + "</div>" + getButton(e, true) + "</div></div>";
+    var w = 0; for (i = 0; i < e.reports.length; i++) if (e.reports[i].result === "works") w++;
+    var cv = !c ? ["—", "", "Not checked"] : c.verdict === "fits" ? ["Fits", "good", "Automatic check"] : c.verdict === "probably-fits" ? ["Likely", "warn", "Automatic check"] : c.verdict === "will-not-run" ? ["No", "bad", "Will not run"] : ["?", "", "Check failed"];
+    html += '<div class="strip">' +
+      '<div class="cell"><div class="k">iOS 12</div><div class="v ' + cv[1] + '">' + cv[0] + '</div><div class="d">' + cv[2] + "</div></div>" +
+      '<div class="cell"><div class="k">Reports</div><div class="v">' + (e.reports.length ? w + "/" + e.reports.length : "0") + '</div><div class="d">' + (e.reports.length ? "say it works" : "None yet") + "</div></div>" +
+      '<div class="cell"><div class="k">Size</div><div class="v">' + (e.bundle ? size(e.bundle.size) : "—") + '</div><div class="d">' + (e.bundle ? "Works offline" : "Online only") + "</div></div>" +
+      '<div class="cell"><div class="k">Category</div><div class="v">' + esc(a.category || "Other") + '</div><div class="d">&nbsp;</div></div>' +
+      '<div class="cell"><div class="k">Licence</div><div class="v">' + esc(a.licence || "—") + '</div><div class="d">Open source</div></div></div>';
+    if (a.screenshots && a.screenshots.length) { html += '<div class="shots">'; for (i = 0; i < a.screenshots.length; i++) html += '<img src="' + esc(a.screenshots[i]) + '" alt="Screenshot of ' + esc(a.name) + '">'; html += "</div>"; }
+    html += '<p class="text">' + esc(a.summary || "") + "</p>";
+    if (a.notes) html += '<p class="text muted">' + esc(a.notes) + "</p>";
+    if (st === "installed") html += '<a class="btn secondary" href="#/home/' + encodeURIComponent(e.key) + '">Add to Home Screen</a>';
+
+    html += '<div class="h2row"><h2>Reports from Real Phones</h2></div>';
+    if (!e.reports.length) html += '<p class="muted">No one has reported trying this on an old iPhone yet. Be the first.</p>';
+    for (i = 0; i < e.reports.length; i++) { var r = e.reports[i];
+      html += '<div class="report"><b>' + esc({ works: "Works", partly: "Partly works", broken: "Does not work" }[r.result] || r.result) + '</b><span class="small muted">' +
+        esc((r.device || "Device not given") + (r.ios ? ", iOS " + r.ios : "") + (r.date ? ", " + r.date : "") + (r.mine ? ", your report" : "")) + "</span>" + (r.note ? '<div class="small">' + esc(r.note) + "</div>" : "") + "</div>"; }
+    html += '<a class="btn secondary" href="#/report/' + encodeURIComponent(key) + '">Write a Report</a>';
+
+    html += '<div class="h2row"><h2>Information</h2></div><div class="info">';
+    function irow(k, v, raw) { return '<div class="irow"><div class="ik">' + esc(k) + '</div><div class="iv">' + (raw ? v : esc(v)) + "</div></div>"; }
+    html += irow("Provider", a.provider || "Not stated");
+    if (e.bundle) html += irow("Size", size(e.bundle.size) + ", " + e.bundle.files + " files") + irow("Version", e.bundle.version);
+    html += irow("Category", a.category || "Other");
+    html += irow("Compatibility", c ? c.summary + " Checked " + c.date + "." : "Not checked yet.");
+    if (c && c.warnings) for (i = 0; i < c.warnings.length; i++) html += irow("Warning", c.warnings[i]);
+    html += irow("Licence", a.licence || "Not stated");
+    if (e.bundle && e.bundle.modified && e.bundle.modified.length) html += irow("Changed by App Shelf", e.bundle.modified.join("; ") + ".");
+    if (st === "installed" || st === "update") html += irow("Downloaded", (data.installed[a.id].at || "").slice(0, 10) + ", checked by " + data.installed[a.id].verified);
+    html += irow("Listed by", e.sources.join(", "));
+    if (a.source) html += irow("Source code", '<a href="' + esc(a.source) + '" target="_blank" rel="noopener" class="mono">' + esc(a.source) + "</a>", true);
+    html += irow("Website", '<a href="' + esc(a.url) + '" target="_blank" rel="noopener" class="mono">' + esc(a.url) + "</a>", true);
+    html += "</div>";
+    if (e.local) html += '<a class="btn secondary" href="#/edit/' + encodeURIComponent(e.local.id) + '">Edit</a><a class="btn secondary" href="#/submit/' + encodeURIComponent(e.local.id) + '">Suggest for a Shared List</a><a class="btn danger" href="#/delete/' + encodeURIComponent(e.local.id) + '">Remove from This Phone</a>';
+    if (data.installed[a.id] && e.bundle) html += '<a class="btn danger" href="#/uninstall/' + encodeURIComponent(a.id) + '">Delete Download</a>';
+    view.innerHTML = html; bindChrome();
+  }
+  function tabName() { return { today: "Today", games: "Games", apps: "Apps", updates: "Updates", search: "Search" }[currentTab]; }
+
+  /* ---------- running a downloaded app ---------- */
+  function screenRun(key) {
+    var e = findEntry(key);
+    if (!e || installState(e) !== "installed") { location.replace("#/app/" + encodeURIComponent(key)); return; }
+    $("run-name").textContent = e.app.name;
+    $("run-frame").src = e.bundle.path + (e.bundle.entry === "index.html" ? "" : e.bundle.entry);
+    $("runner").className = "";
+    $("run-done").onclick = function () { if (navDepth > 0) history.back(); else location.hash = "#/app/" + encodeURIComponent(key); };
+    $("run-home").onclick = function () { location.replace("#/home/" + encodeURIComponent(key)); };
+  }
+  function closeRunner() { if ($("runner").className !== "hidden") { $("runner").className = "hidden"; $("run-frame").src = "about:blank"; } }
+  function screenHome(key) {
+    var e = findEntry(key);
+    view.innerHTML = navBar("Home Screen", "Back") + (e ? '<p class="text">To give ' + esc(e.app.name) + " its own icon:</p>" +
+      '<p class="text">1. Tap Open in Safari below.</p><p class="text">2. In Safari, tap the Share button, then Add to Home Screen.</p>' +
+      '<p class="text muted">It will work with no connection, because it is downloaded. If the button opens the app inside App Shelf instead of Safari, copy the address, open Safari and paste it.</p>' +
+      '<a class="btn" target="_blank" rel="noopener" href="' + esc(absolute(e.bundle.path + (e.bundle.entry === "index.html" ? "" : e.bundle.entry))) + '">Open in Safari</a><button class="btn secondary" type="button" id="cp">Copy Address</button>' : "");
+    bindChrome();
+    if (e) $("cp").onclick = function () { copyText(absolute(e.bundle.path + (e.bundle.entry === "index.html" ? "" : e.bundle.entry))); };
+  }
+  function screenUninstall(id) {
+    var e = findById(id);
+    view.innerHTML = navBar("Delete Download", "Back");
+    if (!e || !data.installed[id]) { view.innerHTML += '<p class="muted">That app is not downloaded.</p>'; bindChrome(); return; }
+    view.innerHTML += '<p class="text">Deleting ' + esc(e.app.name) + " frees " + size(data.installed[id].size) + ". The app’s own saved data (such as keys, notes or high scores) is kept, and returns if you download it again.</p>" +
+      '<div class="panel"><label class="field"><span>Reason (optional, kept in the change log)</span><input type="text" id="reason" maxlength="200"></label></div><button class="btn danger" type="button" id="go">Delete Download</button>';
+    bindChrome();
+    $("go").onclick = function () { this.disabled = true; uninstall(id, $("reason").value.trim(), function () { location.hash = "#/app/" + encodeURIComponent(e.key); }); };
+  }
+
+  // Copy with the old method Safari 12 supports; say "Copied" only when it really worked.
+  function copyText(text) {
+    var t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.top = "0"; t.style.opacity = "0";
+    document.body.appendChild(t); t.focus(); t.setSelectionRange(0, text.length);
+    var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(t);
+    if (ok) toast("Copied"); else window.prompt("Copying did not work here. Select the text and copy it by hand:", text);
+  }
+
+  /* ---------- adding, editing and removing your own entries ---------- */
+  function appForm(existing) {
+    var a = existing || {}, i, opts = "";
+    for (i = 0; i < CATEGORIES.length; i++) opts += "<option" + ((a.category || "Tools") === CATEGORIES[i] ? " selected" : "") + ">" + CATEGORIES[i] + "</option>";
+    return '<form id="f" novalidate><div class="panel">' +
+      '<label class="field"><span>Name</span><input type="text" id="f-name" maxlength="60" value="' + esc(a.name) + '" autocomplete="off"></label>' +
+      '<label class="field"><span>Address (must start with https://)</span><input type="url" id="f-url" value="' + esc(a.url) + '" autocapitalize="none" autocorrect="off" placeholder="https://"></label>' +
+      '<label class="field"><span>What it does</span><input type="text" id="f-summary" maxlength="200" value="' + esc(a.summary) + '"></label>' +
+      '<label class="field"><span>Category</span><select id="f-cat">' + opts + "</select></label>" +
+      '<label class="field"><span>Source code address (optional, recommended)</span><input type="url" id="f-source" value="' + esc(a.source) + '" autocapitalize="none" autocorrect="off" placeholder="https://"></label>' +
+      '<label class="field"><span>Licence (optional, for example MIT or GPL-3.0)</span><input type="text" id="f-licence" maxlength="40" value="' + esc(a.licence) + '" autocapitalize="none"></label>' +
+      '<label class="field"><span>Notes (optional)</span><input type="text" id="f-notes" maxlength="300" value="' + esc(a.notes) + '"></label>' +
+      '<div class="check"><input type="checkbox" id="f-net"' + (a.needsInternet ? " checked" : "") + '><label for="f-net">Needs an internet connection</label></div></div>' +
+      (existing ? '<div class="panel"><label class="field"><span>Reason for the change (kept in the change log)</span><input type="text" id="f-reason" maxlength="200"></label></div>' : "") +
+      '<div id="f-dupe"></div><button class="btn" type="submit">' + (existing ? "Save Changes" : "Add App") + "</button></form>";
+  }
+  function readForm() {
+    return { name: $("f-name").value.trim(), url: $("f-url").value.trim(), summary: $("f-summary").value.trim(), category: $("f-cat").value,
+      source: $("f-source").value.trim(), licence: $("f-licence").value.trim(), notes: $("f-notes").value.trim(), needsInternet: $("f-net").checked };
+  }
+  function problems(a, selfId) {
+    if (!a.name) return "Give the app a name.";
+    if (!/^https:\/\/[^\s\/]+\.[^\s]+$/i.test(a.url)) return "The address must be a full https:// web address.";
+    if (a.source && !/^https?:\/\/[^\s]+$/i.test(a.source)) return "The source code address must be a full web address, or left empty.";
+    var all = allApps(), k = normUrl(a.url);
+    for (var i = 0; i < all.length; i++) if (all[i].key === k && !(all[i].local && all[i].local.id === selfId)) return "That address is already listed as “" + all[i].app.name + "”.";
+    return "";
+  }
+  function similarNames(a, selfId) {
+    var all = allApps(), n = normName(a.name), out = [];
+    for (var i = 0; i < all.length; i++) { if (all[i].local && all[i].local.id === selfId) continue; var m = normName(all[i].app.name); if (m === n || (n.length >= 5 && distance(m, n) <= 2)) out.push(all[i].app.name); }
+    return out;
+  }
+  function screenAdd(editId) {
+    var existing = null, i;
+    if (editId) { for (i = 0; i < data.apps.length; i++) if (data.apps[i].id === editId && !data.apps[i].deleted) existing = data.apps[i];
+      if (!existing) { view.innerHTML = navBar("Edit", "Back") + '<p class="muted">That app is not on this phone.</p>'; bindChrome(); return; } }
+    view.innerHTML = navBar(existing ? "Edit App" : "Add an App", "Back") + (existing ? "" : '<p class="text muted">Apps you add are kept on this phone and open from their own website (they need a connection). To share one, open it afterwards and choose Suggest for a Shared List.</p>') + appForm(existing);
+    bindChrome();
+    var confirmedSimilar = false;
+    $("f").onsubmit = function (ev) {
+      ev.preventDefault();
+      var a = readForm(), err = problems(a, existing && existing.id);
+      var old = view.querySelector(".msg.bad"); if (old) old.parentNode.removeChild(old);
+      if (err) return showError(err);
+      // Only ask about similar names when the name is new or has changed.
+      var sim = existing && normName(existing.name) === normName(a.name) ? [] : similarNames(a, existing && existing.id);
+      if (sim.length && !confirmedSimilar) { $("f-dupe").innerHTML = '<div class="msg warn">An app with a similar name is already listed: ' + esc(sim.join(", ")) + ". If this is a different app, tap the button again to keep it.</div>"; confirmedSimilar = true; return; }
+      if (existing) {
+        var before = clone(existing), reason = $("f-reason").value.trim();
+        if (tryChange(function (d) { for (var j = 0; j < d.apps.length; j++) if (d.apps[j].id === existing.id) { for (var f in a) d.apps[j][f] = a[f]; d.apps[j].updated = nowStamp(); } },
+          { action: "edit", id: existing.id, before: before, after: a, reason: reason })) { toast("Saved"); location.hash = "#/app/" + encodeURIComponent(normUrl(a.url)); }
+      } else {
+        a.id = uid(); a.added = nowStamp(); a.deleted = false; a.reports = [];
+        if (tryChange(function (d) { d.apps.push(a); }, { action: "add", id: a.id, after: clone(a) })) { toast("Added"); location.hash = "#/app/" + encodeURIComponent(normUrl(a.url)); }
+      }
+    };
+  }
+  function screenDelete(id) {
+    var a = null, i; for (i = 0; i < data.apps.length; i++) if (data.apps[i].id === id && !data.apps[i].deleted) a = data.apps[i];
+    view.innerHTML = navBar("Remove App", "Back");
+    if (!a) { view.innerHTML += '<p class="muted">That app is not on this phone.</p>'; bindChrome(); return; }
+    view.innerHTML += '<p class="text">“' + esc(a.name) + '” will move to Removed Apps, where you can restore it. The change log keeps a record.</p><div class="panel"><label class="field"><span>Reason (optional)</span><input type="text" id="reason" maxlength="200"></label></div><button class="btn danger" type="button" id="go">Remove</button>';
+    bindChrome();
+    $("go").onclick = function () {
+      var reason = $("reason").value.trim();
+      if (tryChange(function (d) { for (var j = 0; j < d.apps.length; j++) if (d.apps[j].id === id) { d.apps[j].deleted = true; d.apps[j].deletedAt = nowStamp(); } }, { action: "remove", id: id, before: clone(a), reason: reason })) { toast("Removed"); location.hash = "#/" + currentTab; }
+    };
+  }
+  function screenReport(key) {
+    var e = findEntry(key);
+    view.innerHTML = navBar("Write a Report", "Back");
+    if (!e) { view.innerHTML += '<p class="muted">This app is not in any list that is turned on.</p>'; bindChrome(); return; }
+    view.innerHTML += '<p class="text muted">Say what happened when you used ' + esc(e.app.name) + ". Your report is kept on this phone; you can then send it to the list’s keepers.</p>" +
+      '<div class="panel"><label class="field"><span>Phone model</span><input type="text" id="r-dev" maxlength="40" placeholder="iPhone 5s"></label>' +
+      '<label class="field"><span>iOS version (Settings, General, About)</span><input type="text" id="r-ios" maxlength="12" value="' + esc(iosVersion()) + '"></label>' +
+      '<div class="check"><input type="radio" name="r" id="r-w" value="works"><label for="r-w">Works</label></div>' +
+      '<div class="check"><input type="radio" name="r" id="r-p" value="partly"><label for="r-p">Partly works</label></div>' +
+      '<div class="check"><input type="radio" name="r" id="r-b" value="broken"><label for="r-b">Does not work</label></div>' +
+      '<label class="field"><span>What worked or failed (optional)</span><input type="text" id="r-note" maxlength="300"></label></div><button class="btn" type="button" id="go">Save Report</button>';
+    bindChrome();
+    $("go").onclick = function () {
+      var pick = view.querySelector("input[name=r]:checked");
+      if (!pick) return showError("Choose whether the app worked.");
+      var r = { id: uid(), appKey: key, appName: e.app.name, appUrl: e.app.url, device: $("r-dev").value.trim(), ios: $("r-ios").value.trim(), result: pick.value, note: $("r-note").value.trim(), date: today(), mine: true };
+      if (tryChange(function (d) { d.reports.push(r); }, { action: "report", id: r.id, after: clone(r) })) { toast("Report saved"); location.hash = "#/send-report/" + encodeURIComponent(r.id); }
+    };
+  }
+
+  // Shared lists are kept by people. Sending opens the list's suggestion page with the text filled in.
+  function sendScreen(title, text, heading) {
+    var out = [], list = sourceList(), i;
+    for (i = 0; i < list.length; i++) { var c = catalogues[list[i].url]; var sub = c && c.ok && (c.data.submit || (list[i].builtin ? githubIssues() : "")); if (sub) out.push({ name: list[i].name || c.data.name, submit: sub }); }
+    var html = navBar("Send", "Back") + '<p class="text muted">' + heading + "</p>";
+    for (i = 0; i < out.length; i++) html += '<a class="btn" href="' + esc(out[i].submit + (out[i].submit.indexOf("?") < 0 ? "?" : "&") + "title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(text)) + '" target="_blank" rel="noopener">Send to ' + esc(out[i].name) + "</a>";
+    if (!out.length) html += '<div class="msg warn">None of your lists has a suggestion page set up. You can copy the text below and send it to whoever keeps the list.</div>';
+    html += '<div class="panel"><label class="field"><span>Text that will be sent</span><textarea id="txt" readonly>' + esc(text) + '</textarea></label></div><button class="btn secondary" type="button" id="cp">Copy Text</button><a class="btn secondary" href="#/' + currentTab + '">Done</a>';
+    view.innerHTML = html; bindChrome();
+    $("cp").onclick = function () { copyText(text); };
+  }
+  // When hosted on GitHub Pages and no suggestion page is set, use the repository's issue form.
+  function githubIssues() {
+    var m = /^([a-z0-9-]+)\.github\.io$/i.exec(location.hostname); if (!m) return "";
+    var first = location.pathname.split("/")[1] || "";
+    var repo = first && first.indexOf(".") < 0 ? first : m[1] + ".github.io";
+    return "https://github.com/" + m[1] + "/" + repo + "/issues/new";
+  }
+  function screenSubmit(id) {
+    var a = null; for (var i = 0; i < data.apps.length; i++) if (data.apps[i].id === id) a = data.apps[i];
+    if (!a) { view.innerHTML = navBar("Suggest", "Back") + '<p class="muted">That app is not on this phone.</p>'; bindChrome(); return; }
+    var entry = { id: normName(a.name).slice(0, 24) || a.id, name: a.name, subtitle: "", provider: "", url: a.url, source: a.source, licence: a.licence, category: a.category, summary: a.summary, notes: a.notes, needsInternet: a.needsInternet, ads: false, check: null, reports: [] };
+    sendScreen("Suggest app: " + a.name, "Please consider adding this app. The keeper should run tools/check.mjs on it, and bundle it with tools/build.mjs if it can work offline.\n\n```json\n" + JSON.stringify(entry, null, 2) + "\n```\n", "Suggesting " + esc(a.name) + " for a shared list. The list’s keepers check it before adding it.");
+  }
+  function screenSendReport(id) {
+    var r = null; for (var i = 0; i < data.reports.length; i++) if (data.reports[i].id === id) r = data.reports[i];
+    if (!r) { view.innerHTML = navBar("Report", "Back") + '<p class="muted">Report not found.</p>'; bindChrome(); return; }
+    sendScreen("Device report: " + r.appName, "Device report for " + r.appName + " (" + r.appUrl + ")\n\n```json\n" + JSON.stringify({ device: r.device, ios: r.ios, result: r.result, date: r.date, note: r.note }, null, 2) + "\n```\n", "Your report is saved on this phone. Sending it helps other people with old phones.");
+  }
+
+  /* ---------- account: lists, backup, change log, removed apps ---------- */
+  function screenAccount() {
+    var removed = 0, n = 0; for (var i = 0; i < data.apps.length; i++) if (data.apps[i].deleted) removed++;
+    for (var k in data.installed) n++;
+    view.innerHTML = navBar("Account", "Back") + '<div class="list">' +
+      '<a class="link-row" href="#/lists"><div class="grow">Lists</div><span class="chev">&#8250;</span></a>' +
+      '<a class="link-row" href="#/add"><div class="grow">Add an App</div><span class="chev">&#8250;</span></a>' +
+      '<a class="link-row" href="#/backup"><div class="grow">Backup and Restore</div><span class="chev">&#8250;</span></a>' +
+      '<a class="link-row" href="#/log"><div class="grow">Change Log</div><span class="chev">&#8250;</span></a>' +
+      '<a class="link-row" href="#/removed"><div class="grow">Removed Apps (' + removed + ')</div><span class="chev">&#8250;</span></a>' +
+      '<a class="link-row" href="#/legal"><div class="grow">Licences, Credits and Privacy</div><span class="chev">&#8250;</span></a></div>' +
+      '<div class="h2row"><h2>About</h2></div><p class="text muted">App Shelf lists free and open-source web apps for older phones. ' + n + " downloaded. Everything is kept on this phone, and the store works with no connection once opened. Downloaded apps run inside App Shelf, or from their own home-screen icon.</p>";
+    bindChrome();
+  }
+  function screenLegal() {
+    var c = catalogues[BUILTIN], d = c && c.ok ? c.data : {}, all = allApps(), html = navBar("Licences and Credits", "Account"), i;
+    html += '<div class="h2row"><h2>App Shelf</h2></div><p class="text">App Shelf is free software under the MIT licence' + (d.publisher ? ", copyright " + esc(d.publisher) : "") + (/\.$/.test(d.publisher || "") ? "" : ".") + ' <a href="LICENSE" target="_blank" rel="noopener">Read the licence</a>.</p>' +
+      '<p class="text muted">It comes with no warranty. Every app listed is the work of its own authors, who are credited below; App Shelf is not made, endorsed or checked by them.</p>' +
+      '<div class="h2row"><h2>Privacy</h2></div><p class="text muted">App Shelf collects nothing. It has no accounts, no analytics and no advertising, and keeps what you add on this phone. The website hosting it (for example GitHub Pages) can see that your phone asked for its files, as any website can. Apps that are online only, or that you open from other lists, follow their own websites’ privacy rules.</p>' +
+      '<div class="h2row"><h2>Trademarks</h2></div><p class="text muted">iPhone, iOS and Safari are trademarks of Apple Inc. Other names belong to their owners. App Shelf is not affiliated with or endorsed by Apple or any app’s authors; names are used only to identify the apps and devices concerned.</p>' +
+      '<div class="h2row"><h2>Apps and Their Licences</h2></div><div class="info">';
+    for (i = 0; i < all.length; i++) { var e = all[i]; if (e.local) continue;
+      html += '<div class="irow"><div class="ik">' + esc(e.app.name) + '</div><div class="iv">' + esc(e.app.licence || "Not stated") + (e.app.provider ? ", " + esc(e.app.provider) : "") +
+        (e.bundle ? '<br><a href="' + esc(e.bundle.path) + 'APP-SHELF-NOTICE.txt" target="_blank" rel="noopener">Notice</a> · <a href="' + esc(e.bundle.path) + 'THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">Credits</a>' : "") +
+        (e.app.source ? (e.bundle ? " · " : "<br>") + '<a href="' + esc(e.app.source) + '" target="_blank" rel="noopener">Source</a>' : "") + "</div></div>"; }
+    html += '</div><p class="text muted small">A downloaded app’s notice and credits are stored on the phone with the app, so they open offline.</p>';
+    view.innerHTML = html; bindChrome();
+  }
+  function screenLists() {
+    var list = sourceList(), html = navBar("Lists", "Account") + '<p class="text muted">A list is a catalogue.json file anyone can publish on GitHub Pages, Codeberg Pages or any web host. Apps from other lists open from their own websites; only App Shelf’s own list can offer downloads, because downloaded files must come from this web address.</p><div class="list">', i;
+    for (i = 0; i < list.length; i++) {
+      var s = list[i], c = catalogues[s.url], st = !c ? "Loading" : c.ok ? (c.data.apps.length + " apps" + (c.fromCache ? ", saved copy (" + c.error + ")" : "")) : c.error;
+      html += '<div class="link-row"><div class="grow"><div>' + esc(s.name || s.url) + '</div><div class="small muted mono">' + esc(s.url) + '</div><div class="small muted">' + esc(st) + (s.enabled === false ? ", turned off" : "") + "</div></div>" +
+        (s.builtin ? "" : '<button class="act" type="button" data-toggle="' + esc(s.url) + '">' + (s.enabled === false ? "Turn On" : "Turn Off") + "</button>") + "</div>";
+    }
+    html += '</div><div class="panel"><label class="field"><span>Address of another list (catalogue.json)</span><input type="url" id="src" autocapitalize="none" autocorrect="off" placeholder="https://"></label></div>' +
+      '<button class="btn" type="button" id="addsrc">Check and Add List</button><button class="btn secondary" type="button" id="refresh">Refresh All Lists</button>';
+    view.innerHTML = html; bindChrome();
+    var btns = view.querySelectorAll("[data-toggle]");
+    for (i = 0; i < btns.length; i++) btns[i].onclick = function () {
+      var u = this.getAttribute("data-toggle"), on;
+      for (var j = 0; j < data.sources.length; j++) if (data.sources[j].url === u) on = data.sources[j].enabled !== false;
+      if (tryChange(function (d) { for (var k = 0; k < d.sources.length; k++) if (d.sources[k].url === u) d.sources[k].enabled = !on; }, { action: on ? "list-off" : "list-on", id: u })) screenLists();
+    };
+    $("refresh").onclick = function () { catalogues = {}; screenLists(); loadAll(screenLists); };
+    $("addsrc").onclick = function () {
+      var u = $("src").value.trim();
+      if (!/^https:\/\/[^\s]+$/i.test(u)) return showError("Enter a full https:// address of a catalogue.json file.");
+      for (var j = 0; j < data.sources.length; j++) if (normUrl(data.sources[j].url) === normUrl(u)) return showError("That list is already added.");
+      var b = this; b.disabled = true; b.textContent = "Checking…";
+      getJson(u, function (err, d) {
+        b.disabled = false; b.textContent = "Check and Add List";
+        var bad = err || validCatalogue(d); if (bad) return showError(bad);
+        var src = { url: u, name: String(d.name || u).slice(0, 60), added: nowStamp(), enabled: true };
+        if (tryChange(function (dd) { dd.sources.push(src); }, { action: "list-add", id: u, after: src })) {
+          catalogues[u] = { ok: true, data: d, fetched: nowStamp() }; try { localStorage.setItem(CACHE + u, JSON.stringify(catalogues[u])); } catch (e) {}
+          toast("Added " + d.apps.length + " apps"); screenLists();
+        }
+      });
+    };
+  }
+  function screenRemoved() {
+    var html = "", i, n = 0;
+    for (i = 0; i < data.apps.length; i++) if (data.apps[i].deleted) { n++;
+      html += '<div class="link-row"><div class="grow"><div>' + esc(data.apps[i].name) + '</div><div class="small muted">Removed ' + esc((data.apps[i].deletedAt || "").slice(0, 10)) + '</div></div><button class="act" type="button" data-restore="' + esc(data.apps[i].id) + '">Restore</button></div>'; }
+    view.innerHTML = navBar("Removed Apps", "Account") + (n ? '<div class="list">' + html + "</div>" : '<p class="muted">Nothing has been removed.</p>');
+    bindChrome();
+    var b = view.querySelectorAll("[data-restore]");
+    for (i = 0; i < b.length; i++) b[i].onclick = function () {
+      var id = this.getAttribute("data-restore"), app = null;
+      for (var j = 0; j < data.apps.length; j++) if (data.apps[j].id === id) app = data.apps[j];
+      var err = problems(app, id); if (err) return showError("Cannot restore: " + err);
+      if (tryChange(function (d) { for (var k = 0; k < d.apps.length; k++) if (d.apps[k].id === id) { d.apps[k].deleted = false; delete d.apps[k].deletedAt; } }, { action: "restore", id: id })) { toast("Restored"); screenRemoved(); }
+    };
+  }
+  function screenLog() {
+    var html = "", i, names = { add: "Added", edit: "Edited", remove: "Removed", restore: "Restored", report: "Report saved", "list-add": "List added", "list-on": "List turned on", "list-off": "List turned off", "import": "Imported", install: "Downloaded", update: "Updated", uninstall: "Deleted download" };
+    for (i = data.log.length - 1; i >= 0; i--) { var l = data.log[i], what = (l.after && (l.after.name || l.after.appName)) || (l.before && l.before.name) || l.id || "";
+      html += '<div class="link-row"><div class="grow"><div>' + esc(names[l.action] || l.action) + " " + esc(what) + (l.after && l.after.version ? " (" + esc(l.after.version) + ")" : "") + '</div><div class="small muted">' + esc(String(l.at).replace("T", " ").slice(0, 16)) + " UTC" + (l.reason ? ". Reason: " + esc(l.reason) : "") + (l.summary ? ". " + esc(l.summary) : "") + "</div></div></div>"; }
+    view.innerHTML = navBar("Change Log", "Account") + '<p class="text muted">Every change made on this phone, newest first. The log cannot be edited.</p>' + (html ? '<div class="list">' + html + "</div>" : '<p class="muted">No changes yet.</p>');
+    bindChrome();
+  }
+  function screenBackup() {
+    var text = JSON.stringify(data, null, 1), q = [], i;
+    try { for (i = 0; i < localStorage.length; i++) if (localStorage.key(i).indexOf("appshelf.quarantine.") === 0) q.push(localStorage.key(i)); } catch (e) {}
+    var html = navBar("Backup", "Account") + '<p class="text muted">Safari can clear stored data, and iOS 12 cannot save files, so keep a copy of this text somewhere safe (Notes, or an email to yourself). It holds your added apps, lists, reports, the change log and which apps you downloaded. It does not hold the downloaded apps’ own data, such as GAuth keys: back those up inside each app.</p>' +
+      '<div class="panel"><label class="field"><span>Your backup</span><textarea id="out" readonly>' + esc(text) + '</textarea></label></div><button class="btn" type="button" id="cp">Copy Backup</button>' +
+      '<a class="btn secondary" download="app-shelf-backup-' + today() + '.json" href="data:application/json;charset=utf-8,' + esc(encodeURIComponent(text)) + '">Download Backup File</a>' +
+      '<div class="h2row"><h2>Restore or Merge</h2></div><p class="text muted">Pasting a backup only adds what is missing. Nothing on this phone is overwritten or deleted. Downloads are not restored; tap Get again.</p>' +
+      '<div class="panel"><label class="field"><span>Paste a backup here</span><textarea id="in"></textarea></label></div><button class="btn secondary" type="button" id="prev">Preview</button><div id="pv"></div>';
+    if (q.length) html += '<div class="h2row"><h2>Damaged Copies Kept</h2></div>' + q.map(function (k) { return '<p class="mono">' + esc(k) + "</p>"; }).join("");
+    view.innerHTML = html; bindChrome();
+    $("cp").onclick = function () { copyText(text); };
+    $("prev").onclick = function () {
+      var d; try { d = JSON.parse($("in").value); } catch (e) { return showError("That is not a valid backup: the text is not JSON."); }
+      if (!validData(d)) return showError("That is not an App Shelf backup.");
+      var plan = mergePlan(d);
+      $("pv").innerHTML = '<div class="msg ' + (plan.total ? "good" : "warn") + '">Will add ' + plan.apps.length + " apps, " + plan.sources.length + " lists and " + plan.reports.length + " reports. Skipping " + plan.skipped + " already here or duplicate.</div>" + (plan.total ? '<button class="btn" type="button" id="apply">Add Them</button>' : "");
+      if (plan.total) $("apply").onclick = function () {
+        if (tryChange(function (dd) { var a; for (a = 0; a < plan.apps.length; a++) dd.apps.push(plan.apps[a]); for (a = 0; a < plan.sources.length; a++) dd.sources.push(plan.sources[a]); for (a = 0; a < plan.reports.length; a++) dd.reports.push(plan.reports[a]); },
+          { action: "import", summary: plan.apps.length + " apps, " + plan.sources.length + " lists, " + plan.reports.length + " reports", ids: plan.apps.map(function (x) { return x.id; }) })) { toast("Backup merged"); loadAll(function () {}); location.hash = "#/today"; }
+      };
+    };
+  }
+  function mergePlan(d) {
+    var plan = { apps: [], sources: [], reports: [], skipped: 0, total: 0 }, ids = {}, urls = {}, i, all = allApps();
+    for (i = 0; i < data.apps.length; i++) ids[data.apps[i].id] = 1;
+    for (i = 0; i < all.length; i++) urls[all[i].key] = 1;
+    for (i = 0; i < d.apps.length; i++) { var a = d.apps[i]; if (!a || !a.id || !a.name || !/^https:\/\//i.test(a.url || "") || ids[a.id] || urls[normUrl(a.url)]) { plan.skipped++; continue; } ids[a.id] = 1; urls[normUrl(a.url)] = 1; plan.apps.push(a); }
+    var su = {}; for (i = 0; i < data.sources.length; i++) su[normUrl(data.sources[i].url)] = 1;
+    for (i = 0; i < d.sources.length; i++) { var s = d.sources[i]; if (!s || !/^https:\/\//i.test(s.url || "") || su[normUrl(s.url)]) { plan.skipped++; continue; } su[normUrl(s.url)] = 1; plan.sources.push(s); }
+    var ri = {}; for (i = 0; i < data.reports.length; i++) ri[data.reports[i].id] = 1;
+    for (i = 0; i < d.reports.length; i++) { var r = d.reports[i]; if (!r || !r.id || ri[r.id]) { plan.skipped++; continue; } ri[r.id] = 1; plan.reports.push(r); }
+    plan.total = plan.apps.length + plan.sources.length + plan.reports.length;
+    return plan;
+  }
+
+  /* ---------- routing: Back buttons and the device back gesture both use history ---------- */
+  var TABS = { today: 1, games: 1, apps: 1, updates: 1, search: 1 };
+  function route() {
+    var h = location.hash.replace(/^#\/?/, ""), parts = h.split("/"), arg = decodeURIComponent(parts.slice(1).join("/"));
+    if (parts[0] !== "run") closeRunner();
+    // navDepth counts pages pushed within this visit, so Back never leaves App Shelf.
+    if (TABS[parts[0]] || !parts[0]) navDepth = 0; else if (!firstRoute) navDepth++;
+    firstRoute = false;
+    if (parts[0] !== "run") window.scrollTo(0, 0);
+    switch (parts[0]) {
+      case "games": case "apps": return screenCategory(parts[0]);
+      case "updates": return screenUpdates();
+      case "search": return screenSearch();
+      case "app": return screenApp(arg);
+      case "run": return screenRun(arg);
+      case "home": return screenHome(arg);
+      case "uninstall": return screenUninstall(arg);
+      case "add": return screenAdd(null);
+      case "edit": return screenAdd(arg);
+      case "delete": return screenDelete(arg);
+      case "report": return screenReport(arg);
+      case "send-report": return screenSendReport(arg);
+      case "submit": return screenSubmit(arg);
+      case "account": return screenAccount();
+      case "lists": return screenLists();
+      case "legal": return screenLegal();
+      case "backup": return screenBackup();
+      case "log": return screenLog();
+      case "removed": return screenRemoved();
+      default: return screenToday();
+    }
+  }
+  function rerender() { var p = location.hash.replace(/^#\/?/, "").split("/")[0]; if (p !== "run" && p !== "add" && p !== "edit" && p !== "report" && p !== "backup" && p !== "lists") route(); else refreshButtons(); }
+  var tb = document.querySelectorAll("#tabbar button");
+  for (var ti = 0; ti < tb.length; ti++) tb[ti].onclick = function () { location.hash = "#/" + this.getAttribute("data-tab"); };
+  window.addEventListener("hashchange", route);
+  window.addEventListener("storage", function (ev) { if (ev.key === KEY && ev.newValue !== loadedRaw) toast("App Shelf changed in another window. Reload before making changes."); });
+
+  load();
+  route();
+  verifyDownloads(function () { loadAll(function () { rerender(); updateBadge(); }); });
+  // Offline copy of the store. Browsers allow service workers only on https (or localhost).
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    navigator.serviceWorker.register("sw.js")["catch"](function () { /* the store still works online */ });
+  }
+  window.AppShelf = { normUrl: normUrl, distance: distance, validCatalogue: validCatalogue, githubIssues: githubIssues }; // for tests
+})();
+</script>
+</body>
+</html>

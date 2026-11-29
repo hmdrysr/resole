@@ -1,0 +1,257 @@
+{
+  "format": "pwa-catalogue/1",
+  "name": "App Shelf main list",
+  "publisher": "Hamid Yasir & Co.",
+  "licence": "MIT",
+  "updated": "2026-11-30",
+  "submit": "",
+  "about": "Free and open-source web apps for older phones. Apps marked Get are downloaded onto the phone and run with no connection.",
+  "today": [
+    {
+      "app": "gauth",
+      "eyebrow": "Get it working again",
+      "title": "Two-factor codes on an older phone",
+      "blurb": "GAuth makes the six-digit sign-in codes that banks and email ask for. Download it once and it works with no connection."
+    },
+    {
+      "app": "keeweb",
+      "eyebrow": "Keep your passwords",
+      "title": "A password manager that still runs",
+      "blurb": "KeeWeb opens KeePass files and can hold two-factor codes as well."
+    },
+    {
+      "app": "2048",
+      "eyebrow": "Offline games",
+      "title": "Games for the bus, no signal needed",
+      "blurb": "2048 and Hextris, both free and open source, with the ads and trackers removed. Download them once and play anywhere."
+    }
+  ],
+  "apps": [
+    {
+      "id": "gauth",
+      "name": "GAuth",
+      "subtitle": "Two-factor sign-in codes",
+      "provider": "Gerard Braad",
+      "url": "https://gauth.apps.gbraad.nl/",
+      "source": "https://github.com/gbraad-apps/gauth",
+      "licence": "GPL-3.0",
+      "category": "Security",
+      "kind": "app",
+      "summary": "Makes the time-based sign-in codes (TOTP) that many websites ask for, as other authenticator apps do.",
+      "notes": "Keys are kept only on this phone. Write your keys down or keep them elsewhere too: if Safari's data is cleared, they are gone. On iOS 12 you will probably have to type keys in by hand, because home-screen apps cannot use the camera. Downloaded apps share App Shelf's web address, so another downloaded app could in principle read GAuth's stored keys. Every app here was checked for ads, trackers and code loaded from other sites, but keep this in mind.",
+      "needsInternet": false,
+      "ads": false,
+      "check": {
+        "date": "2026-11-30",
+        "via": "bundled files that App Shelf downloads",
+        "verdict": "fits",
+        "summary": "All scripts fit Safari 12 syntax (newest: ES5).",
+        "offline": "downloaded by App Shelf",
+        "manifest": false,
+        "appleIcon": true,
+        "warnings": []
+      },
+      "reports": [],
+      "bundle": {
+        "path": "apps/gauth/",
+        "entry": "index.html",
+        "version": "f61ec58",
+        "size": 721048,
+        "files": 32,
+        "modified": []
+      },
+      "icon": "media/gauth/icon.png",
+      "screenshots": [
+        "media/gauth/shot-1.jpg"
+      ]
+    },
+    {
+      "id": "keeweb",
+      "name": "KeeWeb",
+      "subtitle": "Password manager",
+      "provider": "Antelle",
+      "url": "https://app.keeweb.info/",
+      "source": "https://github.com/keeweb/keeweb",
+      "licence": "MIT",
+      "category": "Security",
+      "kind": "app",
+      "summary": "Opens and edits KeePass (.kdbx) password files, and can show two-factor codes stored in them.",
+      "notes": "This copy was built by the KeeWeb project in July 2021 and has not been updated since. It uses one feature Safari 12 lacks (String.matchAll); whether that breaks anything on iOS 12 is not yet known. Saving a changed password file on iOS 12 is limited because Safari cannot download files. By our reading of its code, KeeWeb may check app.keeweb.info for updates, and connects to Dropbox, Google, Microsoft or the Have I Been Pwned service only if you turn those features on.",
+      "needsInternet": false,
+      "ads": false,
+      "check": {
+        "date": "2026-11-30",
+        "via": "bundled files that App Shelf downloads",
+        "verdict": "probably-fits",
+        "summary": "Syntax fits Safari 12; see warnings.",
+        "offline": "downloaded by App Shelf",
+        "manifest": true,
+        "appleIcon": true,
+        "warnings": [
+          "String.prototype.matchAll is used; Safari 12 lacks it (added in Safari 13). It may be feature-tested."
+        ]
+      },
+      "reports": [],
+      "bundle": {
+        "path": "apps/keeweb/",
+        "entry": "index.html",
+        "version": "ddd73ad",
+        "size": 1806332,
+        "files": 19,
+        "modified": []
+      },
+      "icon": "media/keeweb/icon.png",
+      "screenshots": [
+        "media/keeweb/shot-1.jpg"
+      ]
+    },
+    {
+      "id": "tiddlywiki",
+      "name": "TiddlyWiki",
+      "subtitle": "Notebook in a single page",
+      "provider": "Jeremy Ruston and contributors",
+      "url": "https://tiddlywiki.com/empty.html",
+      "source": "https://github.com/TiddlyWiki/TiddlyWiki5",
+      "licence": "BSD-3-Clause",
+      "category": "Notes",
+      "kind": "app",
+      "summary": "A personal notebook of linked notes that lives in one web page.",
+      "notes": "Saving is the weak point on an iPhone: iOS 12 Safari cannot download files, so changes may be lost when the page closes. Try it with something unimportant first.",
+      "needsInternet": false,
+      "ads": false,
+      "check": {
+        "date": "2026-11-30",
+        "via": "bundled files that App Shelf downloads",
+        "verdict": "fits",
+        "summary": "All scripts fit Safari 12 syntax (newest: ES2015).",
+        "offline": "downloaded by App Shelf",
+        "manifest": false,
+        "appleIcon": false,
+        "warnings": []
+      },
+      "reports": [],
+      "bundle": {
+        "path": "apps/tiddlywiki/",
+        "entry": "empty.html",
+        "version": "9b07095",
+        "size": 2556393,
+        "files": 4,
+        "modified": []
+      },
+      "icon": "",
+      "screenshots": [
+        "media/tiddlywiki/shot-1.jpg"
+      ]
+    },
+    {
+      "id": "pairdrop",
+      "name": "PairDrop",
+      "subtitle": "Send files to nearby devices",
+      "provider": "schlagmichdoch",
+      "url": "https://pairdrop.net/",
+      "source": "https://github.com/schlagmichdoch/PairDrop",
+      "licence": "GPL-3.0",
+      "category": "Sharing",
+      "kind": "app",
+      "summary": "Send files and text between phones and computers on the same network through the browser, like AirDrop.",
+      "notes": "This one cannot be downloaded: it needs the internet and the pairdrop.net server to connect devices. Files travel directly between devices where the network allows.",
+      "needsInternet": true,
+      "ads": false,
+      "check": {
+        "date": "2026-11-30",
+        "via": "mirror of deployed files from the source repository",
+        "verdict": "fits",
+        "summary": "All scripts fit Safari 12 syntax (newest: ES2017).",
+        "offline": "service worker",
+        "manifest": true,
+        "appleIcon": true,
+        "warnings": []
+      },
+      "reports": []
+    },
+    {
+      "id": "2048",
+      "name": "2048",
+      "subtitle": "Slide and join the numbers",
+      "provider": "Gabriele Cirulli",
+      "url": "https://play2048.co/",
+      "source": "https://github.com/gabrielecirulli/2048",
+      "licence": "MIT",
+      "category": "Games",
+      "kind": "game",
+      "summary": "Swipe to slide numbered tiles and join matching ones until you reach 2048.",
+      "notes": "This is the original open-source version from the project's repository, without the ads and analytics on the hosted site.",
+      "needsInternet": false,
+      "ads": false,
+      "check": {
+        "date": "2026-11-30",
+        "via": "bundled files that App Shelf downloads",
+        "verdict": "fits",
+        "summary": "All scripts fit Safari 12 syntax (newest: ES5).",
+        "offline": "downloaded by App Shelf",
+        "manifest": false,
+        "appleIcon": true,
+        "warnings": []
+      },
+      "reports": [],
+      "bundle": {
+        "path": "apps/2048/",
+        "entry": "index.html",
+        "version": "478b6ec",
+        "size": 611295,
+        "files": 32,
+        "modified": []
+      },
+      "icon": "media/2048/icon.png",
+      "screenshots": [
+        "media/2048/shot-1.jpg"
+      ]
+    },
+    {
+      "id": "hextris",
+      "name": "Hextris",
+      "subtitle": "Fast puzzle game on a hexagon",
+      "provider": "Logan Engstrom, Garrett Finucane and others",
+      "url": "https://hextris.io/",
+      "source": "https://github.com/hextris/hextris",
+      "licence": "GPL-3.0",
+      "category": "Games",
+      "kind": "game",
+      "summary": "Rotate a hexagon to stack falling blocks of the same colour before they reach the edge.",
+      "notes": "App Shelf removed the advertising, two copies of Google Analytics, a line that sent every score to a remote server, a script and a font loaded from other sites, and the app-store badges. The changes are listed in APP-SHELF-NOTICE.txt inside the app.",
+      "needsInternet": false,
+      "ads": false,
+      "check": {
+        "date": "2026-11-30",
+        "via": "bundled files that App Shelf downloads",
+        "verdict": "fits",
+        "summary": "All scripts fit Safari 12 syntax (newest: ES5).",
+        "offline": "downloaded by App Shelf",
+        "manifest": true,
+        "appleIcon": true,
+        "warnings": []
+      },
+      "reports": [],
+      "bundle": {
+        "path": "apps/hextris/",
+        "entry": "index.html",
+        "version": "3f4847d-p7",
+        "size": 1371188,
+        "files": 68,
+        "modified": [
+          "removed the advertising script",
+          "removed Google Analytics",
+          "removed the line that sent each final score to a remote server over plain http",
+          "removed loading of an extra script from hextris.io over plain http",
+          "removed loading of a font from Google's servers (the same font is included locally)",
+          "removed a second copy of Google Analytics",
+          "removed the Google Play and Apple App Store badges (third-party trademark artwork)"
+        ]
+      },
+      "icon": "media/hextris/icon.png",
+      "screenshots": [
+        "media/hextris/shot-1.jpg"
+      ]
+    }
+  ]
+}

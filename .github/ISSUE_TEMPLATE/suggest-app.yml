@@ -1,0 +1,34 @@
+name: Suggest an app
+description: Propose a free and open-source web app for the store.
+title: "Suggest app: "
+labels: ["app suggestion"]
+body:
+  - type: markdown
+    attributes:
+      value: Apps must meet every rule in CONTRIBUTING.md (open-source licence, no tracking or remote code, works by touch, no borrowed trademarks).
+  - type: input
+    id: name
+    attributes: { label: App name }
+    validations: { required: true }
+  - type: input
+    id: url
+    attributes: { label: Web address (https) }
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes: { label: Source code address }
+    validations: { required: true }
+  - type: input
+    id: licence
+    attributes: { label: Licence, placeholder: MIT }
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes: { label: "What it does, and who it helps" }
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: It works by touch, without a keyboard.
+        - label: As far as I know, it has no ads, analytics or tracking.
