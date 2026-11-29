@@ -11,6 +11,7 @@ This is the hand-over guide for whoever looks after the store next.
 - `tools/build.mjs` turns those into `apps/`, `media/`, `precache.json`, `THIRD-PARTY-NOTICES.md` and a new version stamp in `sw.js`. It builds in `.build-tmp/` and swaps the results in only when every step has passed.
 - `tools/check.mjs` is the compatibility checker. `PROFILES` defines the device groups (older iPhone, older Android, current), each with the newest syntax it reads and the features it lacks. The store does the same measurement live on each device (`detectDevice` in `index.html`) and compares it with the `edition`, `lookbehind` and `apis` the checker recorded.
 - `licences/` holds the licence texts that the build copies into apps.
+- `apps-src/vault/` is Vault: `index.html` (the whole app), `jsqr.js` (unchanged jsQR 1.4.0), `manifest.webmanifest` and `icons/`. Its data lives in `localStorage["vault.data.v1"]` with the last good copy in `vault.data.v1.prev`; with a passcode, the stored value is `{schema, locked: true, rev, box}`, where `box` holds the AES-GCM ciphertext, IV, salt and PBKDF2 round count. Saves run one at a time, because encryption is asynchronous. The test values for the code generator are in `tests/test.mjs`; QR fixtures are in `tests/fixtures/` (made with the Python `qrcode` package).
 
 The phone's saved data lives in `localStorage["appshelf.data.v1"]`, with the previous good copy in `appshelf.data.v1.prev`. Its shape is `{schema: 1, rev, apps, sources, reports, log, installed}`. Changes must be additive; data from 1.0.0 has no `installed` and must keep opening (there is a test for this).
 
@@ -24,17 +25,19 @@ The phone's saved data lives in `localStorage["appshelf.data.v1"]`, with the pre
 
 ## Lessons learned
 
-1. **The automatic check reads code; only phones prove anything.** Keep the two kinds of evidence separate in the interface and the documents.
-2. **Search every file for trackers, not just the start page.** Hextris had a second copy of Google Analytics in `js/initialization.js` and a Google Fonts link that a first search missed.
-3. **Check every font and image for its licence.** Hextris shipped an unused font marked "All rights reserved", which is now excluded.
-4. **Keyboard-only games are useless on a phone.** Tetris and Pac-Man passed the syntax check and were still left out.
-5. **Serve correct content types.** SVG images do not render without `image/svg+xml`. The screenshot server sets the same types GitHub Pages does.
-6. **Updates must bypass the cache.** Without the `?appshelf-dl=` rule, an update would fetch the old cached file and fail its own checksum.
-7. **Publish the new version before deleting the old one.** An interrupted update then leaves a working app, not a broken one.
-8. **Do not ask the similar-name question on every edit.** Ask only when the name is new or has changed. The tests found this the first time.
-9. **Measure the device; do not guess from its name.** The store tests which syntax the browser can read, so a rating holds for browsers nobody listed.
-10. **The icon is an original drawing.** Emoji artwork from Apple, Google and others is copyrighted, so the hammer and wrench was drawn for the project (`icons/`).
-11. **Back must never leave the store.** Pages opened directly have no history to go back to, so Back goes to the tab instead.
+1. The automatic check reads code; only phones prove anything. Keep the two kinds of evidence separate in the interface and the documents.
+2. Search every file for trackers, not just the start page. Hextris had a second copy of Google Analytics in `js/initialization.js` and a Google Fonts link that a first search missed.
+3. Check every font and image for its licence. Hextris shipped an unused font marked "All rights reserved", which is now excluded.
+4. Keyboard-only games are useless on a phone. Tetris and Pac-Man passed the syntax check and were still left out.
+5. Serve correct content types. SVG images do not render without `image/svg+xml`. The screenshot server sets the same types GitHub Pages does.
+6. Updates must bypass the cache. Without the `?appshelf-dl=` rule, an update would fetch the old cached file and fail its own checksum.
+7. Publish the new version before deleting the old one. An interrupted update then leaves a working app, not a broken one.
+8. Do not ask the similar-name question on every edit. Ask only when the name is new or has changed. The tests found this the first time.
+9. Measure the device; do not guess from its name. The store tests which syntax the browser can read, so a rating holds for browsers nobody listed.
+10. The icons are original drawings. Emoji artwork from Apple, Google and others is copyrighted, so the Store hammer and wrench (`icons/`) and the Vault key (`apps-src/vault/icons/`) were drawn for the project.
+11. Back must never leave the store.
+12. After adding from a photo, redraw the list. Vault once saved a scanned account without showing it, because only the camera path returned to the list; the tests now add accounts from photos.
+13. Run one save at a time when saving is asynchronous. With encryption, two quick changes could otherwise both start from the same old copy. Pages opened directly have no history to go back to, so Back goes to the tab instead.
 
 ## Not verified
 

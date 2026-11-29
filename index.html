@@ -357,9 +357,11 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
     for (var i = 0; i < data.sources.length; i++) if (!data.sources[i].removed) list.push(data.sources[i]);
     return list;
   }
-  function validCatalogue(c) {
+  // Other people's lists must give full https addresses. The store's own list may also point
+  // to apps kept beside it ("apps/..."), such as Vault.
+  function validCatalogue(c, own) {
     if (!c || c.format !== "pwa-catalogue/1" || !(c.apps instanceof Array)) return "This is not an App Shelf list (format pwa-catalogue/1).";
-    for (var i = 0; i < c.apps.length; i++) { var a = c.apps[i]; if (!a || !a.id || !a.name || !/^https:\/\//i.test(a.url || "")) return "Entry " + (i + 1) + " is missing an id, a name or an https address."; }
+    for (var i = 0; i < c.apps.length; i++) { var a = c.apps[i]; if (!a || !a.id || !a.name || !(/^https:\/\//i.test(a.url || "") || (own && /^apps\/[a-z0-9-]+\/$/.test(a.url || "")))) return "Entry " + (i + 1) + " is missing an id, a name or an https address."; }
     return "";
   }
   function getJson(url, done) {
@@ -377,7 +379,7 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
   }
   function loadCatalogue(url, done) {
     getJson(url, function (err, d) {
-      var bad = err || validCatalogue(d);
+      var bad = err || validCatalogue(d, url === BUILTIN);
       if (!bad) { catalogues[url] = { ok: true, data: d, fetched: nowStamp() }; try { localStorage.setItem(CACHE + url, JSON.stringify(catalogues[url])); } catch (e) {} }
       else {
         var cached = null; try { cached = JSON.parse(localStorage.getItem(CACHE + url)); } catch (e) {}
@@ -630,10 +632,12 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
   }
   function screenCategory(tab) {
     setTab(tab);
-    var games = tab === "games", all = allApps().filter(function (e) { return games ? isGame(e) : !isGame(e); }), html = topBar(games ? "Games" : "Apps") + notices(), i;
+    var games = tab === "games", every = allApps(), order = {}, html = topBar(games ? "Games" : "Apps") + notices(), i;
+    for (i = 0; i < every.length; i++) order[every[i].key] = i;
+    var all = every.filter(function (e) { return games ? isGame(e) : !isGame(e); });
     all.sort(function (a, b) {
       function rank(e) { var v = deviceVerdict(e.check); return (v === "will-not-run" ? 4 : 0) + (e.bundle ? 0 : 2) + (v === "fits" ? 0 : v === "probably-fits" ? 0.5 : 1); }
-      return rank(a) - rank(b) || a.app.name.localeCompare(b.app.name);
+      return rank(a) - rank(b) || order[a.key] - order[b.key]; // then in the list's own order, which puts featured apps first
     });
     var offline = all.filter(function (e) { return !!e.bundle; }), online = all.filter(function (e) { return !e.bundle && !e.local; }), mine = all.filter(function (e) { return !!e.local; });
     function section(title, list, ranked) { if (!list.length) return ""; var s = '<div class="h2row"><h2>' + title + '</h2></div><div class="list">'; for (var k = 0; k < list.length; k++) s += appRow(list[k], ranked ? k + 1 : 0); return s + "</div>"; }
@@ -719,8 +723,9 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
     if (e.bundle && e.bundle.modified && e.bundle.modified.length) html += irow("Changed by App Shelf", e.bundle.modified.join("; ") + ".");
     if (st === "installed" || st === "update") html += irow("Downloaded", (data.installed[a.id].at || "").slice(0, 10) + ", checked by " + data.installed[a.id].verified);
     html += irow("Listed by", e.sources.join(", "));
-    if (a.source) html += irow("Source code", '<a href="' + esc(a.source) + '" target="_blank" rel="noopener" class="mono">' + esc(a.source) + "</a>", true);
-    html += irow("Website", '<a href="' + esc(a.url) + '" target="_blank" rel="noopener" class="mono">' + esc(a.url) + "</a>", true);
+    if (a.source && !/^https?:/.test(a.source)) html += irow("Source code", "Included with this store, in the folder " + a.source);
+    else if (a.source) html += irow("Source code", '<a href="' + esc(a.source) + '" target="_blank" rel="noopener" class="mono">' + esc(a.source) + "</a>", true);
+    if (/^https:/.test(a.url)) html += irow("Website", '<a href="' + esc(a.url) + '" target="_blank" rel="noopener" class="mono">' + esc(a.url) + "</a>", true);
     html += "</div>";
     if (e.local) html += '<a class="btn secondary" href="#/edit/' + encodeURIComponent(e.local.id) + '">Edit</a><a class="btn secondary" href="#/submit/' + encodeURIComponent(e.local.id) + '">Suggest for a Shared List</a><a class="btn danger" href="#/delete/' + encodeURIComponent(e.local.id) + '">Remove from This Phone</a>';
     if (data.installed[a.id] && e.bundle) html += '<a class="btn danger" href="#/uninstall/' + encodeURIComponent(a.id) + '">Delete Download</a>';
@@ -906,12 +911,12 @@ a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
     html += '<div class="h2row"><h2>App Shelf</h2></div><p class="text">App Shelf is free software under the MIT licence' + (d.publisher ? ", copyright " + esc(d.publisher) : "") + (/\.$/.test(d.publisher || "") ? "" : ".") + ' <a href="LICENSE" target="_blank" rel="noopener">Read the licence</a>.</p>' +
       '<p class="text muted">It comes with no warranty. Every app listed is the work of its own authors, who are credited below; App Shelf is not made, endorsed or checked by them.</p>' +
       '<div class="h2row"><h2>Privacy</h2></div><p class="text muted">App Shelf collects nothing. It has no accounts, no analytics and no advertising, and keeps what you add on this device. The website hosting it (for example GitHub Pages) can see that your phone asked for its files, as any website can. Apps that are online only, or that you open from other lists, follow their own websites’ privacy rules.</p>' +
-      '<div class="h2row"><h2>Trademarks</h2></div><p class="text muted">iPhone, iPad, iOS, macOS and Safari are trademarks of Apple Inc.; Android, Chrome and ChromeOS of Google LLC; Windows and Edge of Microsoft Corporation; Firefox of the Mozilla Foundation; Linux of Linus Torvalds. Other names belong to their owners. App Shelf is not affiliated with or endorsed by any of them or by any app’s authors; names are used only to identify the apps and devices concerned.</p>' +
+      '<div class="h2row"><h2>Trademarks</h2></div><p class="text muted">iPhone, iPad, iOS, macOS and Safari are trademarks of Apple Inc.; Android, Chrome, ChromeOS and Google Authenticator of Google LLC; Windows and Edge of Microsoft Corporation; Firefox of the Mozilla Foundation; Linux of Linus Torvalds. Other names belong to their owners. App Shelf is not affiliated with or endorsed by any of them or by any app’s authors; names are used only to identify the apps and devices concerned.</p>' +
       '<div class="h2row"><h2>Apps and Their Licences</h2></div><div class="info">';
     for (i = 0; i < all.length; i++) { var e = all[i]; if (e.local) continue;
       html += '<div class="irow"><div class="ik">' + esc(e.app.name) + '</div><div class="iv">' + esc(e.app.licence || "Not stated") + (e.app.provider ? ", " + esc(e.app.provider) : "") +
         (e.bundle ? '<br><a href="' + esc(e.bundle.path) + 'APP-SHELF-NOTICE.txt" target="_blank" rel="noopener">Notice</a> · <a href="' + esc(e.bundle.path) + 'THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener">Credits</a>' : "") +
-        (e.app.source ? (e.bundle ? " · " : "<br>") + '<a href="' + esc(e.app.source) + '" target="_blank" rel="noopener">Source</a>' : "") + "</div></div>"; }
+        (/^https?:/.test(e.app.source || "") ? (e.bundle ? " · " : "<br>") + '<a href="' + esc(e.app.source) + '" target="_blank" rel="noopener">Source</a>' : "") + "</div></div>"; }
     html += '</div><p class="text muted small">A downloaded app’s notice and credits are stored on the phone with the app, so they open offline.</p>';
     view.innerHTML = html; bindChrome();
   }

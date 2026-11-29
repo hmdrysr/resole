@@ -1,5 +1,37 @@
 [
   {
+    "id": "vault",
+    "local": "apps-src/vault",
+    "versionName": "1.0",
+    "entry": "index.html",
+    "icon": "icons/icon-180.png",
+    "exclude": [],
+    "patches": [],
+    "components": [
+      {
+        "name": "Vault",
+        "files": "index.html, manifest.webmanifest, icons/",
+        "licence": "MIT",
+        "copyright": "Copyright (c) 2026 Hamid Yasir & Co."
+      },
+      {
+        "name": "jsQR 1.4.0 (QR code reader)",
+        "files": "jsqr.js (unchanged)",
+        "licence": "Apache-2.0",
+        "copyright": "Copyright Cosmo Wolfe and contributors (https://github.com/cozmo/jsQR)"
+      }
+    ],
+    "addFiles": [
+      {
+        "from": "licences/Apache-2.0.txt",
+        "to": "LICENCES/Apache-2.0.txt"
+      }
+    ],
+    "shotStorage": {
+      "vault.data.v1": "{\"schema\": 1, \"rev\": 1, \"created\": \"2026-11-30T00:00:00Z\", \"accounts\": [{\"id\": \"s0\", \"type\": \"totp\", \"issuer\": \"Example Bank\", \"account\": \"sam.carter@example.com\", \"secret\": \"VXFFT7EOYP6LF25HOI35BDWAYXD22FCK\", \"algorithm\": \"SHA1\", \"digits\": 6, \"period\": 30, \"counter\": 0, \"added\": \"2026-11-30T00:00:00Z\"}, {\"id\": \"s1\", \"type\": \"totp\", \"issuer\": \"ACME Mail\", \"account\": \"sam@acme.example\", \"secret\": \"SG7L66QY634Q5MSVTE2IE3CXEERUSDFR\", \"algorithm\": \"SHA1\", \"digits\": 6, \"period\": 30, \"counter\": 0, \"added\": \"2026-11-30T00:00:00Z\"}, {\"id\": \"s2\", \"type\": \"totp\", \"issuer\": \"Sample Cloud\", \"account\": \"scarter\", \"secret\": \"PSMUSXC3ZWBZRI3SMFO4OTOJJTUC6YJI\", \"algorithm\": \"SHA1\", \"digits\": 6, \"period\": 30, \"counter\": 0, \"added\": \"2026-11-30T00:00:00Z\"}, {\"id\": \"s3\", \"type\": \"totp\", \"issuer\": \"Example Shop\", \"account\": \"sam.carter\", \"secret\": \"S54ZA7UCSQABFZ2KA63EQ4J2FG47UQRF\", \"algorithm\": \"SHA1\", \"digits\": 6, \"period\": 30, \"counter\": 0, \"added\": \"2026-11-30T00:00:00Z\"}], \"log\": [], \"settings\": {\"hideCodes\": false, \"sort\": \"added\", \"autoLock\": 1}}"
+    }
+  },
+  {
     "id": "gauth",
     "repo": "https://github.com/gbraad-apps/gauth",
     "ref": "f61ec5842969131fc3eeba042f81c940b60f0352",

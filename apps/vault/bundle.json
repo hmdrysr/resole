@@ -1,0 +1,63 @@
+{
+ "id": "vault",
+ "version": "1.0-bc3439f",
+ "entry": "index.html",
+ "size": 381419,
+ "files": [
+  {
+   "path": "APP-SHELF-NOTICE.txt",
+   "size": 454,
+   "sha256": "c48d3f21886d65b8bc08ba92fece57ecec100a553fa8d23ecdfbc33f6e702a1b"
+  },
+  {
+   "path": "LICENCES/Apache-2.0.txt",
+   "size": 10349,
+   "sha256": "6d1d968fb225eca367cb7f0b8831ab012a35d92b547e945e17ef8e7b05c3e5cc"
+  },
+  {
+   "path": "LICENSE",
+   "size": 1074,
+   "sha256": "983d3fd20a872c56c8fafcaf0d83df930ca0c37cdff151d80e42bafe1b61ea69"
+  },
+  {
+   "path": "THIRD-PARTY-NOTICES.txt",
+   "size": 1612,
+   "sha256": "b58d3e5d740c7c1522d1cff77b096d4a60aae12b4a53ab12bc461db5e685c44d"
+  },
+  {
+   "path": "icons/icon-180.png",
+   "size": 4124,
+   "sha256": "010019a069e7a47e6baa8ff7a8ec8dd88f94540c903b63166c3078840d2e7ce6"
+  },
+  {
+   "path": "icons/icon-192.png",
+   "size": 4548,
+   "sha256": "94ae317c47eb91983b2bdca5b7621a375e05f0f00d96a06bd6a15bf0b9650734"
+  },
+  {
+   "path": "icons/icon-512.png",
+   "size": 14055,
+   "sha256": "a72074ed34a53a0e3d543ea7d7e21f9f7a5d1bd6b989124c354b1adf422840d9"
+  },
+  {
+   "path": "icons/icon-maskable-512.png",
+   "size": 11087,
+   "sha256": "0737a6b30a8169d3e13c24264f028e15a68062a2a4a6ff40c2b6869787025217"
+  },
+  {
+   "path": "index.html",
+   "size": 76572,
+   "sha256": "8d8b1a9d39d5736fc6281577524acc2938ec354985394df96244864d27604b21"
+  },
+  {
+   "path": "jsqr.js",
+   "size": 256885,
+   "sha256": "bc40c8a15196236b2314db0856f72ca0b49980cd5413b8c852a7349f5fee0859"
+  },
+  {
+   "path": "manifest.webmanifest",
+   "size": 659,
+   "sha256": "cd98a5c2f3e4140909621f4c2817c0647a4b3ca1dd6989612cf78f97a912e05a"
+  }
+ ]
+}

@@ -4,6 +4,16 @@ App Shelf's own code is under the MIT licence (see LICENSE). The apps in `apps/`
 
 Screenshots in `media/` were taken by App Shelf's build script from these apps and are distributed under each app's licence. Icons in `media/` are the apps' own icons, taken from their source repositories.
 
+## Vault
+
+- Source: this repository (`apps-src/vault`)
+- Modified by App Shelf: no
+
+| Component | Licence | Copyright |
+|---|---|---|
+| Vault | MIT | Copyright (c) 2026 Hamid Yasir & Co. |
+| jsQR 1.4.0 (QR code reader) | Apache-2.0 | Copyright Cosmo Wolfe and contributors (https://github.com/cozmo/jsQR) |
+
 ## GAuth
 
 - Source: https://github.com/gbraad-apps/gauth (commit `f61ec5842969131fc3eeba042f81c940b60f0352`)

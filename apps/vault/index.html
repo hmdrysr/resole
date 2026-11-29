@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Vault">
+<meta name="theme-color" content="#f2f2f7">
+<meta name="referrer" content="no-referrer">
+<title>Vault</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+/* Design tokens: the only place raw colours, sizes and durations appear. */
+:root {
+  --bg: #f2f2f7; --card: #ffffff; --text: #000000; --muted: #8a8a8e; --line: #e3e3e8; --accent: #0a60c9; --on-accent: #ffffff;
+  --danger: #d70015; --warn: #c93400; --good: #1a7f37; --good-bg: #e6f4ea; --bar: rgba(242,242,247,.94); --sheet: #ffffff; --dim: rgba(0,0,0,.4);
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace;
+  --s-xs: 12px; --s-s: 13px; --s-m: 16px; --s-l: 20px; --s-code: 30px; --s-title: 32px;
+  --g-xs: 4px; --g-s: 8px; --g-m: 12px; --g-l: 16px; --g-xl: 20px;
+  --r-m: 12px; --r-l: 14px; --tap: 44px; --t: .2s;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #000000; --card: #1c1c1e; --text: #ffffff; --muted: #98989f; --line: #2c2c2e; --accent: #4c9bff; --on-accent: #000000;
+    --danger: #ff6961; --warn: #ff9f0a; --good: #5bd17a; --good-bg: #12301b; --bar: rgba(0,0,0,.9); --sheet: #2c2c2e; --dim: rgba(0,0,0,.6); }
+}
+@media (max-width: 340px) { :root { --s-code: 26px; } }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: var(--s-m); line-height: 1.3; -webkit-text-size-adjust: 100%; }
+button { font: inherit; color: inherit; }
+a { color: var(--accent); text-decoration: none; }
+.hidden { display: none !important; }
+a:focus, button:focus, input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+a:focus:not(:focus-visible), button:focus:not(:focus-visible) { outline: none; }
+
+#app { max-width: 640px; margin: 0 auto; padding: 0 var(--g-l) calc(env(safe-area-inset-bottom) + 40px); min-height: 100vh; }
+.navbar { position: -webkit-sticky; position: sticky; top: 0; z-index: 5; margin: 0 calc(-1 * var(--g-l)); padding: env(safe-area-inset-top) var(--g-s) 0;
+  display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; min-height: var(--tap); background: var(--bar); }
+.navbar .nb { min-width: var(--tap); min-height: var(--tap); border: 0; background: transparent; color: var(--accent); font-size: 17px; padding: 0 var(--g-s); cursor: pointer; }
+.navbar .nb.plus { font-size: 30px; line-height: 1; font-weight: 300; }
+.navbar .nb.bold { font-weight: 600; }
+.navbar .nt { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; text-align: center; font-weight: 600; font-size: 17px; overflow-wrap: break-word; word-wrap: break-word; }
+.navbar .spacer { -webkit-flex: 1 1 auto; flex: 1 1 auto; }
+h1.large { font-size: var(--s-title); margin: var(--g-xs) 0 var(--g-m); letter-spacing: -.02em; }
+.search { width: 100%; min-height: 38px; border: 0; border-radius: 10px; background: rgba(118,118,128,.12); color: var(--text); padding: 8px 12px; font: inherit; font-size: 17px; margin-bottom: var(--g-l); -webkit-appearance: none; }
+
+/* Account rows: issuer and account on the left, the code below them, the timer on the right.
+   Nothing is absolutely positioned, so nothing can overlap at any width. */
+.group { background: var(--card); border-radius: var(--r-m); overflow: hidden; margin-bottom: var(--g-xl); }
+.acct { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; width: 100%; min-height: 76px; padding: var(--g-m) var(--g-l); border: 0; border-top: 1px solid var(--line);
+  background: transparent; text-align: left; cursor: pointer; }
+.acct:first-child { border-top: 0; }
+.acct:active { background: rgba(118,118,128,.12); }
+.acct .info { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; }
+.acct .iss { font-weight: 600; font-size: var(--s-m); overflow-wrap: break-word; word-wrap: break-word; }
+.acct .who { color: var(--muted); font-size: var(--s-s); overflow-wrap: break-word; word-wrap: break-word; word-break: break-word; }
+.acct .code { font-family: var(--mono); font-size: var(--s-code); font-weight: 500; letter-spacing: .04em; color: var(--accent); margin-top: 2px; white-space: nowrap; }
+.acct .code.soon { color: var(--warn); }
+.acct .side { -webkit-flex: 0 0 auto; flex: 0 0 auto; width: 56px; margin-left: var(--g-m); text-align: center; }
+.acct .side svg { width: 30px; height: 30px; }
+.acct .copied { display: inline-block; font-size: var(--s-xs); font-weight: 600; color: var(--good); background: var(--good-bg); border-radius: 999px; padding: 3px 8px; }
+.acct .chev { color: var(--muted); font-size: 22px; }
+.ring circle { fill: none; stroke-width: 3; }
+.ring .track { stroke: var(--line); }
+.ring .left { stroke: var(--accent); }
+.ring .left.soon { stroke: var(--warn); }
+.ring text { font-size: 11px; fill: var(--muted); font-family: var(--font); }
+.next { min-width: var(--tap); min-height: var(--tap); border: 0; border-radius: 50%; background: transparent; color: var(--accent); font-size: 22px; cursor: pointer; }
+.empty { text-align: center; padding: 48px var(--g-l); color: var(--muted); }
+.empty .big { font-size: var(--s-l); color: var(--text); font-weight: 600; margin-bottom: var(--g-s); }
+.foot { color: var(--muted); font-size: var(--s-s); margin: 0 var(--g-l) var(--g-xl); }
+.section { color: var(--muted); font-size: var(--s-s); text-transform: uppercase; margin: var(--g-xl) var(--g-l) var(--g-s); }
+
+/* Settings-style rows and forms */
+.row { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; min-height: var(--tap); padding: var(--g-m) var(--g-l); border-top: 1px solid var(--line); color: var(--text); width: 100%; border-left: 0; border-right: 0; border-bottom: 0; background: transparent; text-align: left; cursor: pointer; }
+.row:first-child { border-top: 0; }
+.row .grow { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; word-wrap: break-word; }
+.row .val { color: var(--muted); margin-left: var(--g-s); text-align: right; }
+.row .chev { color: var(--muted); margin-left: var(--g-s); }
+.row.danger { color: var(--danger); }
+.row.accent { color: var(--accent); }
+label.field { display: block; padding: var(--g-m) var(--g-l); border-top: 1px solid var(--line); }
+label.field:first-child { border-top: 0; }
+label.field span { display: block; font-size: var(--s-s); color: var(--muted); margin-bottom: var(--g-xs); }
+input[type=text], input[type=password], input[type=number], select, textarea { width: 100%; min-height: var(--tap); border: 0; background: transparent; color: var(--text); font: inherit; font-size: 17px; padding: 0; -webkit-appearance: none; }
+textarea { min-height: 120px; font-family: var(--mono); font-size: var(--s-s); border: 1px solid var(--line); border-radius: 8px; padding: var(--g-s); resize: vertical; }
+input.mono { font-family: var(--mono); letter-spacing: .03em; }
+.switch { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; min-height: var(--tap); padding: var(--g-s) var(--g-l); border-top: 1px solid var(--line); }
+.switch:first-child { border-top: 0; }
+.switch label { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; }
+.switch input { width: 24px; height: 24px; -webkit-flex: 0 0 auto; flex: 0 0 auto; margin-left: var(--g-m); }
+.btn { display: block; width: 100%; min-height: 50px; margin: 0 0 var(--g-m); border: 0; border-radius: var(--r-m); background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 17px; cursor: pointer; text-align: center; padding: var(--g-m); }
+.btn.plain { background: var(--card); color: var(--accent); }
+.btn.danger { background: var(--card); color: var(--danger); }
+.btn:disabled { opacity: .5; }
+.msg { padding: var(--g-m) var(--g-l); border-radius: var(--r-m); margin: 0 0 var(--g-l); background: var(--card); overflow-wrap: break-word; word-wrap: break-word; }
+.msg.bad { color: var(--danger); } .msg.warn { color: var(--warn); } .msg.good { color: var(--good); }
+.mono { font-family: var(--mono); word-break: break-all; }
+
+/* Action sheet, as on iOS */
+#sheet { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 20; background: var(--dim); display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; -webkit-justify-content: flex-end; justify-content: flex-end; padding: var(--g-s) var(--g-s) calc(env(safe-area-inset-bottom) + var(--g-s)); }
+#sheet .box { max-width: 624px; width: 100%; margin: 0 auto; }
+#sheet .grp { background: var(--sheet); border-radius: var(--r-l); overflow: hidden; margin-bottom: var(--g-s); }
+#sheet .grp .title { padding: var(--g-m) var(--g-l); text-align: center; color: var(--muted); font-size: var(--s-s); border-bottom: 1px solid var(--line); }
+#sheet button { display: block; width: 100%; min-height: 56px; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--accent); font-size: var(--s-l); cursor: pointer; }
+#sheet button:first-child { border-top: 0; }
+#sheet .grp .title + button { border-top: 0; }
+#sheet button.cancel { font-weight: 600; }
+#sheet button.danger { color: var(--danger); }
+
+/* Camera */
+.camera { position: relative; width: 100%; padding-top: 100%; background: #000000; border-radius: var(--r-m); overflow: hidden; margin-bottom: var(--g-l); }
+.camera video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+.camera .frame { position: absolute; left: 15%; top: 15%; width: 70%; height: 70%; border: 3px solid rgba(255,255,255,.85); border-radius: 18px; }
+
+/* Lock screen */
+.lock { text-align: center; padding-top: 18vh; }
+.lock .keyicon { width: 88px; height: 88px; border-radius: 22%; margin: 0 auto var(--g-l); background: #000000; }
+.lock .keyicon img { width: 100%; height: 100%; border-radius: 22%; }
+.lock input { text-align: center; background: var(--card); border-radius: var(--r-m); padding: 0 var(--g-l); margin-bottom: var(--g-m); }
+
+#toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 28px); -webkit-transform: translateX(-50%); transform: translateX(-50%); z-index: 30; max-width: 90%;
+  padding: 10px 18px; border-radius: 999px; background: var(--text); color: var(--bg); font-weight: 600; text-align: center; }
+</style>
+</head>
+<body>
+<div id="app" role="main"></div>
+<div id="sheet" class="hidden" role="dialog" aria-modal="true"><div class="box" id="sheet-box"></div></div>
+<div id="toast" class="hidden" role="status" aria-live="polite"></div>
+<noscript><p>Vault needs JavaScript turned on.</p></noscript>
+<script src="jsqr.js"></script>
+<script>
+/* Vault: two-factor codes (TOTP, RFC 6238; HOTP, RFC 4226).
+   ES5 on purpose, so Safari 12 (iPhone 5s, 6, 6 Plus) can run every line; tests/test.mjs checks it.
+   Everything stays on this device. Nothing here contacts the network. */
+(function () {
+  "use strict";
+  var KEY = "vault.data.v1", PREV = "vault.data.v1.prev", LOCKOUT = "vault.lockout";
+  var app = document.getElementById("app");
+
+  /* ---------- helpers ---------- */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function now() { return new Date().toISOString(); }
+  function uid() { return "a" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function toast(t) { var el = $("toast"); el.textContent = t; el.className = ""; clearTimeout(toast.t); toast.t = setTimeout(function () { el.className = "hidden"; }, 1800); }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+
+  /* ---------- base32 (RFC 4648) ---------- */
+  var B32 = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  function b32clean(s) { return String(s || "").toUpperCase().replace(/[\s-]/g, "").replace(/=+$/, ""); }
+  function b32decode(s) {
+    s = b32clean(s); if (!s || /[^A-Z2-7]/.test(s)) return null;
+    var bits = 0, val = 0, out = [];
+    for (var i = 0; i < s.length; i++) { val = (val << 5) | B32.indexOf(s.charAt(i)); bits += 5; if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; } }
+    return out;
+  }
+  function b32encode(bytes) {
+    var bits = 0, val = 0, out = "";
+    for (var i = 0; i < bytes.length; i++) { val = (val << 8) | bytes[i]; bits += 8; while (bits >= 5) { out += B32.charAt((val >>> (bits - 5)) & 31); bits -= 5; } }
+    if (bits > 0) out += B32.charAt((val << (5 - bits)) & 31);
+    return out;
+  }
+
+  /* ---------- SHA-1, SHA-256, SHA-512 and HMAC in plain JavaScript ----------
+     Plain code rather than Web Crypto, so codes appear instantly and also work where Web Crypto
+     is missing (plain http, old browsers). Checked against the RFC 4226 and RFC 6238 test vectors. */
+  function rotl(x, n) { return (x << n) | (x >>> (32 - n)); }
+  function rotr(x, n) { return (x >>> n) | (x << (32 - n)); }
+  function prep(msg, lenBytes, big) { // pad to blocks; big = 128-byte blocks for SHA-512
+    var block = big ? 128 : 64, lenField = big ? 16 : 8, m = msg.slice(), bitLen = msg.length * 8;
+    m.push(0x80); while ((m.length % block) !== block - lenField) m.push(0);
+    for (var i = lenField - 1; i >= 0; i--) m.push(i >= 4 ? 0 : (bitLen >>> (8 * i)) & 255);
+    return m;
+  }
+  function words(m, i) { return (m[i] << 24) | (m[i + 1] << 16) | (m[i + 2] << 8) | m[i + 3]; }
+  function toBytes(ws) { var out = []; for (var i = 0; i < ws.length; i++) out.push((ws[i] >>> 24) & 255, (ws[i] >>> 16) & 255, (ws[i] >>> 8) & 255, ws[i] & 255); return out; }
+  function sha1(msg) {
+    var m = prep(msg), h = [0x67452301, 0xefcdab89, 0x98badcfe, 0x10325476, 0xc3d2e1f0], w = [], i, j;
+    for (i = 0; i < m.length; i += 64) {
+      for (j = 0; j < 16; j++) w[j] = words(m, i + j * 4);
+      for (j = 16; j < 80; j++) w[j] = rotl(w[j - 3] ^ w[j - 8] ^ w[j - 14] ^ w[j - 16], 1);
+      var a = h[0], b = h[1], c = h[2], d = h[3], e = h[4];
+      for (j = 0; j < 80; j++) {
+        var f, k;
+        if (j < 20) { f = (b & c) | (~b & d); k = 0x5a827999; } else if (j < 40) { f = b ^ c ^ d; k = 0x6ed9eba1; } else if (j < 60) { f = (b & c) | (b & d) | (c & d); k = 0x8f1bbcdc; } else { f = b ^ c ^ d; k = 0xca62c1d6; }
+        var t = (rotl(a, 5) + f + e + k + w[j]) | 0; e = d; d = c; c = rotl(b, 30); b = a; a = t;
+      }
+      h[0] = (h[0] + a) | 0; h[1] = (h[1] + b) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0; h[4] = (h[4] + e) | 0;
+    }
+    return toBytes(h);
+  }
+  var K256 = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+  function sha256(msg) {
+    var m = prep(msg), h = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19], w = [], i, j;
+    for (i = 0; i < m.length; i += 64) {
+      for (j = 0; j < 16; j++) w[j] = words(m, i + j * 4);
+      for (j = 16; j < 64; j++) { var s0 = rotr(w[j - 15], 7) ^ rotr(w[j - 15], 18) ^ (w[j - 15] >>> 3), s1 = rotr(w[j - 2], 17) ^ rotr(w[j - 2], 19) ^ (w[j - 2] >>> 10); w[j] = (w[j - 16] + s0 + w[j - 7] + s1) | 0; }
+      var a = h[0], b = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+      for (j = 0; j < 64; j++) {
+        var t1 = (hh + (rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25)) + ((e & f) ^ (~e & g)) + K256[j] + w[j]) | 0;
+        var t2 = ((rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+        hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      h[0] = (h[0] + a) | 0; h[1] = (h[1] + b) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0; h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0;
+    }
+    return toBytes(h);
+  }
+  // SHA-512 with 64-bit words held as pairs of 32-bit halves [high, low].
+  var K512 = [0x428a2f98, 0xd728ae22, 0x71374491, 0x23ef65cd, 0xb5c0fbcf, 0xec4d3b2f, 0xe9b5dba5, 0x8189dbbc, 0x3956c25b, 0xf348b538, 0x59f111f1, 0xb605d019, 0x923f82a4, 0xaf194f9b, 0xab1c5ed5, 0xda6d8118,
+    0xd807aa98, 0xa3030242, 0x12835b01, 0x45706fbe, 0x243185be, 0x4ee4b28c, 0x550c7dc3, 0xd5ffb4e2, 0x72be5d74, 0xf27b896f, 0x80deb1fe, 0x3b1696b1, 0x9bdc06a7, 0x25c71235, 0xc19bf174, 0xcf692694,
+    0xe49b69c1, 0x9ef14ad2, 0xefbe4786, 0x384f25e3, 0x0fc19dc6, 0x8b8cd5b5, 0x240ca1cc, 0x77ac9c65, 0x2de92c6f, 0x592b0275, 0x4a7484aa, 0x6ea6e483, 0x5cb0a9dc, 0xbd41fbd4, 0x76f988da, 0x831153b5,
+    0x983e5152, 0xee66dfab, 0xa831c66d, 0x2db43210, 0xb00327c8, 0x98fb213f, 0xbf597fc7, 0xbeef0ee4, 0xc6e00bf3, 0x3da88fc2, 0xd5a79147, 0x930aa725, 0x06ca6351, 0xe003826f, 0x14292967, 0x0a0e6e70,
+    0x27b70a85, 0x46d22ffc, 0x2e1b2138, 0x5c26c926, 0x4d2c6dfc, 0x5ac42aed, 0x53380d13, 0x9d95b3df, 0x650a7354, 0x8baf63de, 0x766a0abb, 0x3c77b2a8, 0x81c2c92e, 0x47edaee6, 0x92722c85, 0x1482353b,
+    0xa2bfe8a1, 0x4cf10364, 0xa81a664b, 0xbc423001, 0xc24b8b70, 0xd0f89791, 0xc76c51a3, 0x0654be30, 0xd192e819, 0xd6ef5218, 0xd6990624, 0x5565a910, 0xf40e3585, 0x5771202a, 0x106aa070, 0x32bbd1b8,
+    0x19a4c116, 0xb8d2d0c8, 0x1e376c08, 0x5141ab53, 0x2748774c, 0xdf8eeb99, 0x34b0bcb5, 0xe19b48a8, 0x391c0cb3, 0xc5c95a63, 0x4ed8aa4a, 0xe3418acb, 0x5b9cca4f, 0x7763e373, 0x682e6ff3, 0xd6b2b8a3,
+    0x748f82ee, 0x5defb2fc, 0x78a5636f, 0x43172f60, 0x84c87814, 0xa1f0ab72, 0x8cc70208, 0x1a6439ec, 0x90befffa, 0x23631e28, 0xa4506ceb, 0xde82bde9, 0xbef9a3f7, 0xb2c67915, 0xc67178f2, 0xe372532b,
+    0xca273ece, 0xea26619c, 0xd186b8c7, 0x21c0c207, 0xeada7dd6, 0xcde0eb1e, 0xf57d4f7f, 0xee6ed178, 0x06f067aa, 0x72176fba, 0x0a637dc5, 0xa2c898a6, 0x113f9804, 0xbef90dae, 0x1b710b35, 0x131c471b,
+    0x28db77f5, 0x23047d84, 0x32caab7b, 0x40c72493, 0x3c9ebe0a, 0x15c9bebc, 0x431d67c4, 0x9c100d4c, 0x4cc5d4be, 0xcb3e42b6, 0x597f299c, 0xfc657e2a, 0x5fcb6fab, 0x3ad6faec, 0x6c44198c, 0x4a475817];
+  function add64(ah, al, bh, bl) { var lo = (al >>> 0) + (bl >>> 0); return [(ah + bh + (lo > 0xffffffff ? 1 : 0)) | 0, lo | 0]; }
+  function rotr64(h, l, n) { if (n < 32) return [(h >>> n) | (l << (32 - n)), (l >>> n) | (h << (32 - n))]; n -= 32; return [(l >>> n) | (h << (32 - n)), (h >>> n) | (l << (32 - n))]; }
+  function shr64(h, l, n) { return n < 32 ? [h >>> n, (l >>> n) | (h << (32 - n))] : [0, h >>> (n - 32)]; }
+  function sha512(msg) {
+    var m = prep(msg, 0, true), H = [0x6a09e667, 0xf3bcc908, 0xbb67ae85, 0x84caa73b, 0x3c6ef372, 0xfe94f82b, 0xa54ff53a, 0x5f1d36f1, 0x510e527f, 0xade682d1, 0x9b05688c, 0x2b3e6c1f, 0x1f83d9ab, 0xfb41bd6b, 0x5be0cd19, 0x137e2179];
+    var W = [], i, j, k;
+    for (i = 0; i < m.length; i += 128) {
+      for (j = 0; j < 16; j++) { W[2 * j] = words(m, i + j * 8); W[2 * j + 1] = words(m, i + j * 8 + 4); }
+      for (j = 16; j < 80; j++) {
+        var x = rotr64(W[2 * (j - 15)], W[2 * (j - 15) + 1], 1), y = rotr64(W[2 * (j - 15)], W[2 * (j - 15) + 1], 8), z = shr64(W[2 * (j - 15)], W[2 * (j - 15) + 1], 7);
+        var s0 = [x[0] ^ y[0] ^ z[0], x[1] ^ y[1] ^ z[1]];
+        x = rotr64(W[2 * (j - 2)], W[2 * (j - 2) + 1], 19); y = rotr64(W[2 * (j - 2)], W[2 * (j - 2) + 1], 61); z = shr64(W[2 * (j - 2)], W[2 * (j - 2) + 1], 6);
+        var s1 = [x[0] ^ y[0] ^ z[0], x[1] ^ y[1] ^ z[1]];
+        var t = add64(W[2 * (j - 16)], W[2 * (j - 16) + 1], s0[0], s0[1]); t = add64(t[0], t[1], W[2 * (j - 7)], W[2 * (j - 7) + 1]); t = add64(t[0], t[1], s1[0], s1[1]);
+        W[2 * j] = t[0]; W[2 * j + 1] = t[1];
+      }
+      var v = H.slice();
+      for (j = 0; j < 80; j++) {
+        var e0 = rotr64(v[8], v[9], 14), e1 = rotr64(v[8], v[9], 18), e2 = rotr64(v[8], v[9], 41);
+        var S1 = [e0[0] ^ e1[0] ^ e2[0], e0[1] ^ e1[1] ^ e2[1]];
+        var ch = [(v[8] & v[10]) ^ (~v[8] & v[12]), (v[9] & v[11]) ^ (~v[9] & v[13])];
+        var t1 = add64(v[14], v[15], S1[0], S1[1]); t1 = add64(t1[0], t1[1], ch[0], ch[1]); t1 = add64(t1[0], t1[1], K512[2 * j], K512[2 * j + 1]); t1 = add64(t1[0], t1[1], W[2 * j], W[2 * j + 1]);
+        var a0 = rotr64(v[0], v[1], 28), a1 = rotr64(v[0], v[1], 34), a2 = rotr64(v[0], v[1], 39);
+        var S0 = [a0[0] ^ a1[0] ^ a2[0], a0[1] ^ a1[1] ^ a2[1]];
+        var maj = [(v[0] & v[2]) ^ (v[0] & v[4]) ^ (v[2] & v[4]), (v[1] & v[3]) ^ (v[1] & v[5]) ^ (v[3] & v[5])];
+        var t2 = add64(S0[0], S0[1], maj[0], maj[1]);
+        v[14] = v[12]; v[15] = v[13]; v[12] = v[10]; v[13] = v[11]; v[10] = v[8]; v[11] = v[9];
+        var ne = add64(v[6], v[7], t1[0], t1[1]); v[8] = ne[0]; v[9] = ne[1];
+        v[6] = v[4]; v[7] = v[5]; v[4] = v[2]; v[5] = v[3]; v[2] = v[0]; v[3] = v[1];
+        var na = add64(t1[0], t1[1], t2[0], t2[1]); v[0] = na[0]; v[1] = na[1];
+      }
+      for (k = 0; k < 16; k += 2) { var s = add64(H[k], H[k + 1], v[k], v[k + 1]); H[k] = s[0]; H[k + 1] = s[1]; }
+    }
+    return toBytes(H);
+  }
+  var HASH = { SHA1: [sha1, 64], SHA256: [sha256, 64], SHA512: [sha512, 128] };
+  function hmac(alg, key, msg) {
+    var h = HASH[alg][0], bs = HASH[alg][1], k = key.length > bs ? h(key) : key.slice(), i, ip = [], op = [];
+    while (k.length < bs) k.push(0);
+    for (i = 0; i < bs; i++) { ip.push(k[i] ^ 0x36); op.push(k[i] ^ 0x5c); }
+    return h(op.concat(h(ip.concat(msg))));
+  }
+  function hotp(secretBytes, counter, digits, alg) {
+    var msg = [], hi = Math.floor(counter / 4294967296), lo = counter >>> 0, i;
+    for (i = 3; i >= 0; i--) msg.push((hi >>> (8 * i)) & 255);
+    for (i = 3; i >= 0; i--) msg.push((lo >>> (8 * i)) & 255);
+    var mac = hmac(alg || "SHA1", secretBytes, msg), off = mac[mac.length - 1] & 15;
+    var bin = ((mac[off] & 127) << 24) | (mac[off + 1] << 16) | (mac[off + 2] << 8) | mac[off + 3];
+    var code = String(bin % Math.pow(10, digits));
+    while (code.length < digits) code = "0" + code;
+    return code;
+  }
+  function totp(secretBytes, time, period, digits, alg) { return hotp(secretBytes, Math.floor(time / period), digits, alg); }
+  var secretCache = {};
+  function codeFor(a, t) {
+    var key = secretCache[a.secret] || (secretCache[a.secret] = b32decode(a.secret));
+    if (!key) return "------";
+    return a.type === "hotp" ? hotp(key, a.counter || 0, a.digits, a.algorithm) : totp(key, t, a.period, a.digits, a.algorithm);
+  }
+  function grouped(code) { return code.length === 6 ? code.slice(0, 3) + " " + code.slice(3) : code.length === 8 ? code.slice(0, 4) + " " + code.slice(4) : code; }
+
+  /* ---------- reading setup codes: otpauth:// and Google Authenticator transfer QR codes ---------- */
+  function parseOtpauth(uri) {
+    var m = /^otpauth:\/\/(totp|hotp)\/([^?]*)\?(.*)$/i.exec(String(uri).trim());
+    if (!m) return null;
+    var label = safeDecode(m[2]), params = {}, parts = m[3].split("&");
+    for (var i = 0; i < parts.length; i++) { var kv = parts[i].split("="); params[safeDecode(kv[0]).toLowerCase()] = safeDecode(kv.slice(1).join("=")); }
+    var issuer = params.issuer || "", account = label, c = label.indexOf(":");
+    if (c >= 0) { if (!issuer) issuer = label.slice(0, c); account = label.slice(c + 1); }
+    return normalise({ type: m[1].toLowerCase(), issuer: issuer.trim(), account: account.trim(), secret: params.secret, algorithm: (params.algorithm || "SHA1").toUpperCase(),
+      digits: parseInt(params.digits || "6", 10), period: parseInt(params.period || "30", 10), counter: parseInt(params.counter || "0", 10) });
+  }
+  function safeDecode(s) { try { return decodeURIComponent(String(s).replace(/\+/g, "%20")); } catch (e) { return s; } }
+  function b64bytes(s) {
+    s = String(s).replace(/-/g, "+").replace(/_/g, "/").replace(/\s/g, ""); while (s.length % 4) s += "=";
+    var bin = atob(s), out = []; for (var i = 0; i < bin.length; i++) out.push(bin.charCodeAt(i)); return out;
+  }
+  // otpauth-migration://offline?data=... is a protocol-buffers message (Google Authenticator export).
+  function parseMigration(uri) {
+    var m = /^otpauth-migration:\/\/offline\?(?:.*&)?data=([^&]+)/i.exec(String(uri).trim()); if (!m) return null;
+    var bytes = b64bytes(safeDecode(m[1])), out = [];
+    function reader(b) {
+      var pos = 0;
+      function varint() { var v = 0, mul = 1, x; do { x = b[pos++]; v += (x & 127) * mul; mul *= 128; } while (x & 128); return v; }
+      return { done: function () { return pos >= b.length; }, field: function () { var k = varint(); return { no: Math.floor(k / 8), wt: k & 7 }; }, varint: varint,
+        bytes: function () { var n = varint(), s = b.slice(pos, pos + n); pos += n; return s; },
+        skip: function (wt) { if (wt === 0) varint(); else if (wt === 2) { var n = varint(); pos += n; } else if (wt === 5) pos += 4; else if (wt === 1) pos += 8; } };
+    }
+    function utf8(b) { try { return decodeURIComponent(escape(String.fromCharCode.apply(null, b))); } catch (e) { return String.fromCharCode.apply(null, b); } }
+    var r = reader(bytes);
+    while (!r.done()) {
+      var f = r.field();
+      if (f.no === 1 && f.wt === 2) {
+        var p = reader(r.bytes()), e = { secret: null, name: "", issuer: "", algorithm: "SHA1", digits: 6, type: "totp", counter: 0 };
+        while (!p.done()) {
+          var g = p.field();
+          if (g.no === 1) e.secret = b32encode(p.bytes()); else if (g.no === 2) e.name = utf8(p.bytes()); else if (g.no === 3) e.issuer = utf8(p.bytes());
+          else if (g.no === 4) e.algorithm = { 2: "SHA256", 3: "SHA512" }[p.varint()] || "SHA1"; else if (g.no === 5) e.digits = p.varint() === 2 ? 8 : 6;
+          else if (g.no === 6) e.type = p.varint() === 1 ? "hotp" : "totp"; else if (g.no === 7) e.counter = p.varint(); else p.skip(g.wt);
+        }
+        var account = e.name, c = account.indexOf(":"); if (c >= 0) { if (!e.issuer) e.issuer = account.slice(0, c); account = account.slice(c + 1); }
+        var a = normalise({ type: e.type, issuer: e.issuer.trim(), account: account.trim(), secret: e.secret, algorithm: e.algorithm, digits: e.digits, period: 30, counter: e.counter });
+        if (a) out.push(a);
+      } else r.skip(f.wt);
+    }
+    return out;
+  }
+  function normalise(a) {
+    var s = b32clean(a.secret); if (!s || !b32decode(s)) return null;
+    if (!HASH[a.algorithm]) a.algorithm = "SHA1";
+    if ([6, 7, 8].indexOf(a.digits) < 0) a.digits = 6;
+    if (!(a.period > 0 && a.period <= 300)) a.period = 30;
+    return { type: a.type === "hotp" ? "hotp" : "totp", issuer: String(a.issuer || "").slice(0, 80), account: String(a.account || "").slice(0, 120), secret: s,
+      algorithm: a.algorithm, digits: a.digits, period: a.period, counter: Math.max(0, a.counter || 0) };
+  }
+  function toOtpauth(a) {
+    var label = encodeURIComponent(a.issuer ? a.issuer + ":" + a.account : a.account);
+    return "otpauth://" + a.type + "/" + label + "?secret=" + a.secret + (a.issuer ? "&issuer=" + encodeURIComponent(a.issuer) : "") +
+      "&algorithm=" + a.algorithm + "&digits=" + a.digits + (a.type === "hotp" ? "&counter=" + (a.counter || 0) : "&period=" + a.period);
+  }
+
+  /* ---------- encryption for the optional passcode (Web Crypto: PBKDF2-SHA-256 and AES-GCM) ---------- */
+  var subtle = window.crypto && window.crypto.subtle && window.isSecureContext !== false ? window.crypto.subtle : null;
+  var ITER = 200000;
+  function rand(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
+  function u8b64(a) { var s = ""; for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s); }
+  function b64u8(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  function strBytes(s) { var u = unescape(encodeURIComponent(s)), a = new Uint8Array(u.length); for (var i = 0; i < u.length; i++) a[i] = u.charCodeAt(i); return a; }
+  function bytesStr(a) { var s = "", b = new Uint8Array(a); for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return decodeURIComponent(escape(s)); }
+  function deriveKey(pass, salt, iter) {
+    return subtle.importKey("raw", strBytes(pass), { name: "PBKDF2" }, false, ["deriveKey"]).then(function (base) {
+      return subtle.deriveKey({ name: "PBKDF2", salt: salt, iterations: iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    });
+  }
+  function encryptWith(key, salt, iter, text) {
+    var iv = rand(12);
+    return subtle.encrypt({ name: "AES-GCM", iv: iv }, key, strBytes(text)).then(function (ct) { return { salt: u8b64(salt), iter: iter, iv: u8b64(iv), ct: u8b64(new Uint8Array(ct)) }; });
+  }
+  function decryptWith(key, box) { return subtle.decrypt({ name: "AES-GCM", iv: b64u8(box.iv) }, key, b64u8(box.ct)).then(bytesStr); }
+
+  /* ---------- storage: one record, all-or-nothing, last good copy kept ---------- */
+  var data = null, loadedRaw = null, vaultKey = null, vaultSalt = null, problem = "";
+  function emptyData() { return { schema: 1, rev: 0, created: now(), accounts: [], log: [], settings: { hideCodes: false, sort: "added", autoLock: 1 } }; }
+  function validData(d) { return d && d.schema === 1 && d.accounts instanceof Array && d.log instanceof Array && d.settings; }
+  function readRaw() { try { return localStorage.getItem(KEY); } catch (e) { problem = "This browser is blocking storage (private browsing?). Accounts cannot be kept."; return null; } }
+  function outer(raw) { try { return JSON.parse(raw); } catch (e) { return null; } }
+  function load() {
+    var raw = readRaw();
+    if (raw === null) { data = emptyData(); loadedRaw = null; return "open"; }
+    var o = outer(raw);
+    if (o && o.locked && o.box) { loadedRaw = raw; return "locked"; }
+    if (validData(o)) { data = o; loadedRaw = raw; return "open"; }
+    // Damaged: keep the evidence and fall back to the last good copy.
+    try { localStorage.setItem("vault.quarantine." + Date.now(), raw); } catch (e) {}
+    var prev = null; try { prev = localStorage.getItem(PREV); } catch (e) {}
+    var p = outer(prev);
+    if (p && ((p.locked && p.box) || validData(p))) {
+      try { localStorage.setItem(KEY, prev); } catch (e) {}
+      loadedRaw = prev; problem = "Saved data was damaged. The last good copy was restored, and the damaged copy was kept.";
+      if (p.locked) return "locked"; data = p; return "open";
+    }
+    data = emptyData(); loadedRaw = null; problem = "Saved data was damaged and no good copy was found. The damaged copy was kept for recovery.";
+    return "open";
+  }
+  // save(fn, entry, done, opts): change a copy, log it, encrypt if a passcode is set, then write once.
+  // Saves run one at a time, so a slow encryption can never let two changes overwrite each other.
+  // opts.key / opts.salt switch encryption on, off or to a new passcode; they take effect only if the write succeeds.
+  var queue = [], busy = false;
+  function save(fn, entry, done, opts) { queue.push([fn, entry, done, opts]); if (!busy) nextSave(); }
+  function nextSave() {
+    var job = queue.shift(); if (!job) { busy = false; return; }
+    busy = true;
+    doSave(job[0], job[1], function () { if (job[2]) job[2](); }, job[3], nextSave);
+  }
+  function doSave(fn, entry, done, opts, finished) {
+    var useKey = opts && "key" in opts ? opts.key : vaultKey, useSalt = opts && "key" in opts ? opts.salt : vaultSalt;
+    var current = readRaw();
+    if (current !== loadedRaw) { showError("Vault was changed in another window or tab. Reload before making changes, so nothing is overwritten."); return finished(); }
+    var next = clone(data); fn(next); next.rev = (data.rev || 0) + 1; entry.at = now(); entry.rev = next.rev; next.log.push(entry);
+    var plain = JSON.stringify(next);
+    function write(text) {
+      try {
+        if (current !== null) localStorage.setItem(PREV, current);
+        localStorage.setItem(KEY, text);
+        if (localStorage.getItem(KEY) !== text) throw new Error("read-back");
+      } catch (e) {
+        try { if (current !== null) localStorage.setItem(KEY, current); else localStorage.removeItem(KEY); } catch (e2) {}
+        showError("The change could not be saved (storage may be full). Nothing was changed."); return finished();
+      }
+      data = next; loadedRaw = text; vaultKey = useKey; vaultSalt = useSalt;
+      try { done(); } finally { finished(); }
+    }
+    if (useKey) encryptWith(useKey, useSalt, ITER, plain).then(function (box) { write(JSON.stringify({ schema: 1, locked: true, rev: next.rev, box: box })); }, function () { showError("Encryption failed. Nothing was changed."); finished(); });
+    else write(plain);
+  }
+
+  /* ---------- passcode, lock and lockout ---------- */
+  function lockoutState() { try { return JSON.parse(localStorage.getItem(LOCKOUT)) || { fails: 0, until: 0 }; } catch (e) { return { fails: 0, until: 0 }; } }
+  function setLockout(s) { try { localStorage.setItem(LOCKOUT, JSON.stringify(s)); } catch (e) {} }
+  function unlock(pass, done) {
+    var st = lockoutState(); if (Date.now() < st.until) return done("Too many tries. Wait " + Math.ceil((st.until - Date.now()) / 1000) + " seconds.");
+    var o = outer(loadedRaw), salt = b64u8(o.box.salt);
+    deriveKey(pass, salt, o.box.iter).then(function (key) {
+      return decryptWith(key, o.box).then(function (text) {
+        var d = JSON.parse(text); if (!validData(d)) throw new Error("shape");
+        data = d; vaultKey = key; vaultSalt = salt; setLockout({ fails: 0, until: 0 }); done(null);
+      });
+    })["catch"](function () {
+      st.fails++; st.until = st.fails >= 5 ? Date.now() + Math.min(300, 15 * Math.pow(2, st.fails - 5)) * 1000 : 0; setLockout(st);
+      done("Wrong passcode." + (st.until ? " Try again in " + Math.ceil((st.until - Date.now()) / 1000) + " seconds." : ""));
+    });
+  }
+  function lockNow() { if (!vaultKey) return; data = null; vaultKey = null; secretCache = {}; screen = "locked"; render(); }
+  var hiddenAt = 0;
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (vaultKey && data && data.settings.autoLock >= 0 && Date.now() - hiddenAt >= data.settings.autoLock * 60000) lockNow();
+  });
+
+  /* ---------- screens ---------- */
+  var screen = "list", arg = null, query = "", editing = false, copiedId = null, revealed = {};
+  function go(s, a) { screen = s; arg = a == null ? null : a; window.scrollTo(0, 0); if (history.pushState) history.pushState({ s: s, a: arg }, "", "#" + s); render(); }
+  window.addEventListener("popstate", function (ev) { closeSheet(); stopCamera(); var st = ev.state || { s: "list" }; screen = data ? st.s : "locked"; arg = st.a; render(); });
+  function back() { if (history.state && history.state.s && history.state.s !== "list") history.back(); else { screen = "list"; render(); } }
+  function navbar(left, title, right) { return '<div class="navbar">' + (left || '<span style="width:44px"></span>') + '<div class="nt">' + esc(title || "") + "</div>" + (right || '<span style="width:44px"></span>') + "</div>"; }
+  function backBtn(label) { return '<button class="nb" type="button" data-act="back">&#8249; ' + esc(label || "Back") + "</button>"; }
+  function showError(m) { var el = document.createElement("div"); el.className = "msg bad"; el.setAttribute("role", "alert"); el.textContent = m; var nb = app.querySelector(".navbar"); app.insertBefore(el, nb ? nb.nextSibling : app.firstChild); window.scrollTo(0, 0); }
+
+  function live() { return data.accounts.filter(function (a) { return !a.deleted; }); }
+  function sorted(list) {
+    if (data.settings.sort === "name") list = list.slice().sort(function (a, b) { return (a.issuer + a.account).toLowerCase().localeCompare((b.issuer + b.account).toLowerCase()); });
+    return list;
+  }
+  function ring(left, period) {
+    var c = 2 * Math.PI * 12, soon = left <= 5;
+    return '<svg class="ring" viewBox="0 0 30 30" aria-label="' + left + ' seconds left"><circle class="track" cx="15" cy="15" r="12"/><circle class="left' + (soon ? " soon" : "") +
+      '" cx="15" cy="15" r="12" stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + (c * (1 - left / period)).toFixed(2) + '" transform="rotate(-90 15 15)"/><text x="15" y="19" text-anchor="middle">' + left + "</text></svg>";
+  }
+  function rowHtml(a, t) {
+    var left = a.period - Math.floor(t) % a.period, code = codeFor(a, t), hide = data.settings.hideCodes && !revealed[a.id];
+    var side = editing ? '<span class="chev">&#8250;</span>' : copiedId === a.id ? '<span class="copied">Copied</span>'
+      : a.type === "hotp" ? '<button class="next" type="button" data-next="' + a.id + '" aria-label="Next code">&#8635;</button>' : ring(left, a.period);
+    return '<div class="acct" role="button" tabindex="0" data-acct="' + a.id + '" aria-label="' + esc((a.issuer || "Account") + ", " + a.account + ". Tap to copy the code.") + '"><div class="info"><div class="iss">' + esc(a.issuer || a.account || "Account") + "</div>" +
+      (a.issuer && a.account ? '<div class="who">' + esc(a.account) + "</div>" : "") + '<div class="code' + (!hide && a.type !== "hotp" && left <= 5 ? " soon" : "") + '">' + (hide ? "••• •••" : esc(grouped(code))) + "</div></div>" +
+      '<div class="side">' + side + "</div></div>";
+  }
+  function screenList() {
+    var t = Date.now() / 1000, list = sorted(live()), q = query.trim().toLowerCase(), html = "";
+    if (q) list = list.filter(function (a) { return (a.issuer + " " + a.account).toLowerCase().indexOf(q) >= 0; });
+    html += navbar('<button class="nb" type="button" data-act="edit">' + (editing ? "Done" : "Edit") + "</button>", "",
+      '<button class="nb" type="button" data-act="settings" aria-label="Settings">Settings</button><button class="nb plus" type="button" data-act="add" aria-label="Add account">+</button>');
+    html += '<h1 class="large">Vault</h1>' + (problem ? '<div class="msg warn">' + esc(problem) + "</div>" : "");
+    if (live().length > 3 || q) html += '<input class="search" type="search" id="q" placeholder="Search" value="' + esc(query) + '" aria-label="Search accounts" autocapitalize="none" autocorrect="off">';
+    if (!live().length) html += '<div class="empty"><div class="big">No accounts yet</div>Tap + to add one with the QR code or setup key that a website shows when you turn on two-factor sign-in.</div><button class="btn" type="button" data-act="add">Add Account</button>';
+    else if (!list.length) html += '<div class="empty">No accounts match “' + esc(query) + '”.</div>';
+    else html += '<div class="group" id="accts">' + list.map(function (a) { return rowHtml(a, t); }).join("") + "</div>" +
+      '<p class="foot">' + (editing ? "Tap an account to rename or delete it." : "Tap an account to copy its code.") + "</p>";
+    app.innerHTML = html;
+    var qi = $("q"); if (qi) qi.oninput = function () { query = this.value; var pos = this.selectionStart; render(); var n = $("q"); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} };
+  }
+  // Every second: refresh codes and timers in place, without rebuilding the page.
+  function tick() {
+    if (screen !== "list" || !data) return;
+    var box = $("accts"); if (!box) return;
+    var t = Date.now() / 1000, rows = box.querySelectorAll("[data-acct]");
+    for (var i = 0; i < rows.length; i++) {
+      var a = byId(rows[i].getAttribute("data-acct")); if (!a) continue;
+      var tmp = document.createElement("div"); tmp.innerHTML = rowHtml(a, t);
+      var fresh = tmp.firstChild, focused = document.activeElement === rows[i];
+      rows[i].parentNode.replaceChild(fresh, rows[i]); if (focused) fresh.focus();
+    }
+  }
+  setInterval(tick, 1000);
+  function byId(id) { for (var i = 0; i < data.accounts.length; i++) if (data.accounts[i].id === id) return data.accounts[i]; return null; }
+
+  // Copy: the modern clipboard where allowed, else the older method that Safari 12 supports.
+  // "Copied" appears only after the copy really worked.
+  function copy(text, done) {
+    function fallback() {
+      var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.top = "0"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.focus(); ta.setSelectionRange(0, text.length);
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} document.body.removeChild(ta); done(ok);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, fallback); else fallback();
+  }
+  function onAccount(id) {
+    var a = byId(id); if (!a) return;
+    if (editing) return go("edit", id);
+    if (data.settings.hideCodes && !revealed[id]) { revealed[id] = true; setTimeout(function () { delete revealed[id]; tick(); }, 15000); }
+    var code = codeFor(a, Date.now() / 1000);
+    copy(code, function (ok) {
+      if (!ok) { window.prompt("Copying did not work here. Select the code and copy it by hand:", code); return; }
+      copiedId = id; tick(); setTimeout(function () { if (copiedId === id) { copiedId = null; tick(); } }, 1500);
+    });
+  }
+  function nextHotp(id) {
+    var a = byId(id); if (!a) return;
+    save(function (d) { for (var i = 0; i < d.accounts.length; i++) if (d.accounts[i].id === id) d.accounts[i].counter = (d.accounts[i].counter || 0) + 1; },
+      { action: "next-code", id: id, name: label(a) }, function () { tick(); });
+  }
+  function label(a) { return (a.issuer ? a.issuer + " (" + a.account + ")" : a.account) || "Account"; }
+
+  /* ---------- action sheet ---------- */
+  function sheet(title, items) {
+    var html = '<div class="grp">' + (title ? '<div class="title">' + esc(title) + "</div>" : "");
+    for (var i = 0; i < items.length; i++) html += '<button type="button" data-sheet="' + i + '"' + (items[i].danger ? ' class="danger"' : "") + ">" + esc(items[i].label) + "</button>";
+    html += '</div><div class="grp"><button type="button" class="cancel" data-sheet="cancel">Cancel</button></div>';
+    $("sheet-box").innerHTML = html; $("sheet").className = "";
+    $("sheet").onclick = function (ev) {
+      var t = ev.target, k = t.getAttribute && t.getAttribute("data-sheet");
+      if (t === $("sheet") || k === "cancel") return closeSheet();
+      if (k != null) { closeSheet(); items[+k].run(); }
+    };
+    var first = $("sheet-box").querySelector("button"); if (first) first.focus();
+  }
+  function closeSheet() { $("sheet").className = "hidden"; }
+  function addSheet() {
+    sheet("Add an account", [
+      { label: "Scan QR Code", run: function () { go("scan"); } },
+      { label: "Choose Photo of QR Code", run: pickPhoto },
+      { label: "Enter Setup Key", run: function () { go("manual"); } }
+    ]);
+  }
+
+  /* ---------- adding accounts ---------- */
+  function addAccounts(list, how, done) {
+    var have = {}, added = [], skipped = 0, i;
+    for (i = 0; i < data.accounts.length; i++) if (!data.accounts[i].deleted) have[data.accounts[i].secret] = true;
+    for (i = 0; i < list.length; i++) { if (!list[i] || have[list[i].secret]) { skipped++; continue; } have[list[i].secret] = true; var a = list[i]; a.id = uid(); a.added = now(); added.push(a); }
+    if (!added.length) { toast(skipped ? "Already in Vault" : "Nothing to add"); return done && done(0, skipped); }
+    save(function (d) { for (var j = 0; j < added.length; j++) d.accounts.push(added[j]); },
+      { action: added.length > 1 ? "import" : "add", how: how, names: added.map(label), count: added.length, skipped: skipped },
+      function () { toast(added.length === 1 ? "Added " + label(added[0]) : "Added " + added.length + " accounts"); if (done) done(added.length, skipped); });
+  }
+  function fromQrText(text) {
+    var one = parseOtpauth(text); if (one) return [one];
+    var many = parseMigration(text); if (many && many.length) return many;
+    return null;
+  }
+  function screenManual() {
+    app.innerHTML = navbar(backBtn("Cancel"), "Enter Setup Key", '<button class="nb bold" type="button" id="m-save">Add</button>') +
+      '<p class="foot" style="margin-top:16px">Copy the setup key (also called a secret key) from the website where you are turning on two-factor sign-in.</p>' +
+      '<div class="group"><label class="field"><span>Service</span><input type="text" id="m-iss" placeholder="Example Bank" maxlength="80" autocomplete="off"></label>' +
+      '<label class="field"><span>Account</span><input type="text" id="m-acc" placeholder="name@example.com" maxlength="120" autocapitalize="none" autocomplete="off"></label>' +
+      '<label class="field"><span>Setup key</span><input type="text" id="m-key" class="mono" placeholder="JBSW Y3DP EHPK 3PXP" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false"></label></div>' +
+      '<div class="section">Advanced (leave as they are unless the website says otherwise)</div><div class="group">' +
+      '<label class="field"><span>Type</span><select id="m-type"><option value="totp">Time-based (most websites)</option><option value="hotp">Counter-based</option></select></label>' +
+      '<label class="field"><span>Digits</span><select id="m-dig"><option>6</option><option>7</option><option>8</option></select></label>' +
+      '<label class="field"><span>Seconds per code</span><select id="m-per"><option>30</option><option>60</option></select></label>' +
+      '<label class="field"><span>Algorithm</span><select id="m-alg"><option>SHA1</option><option>SHA256</option><option>SHA512</option></select></label></div><div id="m-dupe"></div>';
+    var askedSimilar = false;
+    $("m-save").onclick = function () {
+      var old = app.querySelector(".msg.bad"); if (old) old.parentNode.removeChild(old);
+      var raw = $("m-key").value, key = b32clean(raw);
+      if (!$("m-iss").value.trim() && !$("m-acc").value.trim()) return showError("Give the service or the account a name.");
+      if (!key) return showError("Enter the setup key.");
+      if (!b32decode(key)) return showError("That setup key contains characters that cannot be in one (only letters A–Z and digits 2–7). Check for 0 and O, or 1 and I.");
+      if (key.length < 16) return showError("That setup key is too short to be secure (fewer than 16 characters). Check you copied all of it.");
+      var a = normalise({ type: $("m-type").value, issuer: $("m-iss").value.trim(), account: $("m-acc").value.trim(), secret: key, algorithm: $("m-alg").value, digits: +$("m-dig").value, period: +$("m-per").value, counter: 0 });
+      for (var i = 0; i < data.accounts.length; i++) { var b = data.accounts[i]; if (!b.deleted && b.secret === a.secret) return showError("This key is already in Vault as " + label(b) + "."); }
+      var similar = data.accounts.filter(function (b) { return !b.deleted && b.issuer.toLowerCase() === a.issuer.toLowerCase() && b.account.toLowerCase() === a.account.toLowerCase(); });
+      if (similar.length && !askedSimilar) { askedSimilar = true; $("m-dupe").innerHTML = '<div class="msg warn">Vault already has an account called ' + esc(label(similar[0])) + ' with a different key. If the website gave you a new key, tap Add again; afterwards you can delete the old one.</div>'; return; }
+      addAccounts([a], "setup key", function () { back(); });
+    };
+  }
+
+  /* ---------- QR codes: camera and photos ---------- */
+  var stream = null, scanning = false;
+  function stopCamera() { scanning = false; if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } }
+  function decodeCanvas(ctx, w, h) {
+    if (typeof jsQR !== "function") return null;
+    var img = ctx.getImageData(0, 0, w, h), r = jsQR(img.data, w, h, { inversionAttempts: "attemptBoth" });
+    return r ? r.data : null;
+  }
+  function useQr(text, how) {
+    var list = fromQrText(text);
+    if (!list) { showError("That QR code is not a two-factor setup code. Look for the QR code shown when you turn on two-factor sign-in (it begins otpauth://)."); return false; }
+    addAccounts(list, how, function () { if (screen === "scan") back(); else render(); });
+    return true;
+  }
+  function screenScan() {
+    app.innerHTML = navbar(backBtn("Cancel"), "Scan QR Code", "") + '<div style="height:16px"></div><div class="camera"><video id="cam" playsinline muted autoplay></video><div class="frame"></div></div>' +
+      '<p class="foot">Point the camera at the QR code on the website. It is added as soon as it is read.</p><button class="btn plain" type="button" id="s-photo">Choose Photo Instead</button>';
+    $("s-photo").onclick = pickPhoto;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      app.querySelector(".camera").outerHTML = '<div class="msg warn">The camera is not available here. On an iPhone with iOS 12, the camera works in a Safari tab but not in an app opened from the Home Screen. Choose a photo or screenshot of the QR code instead, or enter the setup key.</div>';
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }).then(function (s) {
+      if (screen !== "scan") { s.getTracks().forEach(function (t) { t.stop(); }); return; }
+      stream = s; var v = $("cam"); v.srcObject = s; v.play(); scanning = true;
+      var canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
+      (function loop() {
+        if (!scanning) return;
+        if (v.readyState >= 2 && v.videoWidth) {
+          var w = Math.min(640, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth); canvas.width = w; canvas.height = h;
+          ctx.drawImage(v, 0, 0, w, h); var text = decodeCanvas(ctx, w, h);
+          if (text) { stopCamera(); if (!useQr(text, "camera")) setTimeout(function () { if (screen === "scan") screenScan(); }, 2500); return; }
+        }
+        setTimeout(loop, 250);
+      })();
+    }, function () {
+      var cam = app.querySelector(".camera"); if (cam) cam.outerHTML = '<div class="msg warn">Vault could not use the camera (permission refused, or no camera). Choose a photo or screenshot of the QR code instead, or enter the setup key.</div>';
+    });
+  }
+  function pickPhoto() {
+    // The picker input is placed in the page while in use: some browsers ignore pickers that are not.
+    var inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*"; inp.style.position = "fixed"; inp.style.left = "-9999px";
+    document.body.appendChild(inp);
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0]; document.body.removeChild(inp); if (!f) return;
+      decodeFile(f, function (text) { if (text) useQr(text, "photo"); else showError("No QR code was found in that picture. Try a sharper photo, or crop it closer to the code."); });
+    };
+    inp.click();
+  }
+  function decodeFile(file, done) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var scale = Math.min(1, 1200 / Math.max(img.width, img.height)), w = Math.round(img.width * scale), h = Math.round(img.height * scale);
+        var c = document.createElement("canvas"); c.width = w; c.height = h; var ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0, w, h);
+        done(decodeCanvas(ctx, w, h));
+      };
+      img.onerror = function () { done(null); };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+
+  /* ---------- edit, delete, restore ---------- */
+  function screenEdit(id) {
+    var a = byId(id); if (!a) return back();
+    app.innerHTML = navbar(backBtn("Cancel"), "Edit Account", '<button class="nb bold" type="button" id="e-save">Save</button>') + '<div style="height:16px"></div>' +
+      '<div class="group"><label class="field"><span>Service</span><input type="text" id="e-iss" maxlength="80" value="' + esc(a.issuer) + '"></label>' +
+      '<label class="field"><span>Account</span><input type="text" id="e-acc" maxlength="120" value="' + esc(a.account) + '" autocapitalize="none"></label>' +
+      '<label class="field"><span>Reason for the change (optional, kept in the change log)</span><input type="text" id="e-why" maxlength="200"></label></div>' +
+      '<div class="group"><div class="row"><div class="grow">Type</div><div class="val">' + (a.type === "hotp" ? "Counter-based" : "Time-based, " + a.period + " s") + '</div></div>' +
+      '<div class="row"><div class="grow">Digits and algorithm</div><div class="val">' + a.digits + ", " + a.algorithm + '</div></div>' +
+      '<div class="row"><div class="grow">Added</div><div class="val">' + esc((a.added || "").slice(0, 10)) + "</div></div></div>" +
+      '<button class="btn plain" type="button" id="e-export">Show Setup Key</button><button class="btn danger" type="button" id="e-del">Delete Account</button>';
+    $("e-save").onclick = function () {
+      var iss = $("e-iss").value.trim(), acc = $("e-acc").value.trim(); if (!iss && !acc) return showError("Give the service or the account a name.");
+      var before = { issuer: a.issuer, account: a.account };
+      save(function (d) { var x = null; for (var i = 0; i < d.accounts.length; i++) if (d.accounts[i].id === id) x = d.accounts[i]; x.issuer = iss; x.account = acc; x.updated = now(); },
+        { action: "edit", id: id, before: before, after: { issuer: iss, account: acc }, reason: $("e-why").value.trim() }, function () { toast("Saved"); back(); });
+    };
+    $("e-del").onclick = function () {
+      sheet("Delete " + label(a) + "? It moves to Deleted Accounts, where you can restore it. Make sure you can still sign in to this service another way.", [{ label: "Delete Account", danger: true, run: function () {
+        save(function (d) { for (var i = 0; i < d.accounts.length; i++) if (d.accounts[i].id === id) { d.accounts[i].deleted = true; d.accounts[i].deletedAt = now(); } },
+          { action: "delete", id: id, name: label(a), reason: $("e-why").value.trim() }, function () { toast("Deleted"); back(); });
+      } }]);
+    };
+    $("e-export").onclick = function () {
+      var box = document.createElement("div"); box.className = "msg";
+      box.innerHTML = '<div class="foot" style="margin:0 0 8px">Anyone who sees this key can make your codes. Keep it private.</div><div class="mono">' + esc(a.secret.replace(/(.{4})/g, "$1 ").trim()) + "</div>";
+      this.parentNode.insertBefore(box, this); this.parentNode.removeChild(this);
+    };
+  }
+  function screenDeleted() {
+    var list = data.accounts.filter(function (a) { return a.deleted; }), html = navbar(backBtn("Settings"), "Deleted Accounts", "") + '<div style="height:16px"></div>';
+    html += list.length ? '<div class="group">' + list.map(function (a) { return '<div class="row"><div class="grow">' + esc(label(a)) + '<div class="foot" style="margin:0">Deleted ' + esc((a.deletedAt || "").slice(0, 10)) + '</div></div><button class="nb" type="button" data-restore="' + a.id + '">Restore</button></div>'; }).join("") + "</div>"
+      : '<div class="empty">No deleted accounts.</div>';
+    app.innerHTML = html;
+  }
+  function restore(id) {
+    var a = byId(id); if (!a) return;
+    for (var i = 0; i < data.accounts.length; i++) { var b = data.accounts[i]; if (!b.deleted && b.secret === a.secret) return showError("The same key is already in Vault as " + label(b) + ".");
+    }
+    save(function (d) { for (var j = 0; j < d.accounts.length; j++) if (d.accounts[j].id === id) { d.accounts[j].deleted = false; delete d.accounts[j].deletedAt; } }, { action: "restore", id: id, name: label(a) }, function () { toast("Restored"); render(); });
+  }
+
+  /* ---------- settings ---------- */
+  function screenSettings() {
+    var s = data.settings, n = data.accounts.filter(function (a) { return a.deleted; }).length;
+    var lockWords = { "-1": "Never", "0": "Immediately", "1": "After 1 minute", "5": "After 5 minutes" };
+    app.innerHTML = navbar(backBtn("Vault"), "Settings", "") + '<div style="height:16px"></div>' +
+      '<div class="section">Security</div><div class="group">' +
+      (subtle ? '<button class="row" type="button" data-act="passcode"><div class="grow">' + (vaultKey ? "Change Passcode" : "Turn On Passcode") + '</div><span class="chev">&#8250;</span></button>' +
+        (vaultKey ? '<button class="row" type="button" data-act="autolock"><div class="grow">Lock</div><div class="val">' + lockWords[String(s.autoLock)] + '</div><span class="chev">&#8250;</span></button><button class="row" type="button" data-act="lock"><div class="grow">Lock Now</div></button><button class="row danger" type="button" data-act="passoff"><div class="grow">Turn Off Passcode</div></button>' : "")
+        : '<div class="row"><div class="grow">Passcode</div><div class="val">Needs https</div></div>') +
+      '<div class="switch"><label for="hide">Hide codes until tapped</label><input type="checkbox" id="hide"' + (s.hideCodes ? " checked" : "") + "></div></div>" +
+      '<div class="section">Accounts</div><div class="group">' +
+      '<button class="row" type="button" data-act="sort"><div class="grow">Order</div><div class="val">' + (s.sort === "name" ? "A to Z" : "As added") + '</div><span class="chev">&#8250;</span></button>' +
+      '<button class="row" type="button" data-act="deleted"><div class="grow">Deleted Accounts</div><div class="val">' + n + '</div><span class="chev">&#8250;</span></button>' +
+      '<button class="row" type="button" data-act="log"><div class="grow">Change Log</div><span class="chev">&#8250;</span></button></div>' +
+      '<div class="section">Backup and transfer</div><div class="group">' +
+      '<button class="row" type="button" data-act="export"><div class="grow">Export Backup</div><span class="chev">&#8250;</span></button>' +
+      '<button class="row" type="button" data-act="import"><div class="grow">Import</div><div class="val">Vault, Aegis, others</div><span class="chev">&#8250;</span></button></div>' +
+      '<p class="foot">Keep a backup somewhere other than this device. If this device is lost, broken or reset, or the browser clears its data, a backup is the only way to get your accounts back.</p>' +
+      '<div class="section">About</div><div class="group"><div class="row"><div class="grow">Vault 1.0</div><div class="val">MIT licence</div></div>' +
+      '<a class="row" href="THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener"><div class="grow">Licences and Credits</div><span class="chev">&#8250;</span></a></div>' +
+      '<p class="foot">Vault keeps everything on this device and never connects to the internet. It reads the export files of Aegis and the transfer codes of Google Authenticator. QR reading uses jsQR (Apache-2.0).</p>';
+    $("hide").onchange = function () { var v = this.checked; save(function (d) { d.settings.hideCodes = v; }, { action: "setting", name: "Hide codes", after: v }, function () { revealed = {}; }); };
+  }
+  function chooseSetting(title, opts, key) {
+    sheet(title, opts.map(function (o) { return { label: o[1], run: function () { save(function (d) { d.settings[key] = o[0]; }, { action: "setting", name: title, after: o[1] }, render); } }; }));
+  }
+  function screenPasscode() {
+    var changing = !!vaultKey;
+    app.innerHTML = navbar(backBtn("Cancel"), changing ? "Change Passcode" : "Turn On Passcode", "") + '<div style="height:16px"></div>' +
+      '<p class="foot">Vault will ask for this passcode when it opens, and your accounts will be stored encrypted (AES-256). <b>There is no way to recover a forgotten passcode</b>; keep a backup.</p>' +
+      '<div class="group"><label class="field"><span>New passcode (at least 6 characters)</span><input type="password" id="p1" autocomplete="new-password"></label>' +
+      '<label class="field"><span>Enter it again</span><input type="password" id="p2" autocomplete="new-password"></label></div><button class="btn" type="button" id="p-go">' + (changing ? "Change Passcode" : "Turn On Passcode") + "</button>";
+    $("p-go").onclick = function () {
+      var p1 = $("p1").value, p2 = $("p2").value, btn = this;
+      if (p1.length < 6) return showError("Use at least 6 characters.");
+      if (p1 !== p2) return showError("The two passcodes do not match.");
+      btn.disabled = true; btn.textContent = "Encrypting…";
+      var salt = rand(16);
+      deriveKey(p1, salt, ITER).then(function (key) {
+        save(function () {}, { action: changing ? "passcode-change" : "passcode-on" }, function () { toast(changing ? "Passcode changed" : "Passcode on"); back(); }, { key: key, salt: salt });
+        btn.disabled = false; btn.textContent = changing ? "Change Passcode" : "Turn On Passcode";
+      }, function () { btn.disabled = false; btn.textContent = "Try Again"; showError("This browser could not set up encryption."); });
+    };
+  }
+  function passcodeOff() {
+    sheet("Turn off the passcode? Your accounts will be stored without encryption, and anyone using this browser could open Vault.", [{ label: "Turn Off Passcode", danger: true, run: function () {
+      save(function () {}, { action: "passcode-off" }, function () { toast("Passcode off"); render(); }, { key: null, salt: null });
+    } }]);
+  }
+  function screenLock() {
+    app.innerHTML = '<div class="lock"><div class="keyicon"><img src="icons/icon-180.png" alt=""></div><h1 class="large">Vault</h1><p class="foot">Enter your passcode to see your codes.</p>' +
+      '<input type="password" id="lp" aria-label="Passcode" autocomplete="current-password"><button class="btn" type="button" id="l-go">Unlock</button><div id="l-msg"></div>' +
+      (problem ? '<div class="msg warn">' + esc(problem) + "</div>" : "") + "</div>";
+    function go2() {
+      var b = $("l-go"); b.disabled = true; b.textContent = "Unlocking…";
+      unlock($("lp").value, function (err) {
+        if (err) { b.disabled = false; b.textContent = "Unlock"; $("l-msg").innerHTML = '<div class="msg bad">' + esc(err) + "</div>"; $("lp").value = ""; $("lp").focus(); return; }
+        screen = "list"; render();
+      });
+    }
+    $("l-go").onclick = go2; $("lp").onkeydown = function (ev) { if (ev.key === "Enter" || ev.keyCode === 13) go2(); };
+    setTimeout(function () { var i = $("lp"); if (i) i.focus(); }, 50);
+  }
+
+  /* ---------- backup, import, change log ---------- */
+  function vaultBackup() { return { format: "vault-backup/1", created: now(), encrypted: false, accounts: live().map(function (a) { return { type: a.type, issuer: a.issuer, account: a.account, secret: a.secret, algorithm: a.algorithm, digits: a.digits, period: a.period, counter: a.counter || 0 }; }) }; }
+  function aegisExport() {
+    return { version: 1, header: { slots: null, params: null }, db: { version: 2, entries: live().map(function (a) {
+      return { type: a.type, uuid: a.id, name: a.account, issuer: a.issuer, note: "", icon: null, info: { secret: a.secret, algo: a.algorithm, digits: a.digits, period: a.period, counter: a.counter || 0 } };
+    }) } };
+  }
+  function screenExport() {
+    app.innerHTML = navbar(backBtn("Settings"), "Export Backup", "") + '<div style="height:16px"></div>' +
+      '<div class="msg warn">A backup contains every setup key. Anyone who has it can make your codes. Store it somewhere private, such as an encrypted note or a password manager.</div>' +
+      '<div class="group"><label class="field"><span>Format</span><select id="x-fmt"><option value="vault">Vault backup' + (subtle ? ", encrypted with a password" : "") + '</option><option value="vaultplain">Vault backup, not encrypted</option><option value="aegis">Aegis (plain JSON), for moving to Aegis</option><option value="uris">Setup links (otpauth://), one per line</option></select></label>' +
+      (subtle ? '<label class="field" id="x-pwf"><span>Backup password (at least 8 characters; needed to restore)</span><input type="password" id="x-pw" autocomplete="new-password"></label>' : "") + "</div>" +
+      '<button class="btn" type="button" id="x-go">Create Backup</button><div id="x-out"></div>';
+    $("x-fmt").onchange = function () { var f = $("x-pwf"); if (f) f.className = this.value === "vault" ? "field" : "field hidden"; };
+    if (!subtle) $("x-fmt").value = "vaultplain";
+    $("x-go").onclick = function () {
+      var fmt = $("x-fmt").value;
+      function show(text, name) {
+        $("x-out").innerHTML = '<div class="group"><label class="field"><span>Backup (' + live().length + ' accounts)</span><textarea id="x-txt" readonly>' + esc(text) + '</textarea></label></div>' +
+          '<button class="btn plain" type="button" id="x-copy">Copy Backup</button>' + (navigator.share ? '<button class="btn plain" type="button" id="x-share">Share…</button>' : "") +
+          '<a class="btn plain" download="' + name + '" href="data:application/json;charset=utf-8,' + esc(encodeURIComponent(text)) + '">Save as File</a>';
+        $("x-copy").onclick = function () { copy(text, function (ok) { if (ok) toast("Copied"); else window.prompt("Select and copy by hand:", text); }); };
+        if ($("x-share")) $("x-share").onclick = function () { navigator.share({ title: "Vault backup", text: text })["catch"](function () {}); };
+        save(function () {}, { action: "export", format: fmt, count: live().length }, function () {});
+      }
+      if (fmt === "uris") return show(live().map(toOtpauth).join("\n"), "vault-" + today() + ".txt");
+      if (fmt === "aegis") return show(JSON.stringify(aegisExport(), null, 2), "aegis-export-" + today() + ".json");
+      if (fmt === "vaultplain") return show(JSON.stringify(vaultBackup(), null, 2), "vault-backup-" + today() + ".json");
+      var pw = $("x-pw").value; if (pw.length < 8) return showError("Use a backup password of at least 8 characters.");
+      var salt = rand(16), btn = this; btn.disabled = true; btn.textContent = "Encrypting…";
+      deriveKey(pw, salt, ITER).then(function (k) { return encryptWith(k, salt, ITER, JSON.stringify(vaultBackup())); }).then(function (box) {
+        btn.disabled = false; btn.textContent = "Create Backup";
+        show(JSON.stringify({ format: "vault-backup/1", created: now(), encrypted: true, box: box }, null, 1), "vault-backup-" + today() + ".json");
+      }, function () { btn.disabled = false; btn.textContent = "Create Backup"; showError("Encryption failed."); });
+    };
+  }
+  // Import: read everything first, show what will be added, then add it in one step.
+  function parseImport(text, pw, done) {
+    var t = String(text).trim(), o = null;
+    if (/^otpauth/i.test(t)) {
+      var lines = t.split(/\s+/), out = [];
+      for (var i = 0; i < lines.length; i++) { var l = lines[i]; if (!l) continue; var r = fromQrText(l); if (r) out = out.concat(r); }
+      return done(null, out, "setup links");
+    }
+    try { o = JSON.parse(t); } catch (e) { return done("This is not a backup Vault can read. Paste a Vault or Aegis backup, or setup links that begin otpauth://."); }
+    if (o && o.format === "vault-backup/1") {
+      if (!o.encrypted) return done(null, (o.accounts || []).map(normalise).filter(Boolean), "Vault backup");
+      if (!subtle) return done("This backup is encrypted, and this browser cannot decrypt it (it needs https).");
+      if (!pw) return done("This backup is encrypted. Enter its password.", null, null, true);
+      deriveKey(pw, b64u8(o.box.salt), o.box.iter).then(function (k) { return decryptWith(k, o.box); }).then(function (txt) {
+        var b = JSON.parse(txt); done(null, (b.accounts || []).map(normalise).filter(Boolean), "Vault backup");
+      }, function () { done("Wrong password for this backup.", null, null, true); });
+      return;
+    }
+    if (o && o.db && o.header) {
+      if (typeof o.db === "string" || (o.header.slots && o.header.slots.length)) return done("This Aegis backup is encrypted. In Aegis, choose Export, untick encryption, import the file here, then delete the unencrypted file.");
+      return done(null, (o.db.entries || []).filter(function (e) { return e.type === "totp" || e.type === "hotp"; }).map(function (e) {
+        return normalise({ type: e.type, issuer: e.issuer, account: e.name, secret: e.info && e.info.secret, algorithm: e.info && e.info.algo, digits: e.info && e.info.digits, period: e.info && e.info.period, counter: e.info && e.info.counter });
+      }).filter(Boolean), "Aegis backup");
+    }
+    if (o && o.services && o.schemaVersion) { // 2FAS backup (unencrypted)
+      return done(null, o.services.map(function (s) { var x = s.otp || {}; return normalise({ type: (x.tokenType || "TOTP").toLowerCase(), issuer: x.issuer || s.name, account: x.account || x.label || "", secret: s.secret, algorithm: x.algorithm, digits: x.digits, period: x.period, counter: x.counter }); }).filter(Boolean), "2FAS backup");
+    }
+    done("This file's format is not one Vault knows. Supported: Vault backups, Aegis plain exports, 2FAS plain backups and otpauth:// links.");
+  }
+  function screenImport() {
+    app.innerHTML = navbar(backBtn("Settings"), "Import", "") + '<div style="height:16px"></div>' +
+      '<p class="foot">Paste a Vault backup, an unencrypted Aegis or 2FAS export, or setup links (otpauth://). To move from Google Authenticator, use its Transfer accounts option and scan the QR code it shows with Vault’s + button.</p>' +
+      '<div class="group"><label class="field"><span>Backup text</span><textarea id="i-txt" autocapitalize="none" autocorrect="off" spellcheck="false"></textarea></label>' +
+      '<label class="field hidden" id="i-pwf"><span>Backup password</span><input type="password" id="i-pw"></label></div>' +
+      '<button class="btn plain" type="button" id="i-file">Choose File…</button><button class="btn" type="button" id="i-go">Preview</button><div id="i-out"></div>';
+    $("i-file").onclick = function () {
+      var inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,.txt,application/json,text/plain"; inp.style.position = "fixed"; inp.style.left = "-9999px";
+      document.body.appendChild(inp);
+      inp.onchange = function () { var f = inp.files && inp.files[0]; document.body.removeChild(inp); if (!f) return; var fr = new FileReader(); fr.onload = function () { $("i-txt").value = fr.result; }; fr.readAsText(f); };
+      inp.click();
+    };
+    $("i-go").onclick = function () {
+      var old = app.querySelector(".msg.bad"); if (old) old.parentNode.removeChild(old);
+      parseImport($("i-txt").value, $("i-pw").value, function (err, list, what, needPw) {
+        if (needPw) $("i-pwf").className = "field";
+        if (err) return showError(err);
+        var have = {}; data.accounts.forEach(function (a) { if (!a.deleted) have[a.secret] = true; });
+        var fresh = list.filter(function (a) { var dup = have[a.secret]; have[a.secret] = true; return !dup; });
+        $("i-out").innerHTML = '<div class="msg ' + (fresh.length ? "good" : "warn") + '">Found ' + list.length + " accounts in this " + esc(what) + ". " + fresh.length + " will be added; " + (list.length - fresh.length) + " are already in Vault and will be skipped. Nothing already in Vault is changed.</div>" +
+          (fresh.length ? '<div class="group">' + fresh.map(function (a) { return '<div class="row"><div class="grow">' + esc(label(a)) + "</div></div>"; }).join("") + '</div><button class="btn" type="button" id="i-add">Add ' + fresh.length + " Accounts</button>" : "");
+        if (fresh.length) $("i-add").onclick = function () { addAccounts(fresh, what, function () { go("list"); }); };
+      });
+    };
+  }
+  function screenLog() {
+    var names = { add: "Added", "import": "Imported", edit: "Edited", "delete": "Deleted", restore: "Restored", "next-code": "Next code", setting: "Setting changed", export: "Backup made",
+      "passcode-on": "Passcode turned on", "passcode-change": "Passcode changed", "passcode-off": "Passcode turned off" };
+    var rows = data.log.slice().reverse().map(function (l) {
+      var what = l.name || (l.names ? l.names.join(", ") : "") || (l.after && l.after.issuer) || "";
+      var extra = l.before && l.after && l.action === "edit" ? " (was " + (l.before.issuer || "") + " " + (l.before.account || "") + ")" : l.action === "setting" ? ": " + l.after : l.count ? " (" + l.count + ")" : "";
+      return '<div class="row"><div class="grow">' + esc((names[l.action] || l.action) + (what ? " " + what : "") + extra) + '<div class="foot" style="margin:0">' + esc(String(l.at).replace("T", " ").slice(0, 16)) + " UTC" + (l.reason ? ". Reason: " + esc(l.reason) : "") + "</div></div></div>";
+    }).join("");
+    app.innerHTML = navbar(backBtn("Settings"), "Change Log", "") + '<p class="foot" style="margin-top:16px">Every change, newest first. The log cannot be edited.</p>' + (rows ? '<div class="group">' + rows + "</div>" : '<div class="empty">No changes yet.</div>');
+  }
+
+  /* ---------- wiring ---------- */
+  function render() {
+    stopCamera();
+    if (!data) return screenLock();
+    switch (screen) {
+      case "manual": return screenManual();
+      case "scan": return screenScan();
+      case "edit": return screenEdit(arg);
+      case "settings": return screenSettings();
+      case "passcode": return screenPasscode();
+      case "deleted": return screenDeleted();
+      case "export": return screenExport();
+      case "import": return screenImport();
+      case "log": return screenLog();
+      default: screen = "list"; return screenList();
+    }
+  }
+  document.addEventListener("click", function (ev) {
+    var t = ev.target;
+    while (t && t !== document && !(t.getAttribute && (t.getAttribute("data-act") || t.getAttribute("data-acct") || t.getAttribute("data-next") || t.getAttribute("data-restore")))) t = t.parentNode;
+    if (!t || t === document) return;
+    var act = t.getAttribute("data-act");
+    if (t.getAttribute("data-next")) { ev.stopPropagation(); return nextHotp(t.getAttribute("data-next")); }
+    if (t.getAttribute("data-acct")) return onAccount(t.getAttribute("data-acct"));
+    if (t.getAttribute("data-restore")) return restore(t.getAttribute("data-restore"));
+    if (act === "back") return back();
+    if (act === "add") return addSheet();
+    if (act === "edit") { editing = !editing; return render(); }
+    if (act === "settings") return go("settings");
+    if (act === "passcode") return go("passcode");
+    if (act === "passoff") return passcodeOff();
+    if (act === "lock") return lockNow();
+    if (act === "autolock") return chooseSetting("Lock Vault", [[0, "Immediately"], [1, "After 1 minute"], [5, "After 5 minutes"], [-1, "Never"]], "autoLock");
+    if (act === "sort") return chooseSetting("Order", [["added", "As added"], ["name", "A to Z"]], "sort");
+    if (act === "deleted") return go("deleted");
+    if (act === "log") return go("log");
+    if (act === "export") return go("export");
+    if (act === "import") return go("import");
+  });
+  document.addEventListener("keydown", function (ev) {
+    if ((ev.key === "Enter" || ev.key === " ") && ev.target.getAttribute && ev.target.getAttribute("data-acct")) { ev.preventDefault(); onAccount(ev.target.getAttribute("data-acct")); }
+    if (ev.key === "Escape" && $("sheet").className !== "hidden") closeSheet();
+  });
+  window.addEventListener("storage", function (ev) { if (ev.key === KEY && ev.newValue !== loadedRaw) toast("Vault changed in another window. Reload before making changes."); });
+
+  var state = load();
+  if (history.replaceState) history.replaceState({ s: "list" }, "", location.pathname + location.search);
+  screen = state === "locked" ? "locked" : "list";
+  if (state === "locked") data = null;
+  render();
+  // For tests: the code generator and parsers, with no access to stored accounts.
+  window.Vault = { hotp: hotp, totp: totp, b32decode: b32decode, b32encode: b32encode, parseOtpauth: parseOtpauth, parseMigration: parseMigration, sha512: sha512 };
+})();
+</script>
+</body>
+</html>

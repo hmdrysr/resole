@@ -16,7 +16,9 @@ function ok(cond, name) { if (cond) passes++; else { failures++; console.log("FA
 // ---------- 1. Safari 12 syntax guard, catalogue and bundle integrity ----------
 const html = await readFile(path.join(ROOT, "index.html"), "utf8");
 const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n");
-for (const [name, code] of [["index.html script", inline], ["sw.js", await readFile(path.join(ROOT, "sw.js"), "utf8")]]) {
+const vaultHtml = await readFile(path.join(ROOT, "apps-src/vault/index.html"), "utf8");
+const vaultInline = [...vaultHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n");
+for (const [name, code] of [["index.html script", inline], ["sw.js", await readFile(path.join(ROOT, "sw.js"), "utf8")], ["Vault script", vaultInline], ["jsQR", await readFile(path.join(ROOT, "apps-src/vault/jsqr.js"), "utf8")]]) {
   let parsed = true; try { acorn.parse(code, { ecmaVersion: 5 }); } catch (e) { parsed = false; console.log(name, e.message); }
   ok(parsed, name + " parses as ES5");
 }
@@ -25,7 +27,7 @@ for (const [name, code] of [["index.html script", inline], ["sw.js", await readF
   // feature warnings are expected here; what matters is that every line is ES5.
   ok(me.edition === 5 && !me.lookbehind && Object.values(me.profiles).every((v) => v !== "will-not-run"), "checker rates App Shelf itself as runnable on every target device"); }
 const cat = JSON.parse(await readFile(path.join(ROOT, "catalogue.json"), "utf8"));
-ok(cat.format === "pwa-catalogue/1" && cat.apps.every((a) => a.id && a.name && /^https:\/\//.test(a.url) && a.check), "catalogue valid; every entry checked");
+ok(cat.format === "pwa-catalogue/1" && cat.apps.every((a) => a.id && a.name && (/^https:\/\//.test(a.url) || /^apps\/[a-z0-9-]+\/$/.test(a.url)) && a.check), "catalogue valid; every entry checked");
 ok(cat.apps.every((a) => a.check.profiles && ["ios12", "android5", "current"].every((p) => a.check.profiles[p]) && typeof a.check.edition === "number"), "every entry rated for older iPhone, older Android and current devices");
 const { createHash } = await import("node:crypto");
 for (const a of cat.apps.filter((x) => x.bundle)) {
@@ -383,6 +385,155 @@ for (const doc of ["README.md", "USER-MANUAL.md", "SECURITY.md", "PRIVACY.md", "
 for (const doc of ["README.md", "USER-MANUAL.md", "SECURITY.md", "PRIVACY.md", "CONTRIBUTING.md", "LEGAL.md", "docs/MAINTAINING.md"]) {
   const text = await fs.readFile(path.join(ROOT, doc), "utf8").catch(() => "");
   for (const m of text.matchAll(/\]\((?!https?:|#|mailto:)([^)#\s]+)/g)) { let good = true; try { await fs.access(path.join(ROOT, path.dirname(doc), m[1])); } catch { good = false; } ok(good, `${doc} link ${m[1]} resolves`); }
+}
+
+// ---------- Vault: codes, adding, copying, editing, passcode, backups, layout ----------
+{
+  const crypto = await import("node:crypto");
+  // Reference TOTP from Node's own crypto, to cross-check Vault's plain-JavaScript hashing.
+  function refTotp(b32, t, alg = "sha1", digits = 6, period = 30) {
+    const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"; let bits = "", out = [];
+    for (const c of b32.replace(/=+$/, "")) bits += A.indexOf(c).toString(2).padStart(5, "0");
+    for (let i = 0; i + 8 <= bits.length; i += 8) out.push(parseInt(bits.slice(i, i + 8), 2));
+    const buf = Buffer.alloc(8); buf.writeBigUInt64BE(BigInt(Math.floor(t / period)));
+    const mac = crypto.createHmac(alg, Buffer.from(out)).update(buf).digest(), off = mac[mac.length - 1] & 15;
+    return String(((mac.readUInt32BE(off) & 0x7fffffff) % 10 ** digits)).padStart(digits, "0");
+  }
+  const VAULT = BASE + "apps/vault/";
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  if (ENGINE === "chromium") await ctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE.replace(/\/$/, "") });
+  const page = await newPage(ctx);
+  await page.goto(VAULT); await page.waitForSelector("h1.large");
+
+  // RFC 4226 (HOTP) and RFC 6238 (TOTP) reference vectors, for all three hash functions.
+  const vec = await page.evaluate(() => {
+    const V = window.Vault, ascii = (s) => Array.from(s).map((c) => c.charCodeAt(0));
+    const k1 = ascii("12345678901234567890"), k2 = ascii("12345678901234567890123456789012"), k5 = ascii("1234567890123456789012345678901234567890123456789012345678901234");
+    const hotp = []; for (let i = 0; i < 10; i++) hotp.push(V.hotp(k1, i, 6, "SHA1"));
+    const times = [59, 1111111109, 1111111111, 1234567890, 2000000000, 20000000000];
+    return { hotp, sha1: times.map((t) => V.totp(k1, t, 30, 8, "SHA1")), sha256: times.map((t) => V.totp(k2, t, 30, 8, "SHA256")), sha512: times.map((t) => V.totp(k5, t, 30, 8, "SHA512")) };
+  });
+  ok(vec.hotp.join() === "755224,287082,359152,969429,338314,254676,287922,162583,399871,520489", "Vault passes the RFC 4226 HOTP test vectors");
+  ok(vec.sha1.join() === "94287082,07081804,14050471,89005924,69279037,65353130", "Vault passes the RFC 6238 SHA-1 vectors");
+  ok(vec.sha256.join() === "46119246,68084774,67062674,91819424,90698825,77737706", "Vault passes the RFC 6238 SHA-256 vectors");
+  ok(vec.sha512.join() === "90693936,25091201,99943326,93441116,38618901,47863826", "Vault passes the RFC 6238 SHA-512 vectors");
+  const parsed = await page.evaluate(() => [window.Vault.parseOtpauth("otpauth://totp/Example%20Shop:carol@example.com?secret=jbsw y3dp ehpk 3pxp&issuer=Example%20Shop&digits=8&period=60&algorithm=sha256")])
+  ok(parsed[0].issuer === "Example Shop" && parsed[0].account === "carol@example.com" && parsed[0].secret === "JBSWY3DPEHPK3PXP" && parsed[0].digits === 8 && parsed[0].period === 60 && parsed[0].algorithm === "SHA256", "setup links are read correctly");
+  const mig = await readFile(path.join(ROOT, "tests/fixtures/migration.txt"), "utf8");
+  const migParsed = await page.evaluate((u) => window.Vault.parseMigration(u), mig);
+  ok(migParsed.length === 2 && migParsed[0].issuer === "Example Mail" && migParsed[0].account === "alice@example.com" && migParsed[1].algorithm === "SHA256", "Google Authenticator transfer codes are read correctly");
+
+  // Add by setup key; the shown code matches Node's own HMAC.
+  await page.click("[data-act=add] >> nth=0"); await page.click("#sheet button:has-text('Enter Setup Key')");
+  await page.fill("#m-iss", "Example Bank"); await page.fill("#m-acc", "name@example.com"); await page.fill("#m-key", "JBSW Y3DP"); await page.click("#m-save");
+  ok(await page.isVisible(".msg.bad"), "a too-short setup key is refused");
+  await page.fill("#m-key", "jbsw y3dp ehpk 3pxp jbsw y3dp"); await page.click("#m-save"); await page.waitForSelector(".acct");
+  const shown = (await page.textContent(".acct .code")).replace(/\s/g, ""), t = Date.now() / 1000;
+  ok(shown === refTotp("JBSWY3DPEHPK3PXPJBSWY3DP", t) || shown === refTotp("JBSWY3DPEHPK3PXPJBSWY3DP", t - 1), "the code shown matches an independent calculation");
+  // One tap copies.
+  await page.click(".acct"); await page.waitForSelector(".copied");
+  if (ENGINE === "chromium") ok((await page.evaluate(() => navigator.clipboard.readText())).length === 6, "one tap copies the code to the clipboard");
+  ok(true, "Copied is shown after a successful copy");
+  // The same key cannot be added twice.
+  await page.click("[data-act=add] >> nth=0"); await page.click("#sheet button:has-text('Enter Setup Key')");
+  await page.fill("#m-iss", "Other"); await page.fill("#m-key", "JBSWY3DPEHPK3PXPJBSWY3DP"); await page.click("#m-save");
+  ok((await page.textContent(".msg.bad")).includes("already in Vault"), "a duplicate key is refused");
+  await page.click("[data-act=back]");
+
+  // Add from photos of QR codes: a setup code, a Google Authenticator transfer and a wrong code.
+  for (const [file, expect] of [["otpauth-qr.png", "Example Shop"], ["migration-qr.png", "Sample Bank"]]) {
+    await page.click("[data-act=add] >> nth=0");
+    const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.click("#sheet button:has-text('Choose Photo')")]);
+    await chooser.setFiles(path.join(ROOT, "tests/fixtures", file));
+    await page.waitForFunction((e) => document.body.textContent.includes(e), expect, { timeout: 10000 });
+    ok(true, "QR code photo added: " + file);
+  }
+  ok((await page.locator(".acct").count()) === 4, "four accounts after adding by key and by QR photos");
+  await page.click("[data-act=add] >> nth=0");
+  const [ch2] = await Promise.all([page.waitForEvent("filechooser"), page.click("#sheet button:has-text('Choose Photo')")]);
+  await ch2.setFiles(path.join(ROOT, "tests/fixtures/not-otp-qr.png")); await page.waitForSelector(".msg.bad");
+  ok((await page.textContent(".msg.bad")).includes("not a two-factor setup code"), "a QR code that is not a setup code is explained");
+
+  // Edit, delete, restore, all logged.
+  await page.click("[data-act=edit]"); await page.click(".acct >> nth=0"); await page.waitForSelector("#e-iss");
+  await page.fill("#e-iss", "Example Bank Renamed"); await page.fill("#e-why", "new name"); await page.click("#e-save"); await page.waitForSelector(".acct");
+  ok((await page.textContent("#accts")).includes("Example Bank Renamed"), "rename saved");
+  await page.click(".acct >> nth=0"); await page.waitForSelector("#e-del"); await page.click("#e-del"); await page.click("#sheet button.danger"); await page.waitForSelector(".acct");
+  ok((await page.locator(".acct").count()) === 3, "delete removes the account from the list");
+  await page.click("[data-act=edit]"); await page.click("[data-act=settings]"); await page.click("[data-act=deleted]"); await page.click("[data-restore]"); await page.waitForTimeout(200);
+  await page.click("[data-act=back]"); await page.click("[data-act=log]");
+  const log = await page.textContent("#app");
+  ok(["Added", "Imported", "Edited", "Deleted", "Restored"].every((w) => log.includes(w)) && log.includes("new name"), "every change is in the change log, with reasons");
+  await page.click("[data-act=back]"); await page.click("[data-act=back]");
+  ok((await page.locator(".acct").count()) === 4, "restored account is back");
+
+  // Layout: nothing overlaps or runs off the screen, even with long names, at every width.
+  await page.evaluate(() => { const d = JSON.parse(localStorage.getItem("vault.data.v1")); d.accounts[0].issuer = "A very long service name that goes on and on for testing"; d.accounts[0].account = "an.extremely.long.address.for.testing@subdomain.example.org"; localStorage.setItem("vault.data.v1", JSON.stringify(d)); });
+  for (const width of [320, 360, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 700 }); await page.reload(); await page.waitForSelector(".acct");
+    const bad = await page.evaluate(() => {
+      const w = window.innerWidth, out = [];
+      if (document.documentElement.scrollWidth > w) out.push("sideways scroll");
+      document.querySelectorAll(".acct").forEach((row) => {
+        const a = row.querySelector(".info").getBoundingClientRect(), b = row.querySelector(".side").getBoundingClientRect(), r = row.getBoundingClientRect();
+        if (a.right > b.left + 0.5) out.push("text runs into the timer");
+        if (r.right > w + 1) out.push("row off screen");
+        row.querySelectorAll(".iss, .who, .code").forEach((el) => { const e = el.getBoundingClientRect(); if (e.right > b.left + 0.5) out.push(el.className + " overlaps"); });
+      });
+      document.querySelectorAll("button, .acct").forEach((el) => { const r = el.getBoundingClientRect(); if (r.height && r.height < 43.5 && !el.closest("#sheet.hidden")) out.push("small target " + el.textContent.trim().slice(0, 12)); });
+      return out;
+    });
+    ok(bad.length === 0, `Vault layout at ${width}px: ${bad.slice(0, 3).join("; ")}`);
+  }
+  await page.setViewportSize({ width: 360, height: 700 });
+
+  // Backups: encrypted Vault backup and Aegis export both restore exactly into a fresh browser.
+  const secrets = (await page.evaluate(() => JSON.parse(localStorage.getItem("vault.data.v1")).accounts.filter((a) => !a.deleted).map((a) => a.secret).sort()));
+  async function exportAs(fmt, pw) {
+    await page.goto(VAULT); await page.waitForSelector(".acct"); await page.click("[data-act=settings]"); await page.click("[data-act=export]");
+    await page.selectOption("#x-fmt", fmt); if (pw) await page.fill("#x-pw", pw); await page.click("#x-go"); await page.waitForSelector("#x-txt");
+    return page.inputValue("#x-txt");
+  }
+  const encBackup = await exportAs("vault", "correct horse"), aegis = await exportAs("aegis");
+  ok(!encBackup.includes(secrets[0]) && JSON.parse(encBackup).encrypted === true, "encrypted backup does not contain any setup key in readable form");
+  for (const [text, pw, what] of [[encBackup, "correct horse", "encrypted Vault backup"], [aegis, "", "Aegis export"]]) {
+    const c2 = await browser.newContext({ serviceWorkers: "block" }), p2 = await newPage(c2);
+    await p2.goto(VAULT); await p2.waitForSelector("h1.large"); await p2.click("[data-act=settings]"); await p2.click("[data-act=import]");
+    await p2.fill("#i-txt", text); await p2.click("#i-go");
+    if (pw) { await p2.waitForSelector("#i-pwf:not(.hidden)"); await p2.fill("#i-pw", "wrong"); await p2.click("#i-go"); await p2.waitForSelector(".msg.bad"); ok((await p2.textContent(".msg.bad")).includes("Wrong password"), "wrong backup password refused"); await p2.fill("#i-pw", pw); await p2.click("#i-go"); }
+    await p2.waitForSelector("#i-add"); await p2.click("#i-add"); await p2.waitForSelector(".acct");
+    const got = await p2.evaluate(() => JSON.parse(localStorage.getItem("vault.data.v1")).accounts.map((a) => a.secret).sort());
+    ok(JSON.stringify(got) === JSON.stringify(secrets), what + " restores every account exactly");
+    await p2.click("[data-act=settings]"); await p2.click("[data-act=import]"); await p2.fill("#i-txt", text); if (pw) { await p2.click("#i-go"); await p2.waitForSelector("#i-pwf:not(.hidden)"); await p2.fill("#i-pw", pw); }
+    await p2.click("#i-go"); await p2.waitForSelector("#i-out .msg");
+    ok((await p2.textContent("#i-out")).includes("0 will be added"), what + " imported twice adds nothing");
+    await c2.close();
+  }
+
+  // Passcode: accounts stored encrypted, lock screen, wrong passcode, lockout, turning it off.
+  await page.goto(VAULT); await page.waitForSelector(".acct"); await page.click("[data-act=settings]"); await page.click("[data-act=passcode]");
+  await page.fill("#p1", "abc12"); await page.fill("#p2", "abc12"); await page.click("#p-go"); ok(await page.isVisible(".msg.bad"), "short passcode refused");
+  await page.fill("#p1", "secret-pass"); await page.fill("#p2", "secret-pass"); await page.click("#p-go"); await page.waitForSelector("text=Passcode on", { timeout: 15000 });
+  const stored = await page.evaluate(() => localStorage.getItem("vault.data.v1"));
+  ok(JSON.parse(stored).locked === true && !secrets.some((sct) => stored.includes(sct)) && !stored.includes("Example"), "with a passcode, no key or name is stored in readable form");
+  await page.reload(); await page.waitForSelector("#lp");
+  for (let i = 0; i < 5; i++) { await page.fill("#lp", "nope" + i); await page.click("#l-go"); await page.waitForSelector("#l-go:not([disabled])", { timeout: 15000 }); }
+  ok((await page.textContent("#l-msg")).includes("Try again in"), "five wrong passcodes cause a wait");
+  await page.reload(); await page.waitForSelector("#lp"); await page.fill("#lp", "secret-pass"); await page.click("#l-go"); await page.waitForSelector("#l-msg .msg");
+  ok((await page.textContent("#l-msg")).includes("Too many tries"), "the wait survives a reload, even with the right passcode");
+  await page.evaluate(() => localStorage.setItem("vault.lockout", JSON.stringify({ fails: 0, until: 0 })));
+  await page.reload(); await page.fill("#lp", "secret-pass"); await page.click("#l-go"); await page.waitForSelector(".acct", { timeout: 15000 });
+  ok((await page.locator(".acct").count()) === 4, "the right passcode opens Vault");
+  await page.click(".acct >> nth=1"); await page.waitForSelector(".copied"); ok(true, "copying works while encrypted");
+  await page.click("[data-act=settings]"); await page.click("[data-act=passoff]"); await page.click("#sheet button.danger"); await page.waitForTimeout(500);
+  ok(!JSON.parse(await page.evaluate(() => localStorage.getItem("vault.data.v1"))).locked, "the passcode can be turned off");
+
+  // Damaged storage: the last good copy is used and the damage kept.
+  await page.evaluate(() => { localStorage.setItem("vault.data.v1.prev", localStorage.getItem("vault.data.v1")); localStorage.setItem("vault.data.v1", "{broken"); });
+  await page.reload(); await page.waitForSelector(".acct");
+  ok((await page.textContent("#app")).includes("last good copy") && (await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith("vault.quarantine.")))), "damaged Vault data is recovered and the damage kept");
+  ok(page.errors.length === 0, "no script errors in Vault: " + page.errors.join("; "));
+  await ctx.close();
 }
 
 // ---------- 8. Back buttons ----------

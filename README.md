@@ -2,86 +2,87 @@
 
 <img src="icons/icon-192.png" width="72" alt="Store icon: a white hammer and wrench on black">
 
-**An offline app store for every device, old and new.** App Shelf, which appears on the home screen as **Store**, lists free and open-source web apps, downloads them onto the device and runs them with no connection. It runs on iPhone and iPad (including the iPhone 5s, 6 and 6 Plus on iOS 12), Android phones and tablets (Android 5 and later), and computers running Linux, Windows, macOS or ChromeOS, in Safari, Chrome, Firefox, Edge, Samsung Internet or any other current browser.
+App Shelf is an offline store of free and open-source web apps for phones, tablets and computers, old and new. It appears on the home screen as Store. It downloads each app onto the device, checks every file, and runs the app with no connection. It works on iPhone and iPad (including the iPhone 5s, 6 and 6 Plus on iOS 12), on Android phones and tablets from Android 5 onward, and on computers running Linux, Windows, macOS or ChromeOS, in Safari, Chrome, Firefox, Edge, Samsung Internet or any other current browser. It has no server of its own, no accounts and no tracking.
 
 <p>
 <img src="docs/images/today.png" width="200" alt="Today page">
-<img src="docs/images/games.png" width="200" alt="Games tab">
+<img src="docs/images/vault.png" width="200" alt="Vault, the authenticator">
 <img src="docs/images/app.png" width="200" alt="An app's page">
 <img src="docs/images/updates.png" width="200" alt="Updates tab">
 </p>
 <p><img src="docs/images/desktop.png" width="820" alt="The store on a computer, with the tabs down the side"></p>
 
-It works the way a phone's app store does, and on a computer the tabs move to the side. There is a Today page, Games and Apps tabs, Updates and Search. Each app has an icon, screenshots, a size, a compatibility rating, reports from real phones and an information section. **Get** downloads the app and checks every file. **Open** runs it, inside App Shelf or from its own home-screen icon, with no connection. The store itself is a handful of static files: it needs no server or account, collects nothing, and keeps working offline after the first visit.
+The store follows the pattern of a phone's app store: a Today page, Games and Apps tabs, Updates and Search, and for each app an icon, screenshots, a size, a compatibility rating, reports from real devices and an information section. On a computer the tabs move to a sidebar. Get downloads an app and checks it; Open runs it, either inside the store or from the app's own home-screen icon. The [user manual](USER-MANUAL.md) gives the steps for iPhone, Android and computers, and the [contribution rules](CONTRIBUTING.md) explain how apps are chosen.
 
-- **New here?** Read the [user manual](USER-MANUAL.md); it has steps for iPhone, Android and computers.
-- **Publishing your own copy?** See [Publishing on GitHub Pages](#publishing-on-github-pages).
-- **Suggesting an app or helping out?** Read the [contribution rules](CONTRIBUTING.md).
+## Vault
+
+<img src="apps-src/vault/icons/icon-192.png" width="64" alt="Vault icon: a white key on black">
+
+Vault is App Shelf's own authenticator. It makes the six-digit sign-in codes that banks, email providers and other services ask for, and it was written to be as simple as Google Authenticator: one tap on an account copies its code. Accounts are added by scanning a QR code, by choosing a photo or screenshot of one, or by typing the setup key. Vault reads Google Authenticator's transfer codes, Aegis and 2FAS exports and its own backups, and it writes backups in its own format (encrypted with a password if wished), in the Aegis format and as plain setup links, so that nobody is locked in. An optional passcode encrypts the accounts on the device with AES-256, behind PBKDF2 with 200,000 rounds. Accounts that are deleted can be restored, every change is recorded, and nothing leaves the device.
+
+Vault follows the design of Aegis, the well-regarded open-source authenticator for Android, and is compatible with its file format, but it shares no code with it: Aegis is an Android program written in Java, and Vault is a small web app written so that Safari 12 can run every line. Its code generator is checked against the official test values in RFC 4226 and RFC 6238 for SHA-1, SHA-256 and SHA-512, and against an independent calculation. QR codes are read with jsQR (Apache-2.0). Vault's source is in `apps-src/vault/`.
 
 ## What is in the store
 
 | App | What it does | Download | Licence | Author |
 |---|---|---|---|---|
-| GAuth | two-factor sign-in codes | 705 KB | GPL-3.0 | Gerard Braad |
+| Vault | two-factor sign-in codes | 372 KB | MIT | App Shelf (Hamid Yasir & Co.) |
+| GAuth | two-factor sign-in codes | 704 KB | GPL-3.0 | Gerard Braad |
 | KeeWeb | password manager for KeePass files | 1.7 MB | MIT | Antelle |
 | TiddlyWiki | notebook in a single page | 2.5 MB | BSD-3-Clause | Jeremy Ruston and the UnaMesa Association |
 | 2048 | number puzzle | 597 KB | MIT | Gabriele Cirulli |
 | Hextris | puzzle game | 1.3 MB | GPL-3.0 | Logan Engstrom, Garrett Finucane, Noah Moroze, Michael Yang |
-| PairDrop | send files between nearby devices | online only | GPL-3.0 | schlagmichdoch |
+| PairDrop | sending files between nearby devices | online only | GPL-3.0 | schlagmichdoch |
 
-Every bundled app was copied from its own source repository at a fixed commit. Each one keeps its licence, credits and a notice of every change App Shelf made (see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)). Hextris is the only modified app: App Shelf removed its advertising, analytics, a score beacon, code and a font loaded from other sites, and the app-store badges.
+Each outside app was copied from its own source repository at a fixed commit, and keeps its licence, its credits and a notice listing every change App Shelf made ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)). Hextris is the only one changed: its advertising, analytics, a score beacon, code and a font loaded from other sites, and its app-store badges were removed.
 
 ## Which devices each app suits
 
-Every app is rated automatically for three groups of devices, and the store also rates it for **the device you are using**, by testing what that browser can actually read.
+Each app is rated automatically for three groups of devices, and the store also rates it for the device in use by testing what that browser can actually read.
 
 | App | Older iPhone (iOS 12) | Older Android (5 and later) | Current phones and computers |
 |---|---|---|---|
+| Vault | probably fits | fits | fits |
 | GAuth | fits | fits | fits |
-| KeeWeb | probably fits (uses `String.matchAll`, missing in Safari 12) | fits | fits |
+| KeeWeb | probably fits | fits | fits |
 | TiddlyWiki | fits | fits | fits |
 | 2048 | fits | fits | fits |
 | Hextris | fits | fits | fits |
 | PairDrop (online only) | fits | fits | fits |
 
-"Older Android" is rated against Chrome 95, the last version for Android 5. Android 6 stopped at Chrome 106, 7 at 119, and 8 and 9 at 138, so newer phones can only do better. These are readings of the code. **No app has yet been reported working on a real device**; reports from people who try them are the next step.
+"Probably fits" means the code can be read but mentions a browser feature the device lacks. For Vault, that feature is the modern clipboard, which Vault checks for before using and replaces with the older method on Safari 12; for KeeWeb it is `String.matchAll`. Older Android is rated against Chrome 95, the last version for Android 5; Android 6 stopped at Chrome 106, Android 7 at 119, and Android 8 and 9 at 138, so newer Android devices can only do better. These ratings are readings of the code. No app has yet been reported working on a real device, and reports from people who try them are the next step.
 
-## How it stays honest and safe
+## How the store protects its users
 
-- **Two kinds of evidence, never mixed.** The automatic check (`tools/check.mjs`) reads every script an app loads and says, for each group of devices, whether it can run: "fits", "probably fits" or "will not run", never "works". On your own device, the store measures what the browser can read and warns before you download an app it cannot start. Whether an app works is decided by reports from real phones, which are shown separately.
-- **Verified downloads.** Each file's size and SHA-256 are recorded at build time. A download that does not match is refused and leaves nothing behind. Updates keep the old version until the new one is complete.
-- **No tracking.** App Shelf has no analytics, advertising or accounts. Every bundled app is tested to make no requests to other sites when it opens. See [PRIVACY.md](PRIVACY.md).
-- **Your data is safe.** Saves are all-or-nothing, with the last good copy kept. Every change and deletion is recorded in a change log that cannot be edited. Removed items can be restored, and backups merge without overwriting.
-- **Clear limits.** The limits are stated in the app and in [SECURITY.md](SECURITY.md): downloaded apps share one web address, iOS 12 receives few security updates, and no website can put an icon on the home screen by itself.
+The automatic check, in `tools/check.mjs`, reads every script an app loads and says for each group of devices whether it can run: "fits", "probably fits" or "will not run", never "works". Whether an app works is settled by reports from real devices, which are shown separately and never mixed with the automatic rating. On the device in use, the store measures what the browser can read and warns before a download that would not start.
+
+Downloads are verified. The size and SHA-256 of every file are recorded when the store is built; a download that does not match is refused and leaves nothing behind, and an update keeps the old version until the new one is complete. There is no tracking: the store has no analytics, advertising or accounts, and the tests fail if any bundled app requests another site when it opens ([PRIVACY.md](PRIVACY.md)). Saves are all-or-nothing, with the last good copy kept; every change and deletion is recorded in a log that cannot be edited; removed items can be restored; and backups merge without overwriting. The limits that a web page cannot remove are stated in the app and in [SECURITY.md](SECURITY.md): downloaded apps share one web address, old systems receive few security updates, and no website can place an icon on the home screen by itself.
 
 ## Publishing on GitHub Pages
 
-1. Create a repository and upload the contents of this folder, including `apps/`, `media/` and the hidden files `.nojekyll`, `.github/` and `.gitignore`.
-2. In the repository's **Settings → Pages**, choose **Deploy from a branch**, branch `main`, folder `/ (root)`.
-3. Open `https://YOUR-NAME.github.io/REPOSITORY/` on any device. The Today page explains how to keep it there: Add to Home Screen in Safari, Install app in Chrome, Edge or Samsung Internet, or a bookmark in desktop Firefox. It is labelled **Store**.
-4. Optional: in **Settings → Code security**, turn on **Private vulnerability reporting**, so security problems can be reported privately (see [SECURITY.md](SECURITY.md)).
+Create a repository and upload the contents of this folder, including `apps/`, `apps-src/`, `media/` and the hidden files `.nojekyll`, `.github/` and `.gitignore`. In the repository's Settings, under Pages, choose Deploy from a branch, then the branch `main` and the folder `/ (root)`. After a minute or two the store is at `https://YOUR-NAME.github.io/REPOSITORY/`. Opened on any device, its Today page explains how to keep it there. Turning on Private vulnerability reporting, under Settings and Code security, lets people report security problems privately ([SECURITY.md](SECURITY.md)).
 
-Suggestions and reports from the app open your repository's issue form automatically when the site runs on GitHub Pages. On another host, set `"submit"` in `catalogue.json` to your issue form's address. If you publish under your own name, change `publisher` in `catalogue.json` and the copyright line in `LICENSE` for your changes.
+When the store runs on GitHub Pages, the app's Suggest and Report buttons find the repository's issue form without any setting. On another host, set `"submit"` in `catalogue.json` to the issue form's address. Anyone publishing under another name should change `publisher` in `catalogue.json` and add their own copyright line to `LICENSE` for their changes.
+
+## Running it on a computer without the internet
+
+Service workers need a web address, not a file opened from disk. With Python installed (it comes with Linux and macOS), open a terminal in this folder, run `python3 -m http.server 8000`, and visit `http://localhost:8000/`. The store and any apps downloaded from it then work with the network switched off.
 
 ## For developers
 
 ```
-npm install          # acorn and Playwright (build and test only; nothing is shipped from node_modules)
+npm install                  # acorn and Playwright, for building and testing only
 npx playwright install chromium
-npm test             # 230+ checks: ES5 syntax, bundles, layout at phone, tablet and desktop widths, downloads, offline use, privacy
-BROWSER=webkit npm test    # the same in WebKit (Safari's engine) or BROWSER=firefox; GitHub runs all three
-npm run build        # rebuild bundles, screenshots and the offline file list
-node tools/check.mjs https://some-app.example/   # check an app against Safari 12
+npm test                     # 280 checks: syntax, bundles, layout, downloads, offline use, privacy, Vault
+BROWSER=webkit npm test      # the same in WebKit (Safari's engine), or BROWSER=firefox
+npm run build                # rebuild bundles, screenshots and the offline file list
+node tools/check.mjs https://app.example/   # rate an app for each group of devices
 ```
 
-The store is `index.html`, plain ES5 JavaScript with no framework or build step, so Safari 12 can run every line. `sw.js` provides offline use. `tools/bundles.json` pins every bundled app to a commit, with its exclusions, patches and licence components. [docs/MAINTAINING.md](docs/MAINTAINING.md) explains how everything fits together and how to make a release.
-
-## Running it on a computer without the internet
-
-Service workers need a web address, not a file opened from disk. On Linux, macOS or Windows with Python installed, open a terminal in this folder and run `python3 -m http.server 8000`, then visit `http://localhost:8000/`. The store and any apps you download then work with the network switched off.
+The store is `index.html` and Vault is `apps-src/vault/index.html`, both plain ES5 JavaScript with no framework or build step, so that Safari 12 can run every line. `sw.js` provides offline use. `tools/bundles.json` pins every outside app to a commit, with its exclusions, patches and licence components. [docs/MAINTAINING.md](docs/MAINTAINING.md) explains how the parts fit together and how to make a release. GitHub runs the tests in Chromium, WebKit and Firefox on every change.
 
 ## Licence and credits
 
-App Shelf's own code and its hammer-and-wrench icon (an original drawing) are released under the [MIT licence](LICENSE), copyright 2026 Hamid Yasir & Co. The bundled apps are **not** covered by that licence. Each keeps its own, as set out in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and in each app's folder. [LEGAL.md](LEGAL.md) explains how the pieces fit together, the trademark position, and what to do if you hold rights in something here.
+App Shelf's own code, Vault, and the Store and Vault icons (original drawings, not emoji artwork) are released under the [MIT licence](LICENSE), copyright 2026 Hamid Yasir & Co. The outside apps and libraries are not covered by that licence; each keeps its own, as set out in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and in each app's folder. [LEGAL.md](LEGAL.md) explains how the pieces fit together, the trademark position, and what a rights holder can do.
 
-iPhone, iPad, iOS, macOS and Safari are trademarks of Apple Inc.; Android, Chrome and ChromeOS of Google LLC; Windows and Edge of Microsoft; Firefox of the Mozilla Foundation; Linux of Linus Torvalds. App Shelf is not affiliated with or endorsed by any of them or by the authors of any listed app.
+iPhone, iPad, iOS, macOS and Safari are trademarks of Apple Inc.; Android, Chrome, ChromeOS and Google Authenticator of Google LLC; Windows and Edge of Microsoft; Firefox of the Mozilla Foundation; Linux of Linus Torvalds. Aegis and 2FAS are the names of their respective projects. App Shelf is not affiliated with or endorsed by any of them or by the authors of any listed app.

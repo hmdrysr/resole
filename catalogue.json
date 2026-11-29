@@ -8,10 +8,10 @@
   "about": "Free and open-source web apps for older phones. Apps marked Get are downloaded onto the phone and run with no connection.",
   "today": [
     {
-      "app": "gauth",
-      "eyebrow": "Get it working again",
-      "title": "Two-factor codes on an older phone",
-      "blurb": "GAuth makes the six-digit sign-in codes that banks and email ask for. Download it once and it works with no connection."
+      "app": "vault",
+      "eyebrow": "New from App Shelf",
+      "title": "Sign-in codes, one tap away",
+      "blurb": "Vault keeps your two-factor codes on this device. Tap an account to copy its code, with no connection and no account to create."
     },
     {
       "app": "keeweb",
@@ -27,6 +27,56 @@
     }
   ],
   "apps": [
+    {
+      "id": "vault",
+      "name": "Vault",
+      "subtitle": "Two-factor sign-in codes",
+      "provider": "App Shelf (Hamid Yasir & Co.)",
+      "url": "apps/vault/",
+      "source": "apps-src/vault",
+      "licence": "MIT",
+      "category": "Security",
+      "kind": "app",
+      "summary": "Makes the six-digit sign-in codes that banks, email and other services ask for. Tap an account to copy its code. Works with no connection.",
+      "notes": "Vault is App Shelf's own authenticator. It reads Google Authenticator transfer codes and Aegis, 2FAS and Vault backups, and writes backups for Vault and Aegis. An optional passcode encrypts your accounts on the device (AES-256), which also keeps them from other downloaded apps. A forgotten passcode cannot be recovered, so keep a backup. On iOS 12 the camera works only in a Safari tab, not from the Home Screen; you can choose a photo of the QR code instead.",
+      "needsInternet": false,
+      "ads": false,
+      "check": {
+        "date": "2026-11-30",
+        "via": "bundled files that App Shelf downloads",
+        "verdict": "probably-fits",
+        "profiles": {
+          "ios12": "probably-fits",
+          "android5": "fits",
+          "current": "fits"
+        },
+        "edition": 5,
+        "lookbehind": false,
+        "apis": [
+          "navigator.clipboard"
+        ],
+        "summary": "Syntax fits Safari 12; see warnings.",
+        "offline": "downloaded by App Shelf",
+        "manifest": true,
+        "appleIcon": true,
+        "warnings": [
+          "navigator.clipboard is used; Safari 12 lacks it. It may be tested for before use."
+        ]
+      },
+      "reports": [],
+      "bundle": {
+        "path": "apps/vault/",
+        "entry": "index.html",
+        "version": "1.0-bc3439f",
+        "size": 381419,
+        "files": 11,
+        "modified": []
+      },
+      "icon": "media/vault/icon.png",
+      "screenshots": [
+        "media/vault/shot-1.jpg"
+      ]
+    },
     {
       "id": "gauth",
       "name": "GAuth",
