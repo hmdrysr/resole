@@ -18,6 +18,8 @@ The reader's names and icons for downloaded apps are written by `applyCustom` in
 
 `tools/check.mjs` is the compatibility checker. Its `PROFILES` describe the oldest browsers still in use and current ones, each with the newest syntax it reads and the features it lacks, and the build records each app's rating against every profile; the tests require every bundled app to be readable by Safari 12, the oldest browser profiled. The store itself rates apps for the device in hand: `detectDevice` in `index.html` measures what the browser reads and supports, and compares it with the `edition`, `lookbehind` and `apis` the checker recorded.
 
+`apps-src/notes/` is Notes, Resole's notes app, built the same way as Vault and sharing its storage layer: its data lives in `localStorage["notes.data.v1"]`, with the last good copy in `notes.data.v1.prev`, and every write is repeated in the IndexedDB database `resole-notes`. Typing is saved after half a second's pause and when the editor is left; the change log records each note's creation and, once per visit to the editor, its edit, with the length before and after, rather than every keystroke.
+
 `apps-src/vault/` is Vault: `index.html` (the whole app), `jsqr.js` (jsQR 1.4.0, unchanged), `manifest.webmanifest` and `icons/`. Its data lives in `localStorage["vault.data.v1"]`, with the last good copy in `vault.data.v1.prev`, and every write is repeated in the IndexedDB database `vault`. If localStorage is refused, IndexedDB becomes the only store; if localStorage is emptied while IndexedDB holds the accounts, they are written back. With a passcode, the stored value is `{schema, locked: true, rev, box}`, where `box` holds the AES-GCM ciphertext, initialization vector, salt and PBKDF2 round count. Saves run one at a time, because encryption and IndexedDB are asynchronous. The test values for the code generator are in `tests/test.mjs`, and the QR fixtures, made with the Python `qrcode` package, are in `tests/fixtures/`.
 
 ## Making a release
@@ -55,6 +57,8 @@ The reader's names and icons for downloaded apps are written by `applyCustom` in
 23. A redesign must respect an app's own layout code. KeeWeb places its list rows absolutely, at positions computed from the first row's height; a skin that made rows `position: relative` doubled every gap. Fix row heights instead, and check every redesign in screenshots with real data, at phone and computer widths, in light and dark mode.
 24. Check the newest release against the oldest browsers before choosing it. PDF.js 3.11 and 2.16, even in their legacy builds, use syntax Safari 12 cannot read; 2.10.377 is the newest that it can.
 25. Games keep their authors' design. A game's look is part of the work, so only privacy fixes are made to games.
+26. A button must not move when its state changes. The line under GET (the download size) once vanished under OPEN, so the button jumped; that line is now always present, and the tests compare the button's position before and after a download.
+27. Restyling cannot change how an app works. TiddlyWiki, however restyled, still worked like a wiki, not a notes app, so it was replaced by Notes, written for the purpose.
 
 ## Not verified
 

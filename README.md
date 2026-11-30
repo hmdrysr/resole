@@ -2,7 +2,7 @@
 
 <img src="icons/icon-192.png" width="72" alt="Store icon: a white hammer and wrench on black">
 
-Resole is an offline store of free and open-source web apps for phones, tablets and computers, old and new, from a password manager, a PDF reader, a notebook and an image editor to an authenticator of its own. It downloads each app onto the device, checks every file against a recorded checksum, and runs the app with no connection, either inside the store or from the app's own icon on the home screen, where the store itself appears as Store. It has no server of its own, no accounts and no tracking, and it is published as plain files that any web host, GitHub Pages included, can serve. The name comes from the cobbler's trade: a good pair of shoes is resoled rather than thrown away, and older devices can likewise be put back to use.
+Resole is an offline store of free and open-source web apps for phones, tablets and computers, old and new, from a password manager and a PDF reader to a notes app and an authenticator of its own. It downloads each app onto the device, checks every file against a recorded checksum, and runs the app with no connection, either inside the store or from the app's own icon on the home screen, where the store itself appears as Store. It has no server of its own, no accounts and no tracking, and it is published as plain files that any web host, GitHub Pages included, can serve. The name comes from the cobbler's trade: a good pair of shoes is resoled rather than thrown away, and older devices can likewise be put back to use.
 
 <p>
 <img src="docs/images/today.png" width="200" alt="Today page">
@@ -19,6 +19,10 @@ It is laid out like a phone's app store, with a Today page, Games and Apps tabs,
 
 Settings also makes website shortcuts. Any website can be given a name, a colour and a symbol, and added to the home screen, from where it opens directly. A web page cannot block advertising or trackers on someone else's website, because only a browser can do that; the store says so plainly and names, for each kind of device, a browser or content blocker that does. The [user manual](USER-MANUAL.md) gives the steps for iPhone, Android and computers.
 
+## Notes
+
+Notes is Resole's own notes app, written in the manner of a phone's notes app rather than adapted from a program with other habits. The list shows the newest note first, with its first line as the title and the next as a preview, pinned notes above the rest, and a search field. The editor saves as you type, and a new note is kept only once it has text. Deleted notes wait in Recently Deleted until restored, every change is recorded, and the notes are kept in two places in the browser, like Vault's accounts. Backups can be copied, saved as a file where the browser allows, or copied as plain text, and pasting a backup or any text into Import adds without overwriting. Its source is in `apps-src/notes/`.
+
 ## Vault
 
 <img src="apps-src/vault/icons/icon-192.png" width="64" alt="Vault icon: a white key on black">
@@ -33,21 +37,20 @@ Vault follows the design of Aegis, the open-source authenticator for Android, an
 
 | App | What it does | Download | Licence | Author |
 |---|---|---|---|---|
-| Vault | two-factor sign-in codes | 527 KB | MIT | Resole (Hamid Yasir & Co.) |
+| Notes | notes kept on the device | 212 KB | MIT | Resole (Hamid Yasir & Co.) |
+| Vault | two-factor sign-in codes | 530 KB | MIT | Resole (Hamid Yasir & Co.) |
 | KeeWeb | password manager for KeePass files | 1.8 MB | MIT | Antelle |
 | PDF.js | PDF reader | 6.3 MB | Apache-2.0 | Mozilla |
-| TiddlyWiki | notebook in a single page | 2.5 MB | BSD-3-Clause | Jeremy Ruston and the UnaMesa Association |
-| miniPaint | image editor | 1.5 MB | MIT | ViliusL |
 | LocalSend | sending files to nearby devices | online only | Apache-2.0 | Tien Do Nam and the LocalSend contributors |
 | 2048 | number puzzle | 597 KB | MIT | Gabriele Cirulli |
 | Hextris | puzzle game | 1.3 MB | GPL-3.0 | Logan Engstrom, Garrett Finucane, Noah Moroze, Michael Yang |
 | Chokka | board, card and party games | online only | not published | not stated |
 
-Each outside app was copied from its own source, pinned to a fixed commit or, for PDF.js, to a release archive identified by its checksum, and keeps its licence, its credits and a notice listing every change Resole made ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)). The apps for work, KeeWeb, PDF.js, TiddlyWiki and miniPaint, were redesigned in Resole's manner, as Vault was built: KeeWeb as a clean, quiet password manager with large touch targets, rounded icon tiles and grouped detail cards; PDF.js, TiddlyWiki and miniPaint with Resole's colours, type, rounded controls and cards. Each follows the device's light or dark setting where the app allows, and each has a white symbol on black for its home-screen icon, drawn from the Framework7 Icons set. The redesign is done with a style sheet and icons added beside each app's own files, and an edit to the head of its start page; it removes no feature, and the apps keep their own code. The designs are Resole's own and borrow no other product's branding.
+Each outside app was copied from its own source, pinned to a fixed commit or, for PDF.js, to a release archive identified by its checksum, and keeps its licence, its credits and a notice listing every change Resole made ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)). The apps for work, KeeWeb and PDF.js, were redesigned in Resole's manner: KeeWeb as a clean, quiet password manager with large touch targets, rounded icon tiles and grouped detail cards, and PDF.js with Resole's colours, type and rounded controls. Each follows the device's light or dark setting where the app allows, and each has a white symbol on black for its home-screen icon, drawn from the Framework7 Icons set. The redesign is done with a style sheet and icons added beside each app's own files, and an edit to the head of its start page; it removes no feature, and the apps keep their own code. The designs are Resole's own and borrow no other product's branding.
 
 Games, and anything whose look is part of its authors' work, keep their original design and icons. 2048 is unchanged; Hextris had its advertising, analytics, a score beacon, code and a font loaded from other sites, and its sharing buttons removed, and is otherwise as its authors made it.
 
-Two entries run only online. LocalSend's web version sends files between the browser and nearby devices running LocalSend; the LocalSend app itself, which works on a local network with no internet, is free for every major system and is named on the entry. Chokka, a site of board, card and party games, is listed at the request of this store's publisher; it publishes no licence or source code, so it is marked in the store as not known to be open source, and Resole cannot check what it does. GAuth, listed until version 1.7, was withdrawn because Vault does the same work, and PairDrop was replaced by LocalSend in version 1.9; anyone who downloaded GAuth keeps it under Downloaded Apps.
+Two entries run only online. LocalSend's web version sends files between the browser and nearby devices running LocalSend; the LocalSend app itself, which works on a local network with no internet, is free for every major system and is named on the entry. Chokka, a site of board, card and party games, is listed at the request of this store's publisher; it publishes no licence or source code, so it is marked in the store as not known to be open source, and Resole cannot check what it does. Some apps have been withdrawn as better ones arrived: GAuth in version 1.7, in favour of Vault; PairDrop in 1.9, in favour of LocalSend; and in 1.10 TiddlyWiki, in favour of Notes, and miniPaint. Anyone who downloaded one keeps it under Downloaded Apps, where it can still be opened or deleted.
 
 ## How the store protects its users
 

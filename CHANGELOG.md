@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.10.0 (2026-11-30)
+
+Reported: things were still inconsistent and not locked in place across screens. The GET button jumped when it became OPEN, because the download size shown under GET disappeared, and the Delete button beside OPEN sat out of line. The bar of an open app used the words Done and Home Screen, which pushed its title off centre. The redesigned apps were still far from their commercial counterparts; TiddlyWiki in particular should look and feel like a notes app, not a set of boxes. miniPaint served no purpose and should go.
+
+Changes:
+- The button on an app's page, and in every list, keeps a fixed place: the line under it is always present, showing the download size in every state, so GET, OPEN, UPDATE and the download ring occupy the same position, with Delete aligned beside OPEN. The tests compare the button's position before and after a download.
+- The bar of an open app shows a back arrow on the left and a house, for adding the app to the home screen, on the right, both as icons of the same size, so the title stays centred.
+- Notes, a new Resole app, replaces TiddlyWiki. Written in the manner of a phone's notes app, it lists notes newest first, with the first line as the title and a preview beneath, pinned notes above the rest and a search field, and its editor saves as you type. Deleted notes can be restored, every change is recorded, notes are kept in two places in the browser like Vault's accounts, and backups can be exported and imported. TiddlyWiki, however restyled, still worked as a wiki rather than a notes app.
+- miniPaint was removed. Anyone who downloaded TiddlyWiki or miniPaint keeps it under Downloaded Apps.
+- The README, user manual (which gains a section on Notes), legal, privacy and security pages, maintenance guide and generated notices were updated, and the store shows version 1.10.
+
+Verification limits: the suite was run in Chromium, and Notes, the app page and the open app's bar were inspected in screenshots in light and dark mode. Nothing has been tried on a real device.
+
 ## 1.9.0 (2026-11-30)
 
 Requested: by the Resole makeover the publisher meant a complete redesign of each outside app's interface, as Vault was built, not new icons alone; KeeWeb in particular should look as simple and clean as the best commercial password managers; games, and anything that must stay in its authors' form, should be exceptions; Chokka (chokka.app) should be added; more essential, very light, reliable and well-regarded free and open-source apps should be added, redesigned where they look dated; LocalSend should replace the online file-sharing app; everything must stay within the law; and the whole project, GitHub descriptions included, should be updated to the house standards.

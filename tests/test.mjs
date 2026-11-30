@@ -168,7 +168,7 @@ for (const width of [320, 360, 390, 768, 1280]) {
   await page.click("button[type=submit]"); await page.waitForSelector(".hero");
   let d = await stored(page);
   ok(d.apps.length === 1 && d.log[0].action === "add", "app added and logged after confirmation");
-  ok((await page.textContent(".hero .pill-btn")).includes("OPEN") && (await page.textContent(".hero .pill-btn")).includes("Online only"), "own entries open online");
+  ok((await page.textContent(".hero .pill-btn")).includes("OPEN") && (await page.textContent(".hero-caption")).includes("Online only"), "own entries open online");
   const id = d.apps[0].id;
   await go(page, "#/edit/" + id); await page.waitForSelector("#f-summary"); await page.fill("#f-summary", "Changed summary"); await page.fill("#f-reason", "typo"); await page.click("button[type=submit]"); await page.waitForSelector(".hero");
   d = await stored(page); const edit = d.log.find((l) => l.action === "edit");
@@ -354,9 +354,9 @@ for (const width of [320, 360, 390, 768, 1280]) {
   await page.evaluate(() => window.AppShelf.setDevice({ edition: 5 }));
   ok((await page.textContent(".strip")).includes("No") && (await page.textContent("#view")).includes("needs a newer browser"), "a too-old browser is warned before downloading");
   await go(page, "#/apps"); ok((await page.textContent("#view")).includes("Not for this device"), "lists mark apps that will not run here");
-  // A browser that reads ES2015: TiddlyWiki runs, KeeWeb (ES2017) does not, so TiddlyWiki moves ahead of it.
+  // A browser that reads ES2015: PDF.js runs, KeeWeb (ES2017) does not, so PDF.js moves ahead of it.
   await page.evaluate(() => window.AppShelf.setDevice({ edition: 2015 })); await go(page, "#/today"); await go(page, "#/apps"); await page.waitForSelector(".app-row");
-  ok((await page.textContent("#view")).indexOf("TiddlyWiki") < (await page.textContent("#view")).indexOf("KeeWeb"), "apps that run here are listed first");
+  ok((await page.textContent("#view")).indexOf("PDF.js") < (await page.textContent("#view")).indexOf("KeeWeb"), "apps that run here are listed first");
   await page.evaluate((d) => window.AppShelf.setDevice(d), dev);
   // Install offer: browsers that support installing get a real Install button.
   await go(page, "#/today"); await page.waitForSelector(".card");
@@ -704,6 +704,12 @@ z.close()`);
   await page.reload(); await page.waitForSelector(".hero");
   ok(await page.evaluate(() => [...document.querySelectorAll("#tabbar .tab-i")].every((s) => s.querySelector("svg"))), "tab bar icons are drawn when a page is opened directly");
   ok(await page.isVisible("#hero-del"), "Delete sits beside Open once an app is downloaded");
+  const pillAt = async () => { await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running")); return page.evaluate(() => { const r = document.querySelector(".hero .pill").getBoundingClientRect(), c = document.querySelector(".hero-caption").getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(c.top)].join(","); }); };
+  const openAt = await pillAt();
+  await page.click("#hero-del"); await page.click("#sheet .sheet-btn.destructive"); await page.waitForFunction(() => document.querySelector(".hero .pill").textContent === "GET");
+  const getAt = await pillAt(); ok(getAt === openAt, "GET and OPEN sit in exactly the same place, with the same line under them (" + openAt + " / " + getAt + ")");
+  await page.click(".hero .pill-btn"); await page.waitForFunction(() => document.querySelector(".hero .pill") && document.querySelector(".hero .pill").textContent === "OPEN", null, { timeout: 30000 });
+  ok(await page.evaluate(() => !!document.querySelector("#run-done svg") && !!document.querySelector("#run-home svg") && !document.querySelector("#run-done").textContent.trim()), "the open app's bar uses a back chevron and a house, not words");
   await page.click("#hero-del"); ok((await page.textContent("#sheet")).includes("Delete 2048?"), "Delete asks first");
   await page.click("#sheet .sheet-btn.cancel");
   await go(page, "#/settings"); await page.click("a[href='#/downloads']"); await page.waitForSelector("[data-open='2048']");
@@ -810,6 +816,48 @@ z.close()`);
   await page.waitForTimeout(300); await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForSelector(".acct");
   ok((await page.textContent("#app")).includes("Cleared Storage Bank") && (await page.textContent("#app")).includes("restored from Vault’s second copy"), "accounts cleared from localStorage are restored from the second copy");
   ok(await page.evaluate(() => localStorage.getItem("vault.data.v1") !== null), "the restored accounts are written back to the main store");
+  await ctx.close();
+}
+
+// ---------- 12a. Notes: writing, saving as you type, pinning, deleting and restoring, backup, both stores ----------
+{
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  const page = await newPage(ctx, 360);
+  await page.goto(BASE + "apps/notes/"); await page.waitForSelector(".empty");
+  await page.click("[data-act=new]"); await page.waitForSelector("#txt");
+  await page.fill("#txt", "Shopping list\nRice and lentils"); await page.waitForTimeout(800);
+  let d = await page.evaluate(() => JSON.parse(localStorage.getItem("notes.data.v1")));
+  ok(d.notes.length === 1 && d.notes[0].text === "Shopping list\nRice and lentils" && d.log[0].action === "create", "a new note is saved as it is typed, and its creation logged");
+  await page.click("[data-act=back]"); await page.waitForSelector(".note-row");
+  ok((await page.textContent(".note-title")) === "Shopping list" && (await page.textContent(".note-sub")).includes("Rice and lentils"), "the list shows the first line as the title and the next as a preview");
+  await page.click("[data-act=new]"); await page.waitForSelector("#txt"); await page.click("[data-act=back]"); await page.waitForSelector(".note-row");
+  ok((await page.locator(".note-row").count()) === 1, "an empty new note is not kept");
+  await page.click(".note-row"); await page.waitForSelector("#txt"); await page.fill("#txt", "Shopping list\nRice, lentils and milk"); await page.click("[data-act=back]"); await page.waitForTimeout(400);
+  d = await page.evaluate(() => JSON.parse(localStorage.getItem("notes.data.v1")));
+  ok(d.notes[0].text.includes("milk") && d.log.some((l) => l.action === "edit"), "an edit is saved and recorded once in the change log");
+  await page.click(".note-row"); await page.click("[data-act=more]"); await page.click("#sheet .sheet-btn:has-text('Pin Note')"); await page.waitForTimeout(300);
+  await page.click("[data-act=back]"); await page.waitForSelector(".section-label");
+  ok((await page.textContent(".section-label")) === "Pinned", "a pinned note is listed under Pinned");
+  await page.fill("#q", "milk"); await page.waitForTimeout(200); ok((await page.locator(".note-row").count()) === 1, "search finds a note by its text");
+  await page.fill("#q", "zzz"); await page.waitForTimeout(200); ok((await page.textContent("#app")).includes("No notes contain"), "search says when nothing matches");
+  await page.fill("#q", "");
+  await page.click(".note-row"); await page.click("[data-act=more]"); await page.click("#sheet .sheet-btn.destructive"); await page.waitForSelector(".empty");
+  d = await page.evaluate(() => JSON.parse(localStorage.getItem("notes.data.v1")));
+  ok(d.notes.length === 1 && d.notes[0].deleted === true, "deleting keeps the note, marked deleted");
+  await page.click("[data-act=settings]"); await page.click("[data-act=deleted]"); await page.click("[data-restore]"); await page.waitForTimeout(300);
+  d = await page.evaluate(() => JSON.parse(localStorage.getItem("notes.data.v1")));
+  ok(!d.notes[0].deleted && d.log.some((l) => l.action === "restore"), "a deleted note can be restored, and the restoration is logged");
+  // Backup round trip: export, then import into an empty Notes adds the same note.
+  await page.click("[data-act=back]"); await page.click("[data-act=export]"); const backup = await page.inputValue("#x-json");
+  const p2 = await newPage(await browser.newContext({ serviceWorkers: "block" }), 360);
+  await p2.goto(BASE + "apps/notes/"); await p2.waitForSelector(".empty"); await p2.click("[data-act=settings]"); await p2.click("[data-act=import]");
+  await p2.fill("#i-txt", backup); await p2.click("#i-go"); await p2.click("#i-apply"); await p2.waitForSelector(".note-row");
+  ok((await p2.textContent(".note-title")) === "Shopping list", "a backup imports into another copy of Notes");
+  // The second store: clearing localStorage does not lose the notes.
+  await page.evaluate(() => localStorage.clear()); await page.reload(); await page.waitForSelector(".note-row");
+  ok((await page.textContent("#app")).includes("restored from the second copy"), "notes cleared from localStorage come back from the second store");
+  for (const w of [320, 390]) { await page.setViewportSize({ width: w, height: 640 }); for (const sel of [null, ".note-row"]) { if (sel) await page.click(sel); await page.waitForTimeout(300); const bad = await overflow(page); ok(bad.length === 0, `Notes layout at ${w}px ${sel ? "editor" : "list"}: ${bad.slice(0, 3).join("; ")}`); if (sel) await page.click("[data-act=back]"); } }
+  ok(page.errors.length === 0 && p2.errors.length === 0, "no script errors in Notes: " + page.errors.concat(p2.errors).join("; "));
   await ctx.close();
 }
 

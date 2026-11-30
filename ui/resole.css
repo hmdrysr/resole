@@ -271,7 +271,16 @@ button.cell:active, a.cell:active, .acct:active { background: var(--press); }
 .hero-meta { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; margin-left: var(--sp-4); display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
 .hero-title { margin: 0; font-size: var(--fs-title2); font-weight: 700; line-height: 1.2; overflow-wrap: break-word; word-wrap: break-word; }
 .hero-sub { margin: 2px 0 auto; font-size: var(--fs-subhead); color: var(--muted); overflow-wrap: break-word; word-wrap: break-word; }
-.hero .pill-btn { margin-top: var(--sp-3); text-align: left; }
+.hero .pill-btn { margin: 0; text-align: left; }
+/* The button row and the line under it keep fixed heights, so nothing moves when GET becomes OPEN. */
+.hero-actions { height: var(--tap); }
+.hero-caption { height: 16px; margin-top: 2px; font-size: var(--fs-caption); line-height: 16px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pill-btn .pill-caption { height: 14px; line-height: 14px; overflow: hidden; text-overflow: ellipsis; }
+.pill .ring, .pill-ring .ring { vertical-align: top; margin-top: 0; }
+.pill.pill-ring { background: transparent !important; }
+.bar-btn.icon-only { -webkit-justify-content: center; justify-content: center; width: var(--tap); padding: 0; }
+.bar-btn.icon-only .i { font-size: 24px; margin: 0; }
+.bar-side.end .bar-btn.icon-only .i { font-size: 22px; }
 .strip { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 0 0 var(--sp-5); padding: var(--sp-1) 0; border-radius: var(--r-group); background: var(--surface); }
 .strip-cell { position: relative; -webkit-flex: 0 0 33.333%; flex: 0 0 33.333%; min-width: 0; padding: var(--sp-3) 6px; text-align: center; }
 .strip-cell + .strip-cell::before { content: ""; position: absolute; left: 0; top: var(--sp-4); bottom: var(--sp-4); width: 1px; background: var(--separator); }
@@ -312,6 +321,19 @@ button.cell:active, a.cell:active, .acct:active { background: var(--press); }
 .lock .icon { margin: 0 auto var(--sp-4); }
 .lock .title-large { margin-bottom: var(--sp-2); }
 .lock .field input { text-align: center; }
+
+/* ---------- 12b. Notes: the list and the editor, in the manner of a phone's notes app ---------- */
+.group.notes { padding: 0; }
+.note-row { position: relative; display: block; width: 100%; min-height: 64px; padding: 11px var(--sp-4); border: 0; background: transparent; color: var(--text); text-align: left; cursor: pointer; --sep: 16px; }
+.note-row:active { background: var(--press); }
+.note-title { display: block; font-size: var(--fs-body); font-weight: 600; line-height: 1.3; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.note-sub { display: block; margin-top: 2px; font-size: var(--fs-subhead); line-height: 1.3; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.note-date { color: var(--text); margin-right: var(--sp-1); }
+.note-meta { padding: var(--sp-2) 0 var(--sp-1); text-align: center; font-size: var(--fs-footnote); color: var(--muted); }
+.note-text { display: block; width: 100%; min-height: 60vh; margin: 0; padding: var(--sp-2) var(--sp-1) var(--sp-7); border: 0; outline: none; resize: none; overflow: hidden; background: transparent; color: var(--text); font-family: var(--font); font-size: var(--fs-body); line-height: 1.45; -webkit-appearance: none; }
+.note-text:focus { outline: none; }
+.footnote.center { text-align: center; }
+.offscreen { position: fixed; left: -9999px; top: 0; }
 
 /* ---------- 13. Screen sizes ---------- */
 @media (max-width: 320px) {

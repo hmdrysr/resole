@@ -1,6 +1,6 @@
 {
   "name": "resole",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "description": "Offline store of free and open-source web apps for phones, tablets and computers, old and new",
   "scripts": {
     "test": "node tests/test.mjs",

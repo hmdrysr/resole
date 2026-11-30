@@ -28,13 +28,13 @@ An app whose makers publish no licence or source code, such as Chokka, carries a
 
 1. Tap GET. A ring fills as the app downloads, and every file is checked as it arrives.
 2. When the button says OPEN, the app is on your device and works with no connection. A round button with a cross appears beside it, for deleting the app.
-3. Tap OPEN to use the app, and Done at the top to go back to Resole.
+3. Tap OPEN to use the app, and the back arrow at the top left to return to Resole.
 
 If a download fails, through a lost connection or a damaged file, nothing is changed; tap GET to try again. Every app you have downloaded is also listed in Settings, under Downloaded Apps, with OPEN and the cross beside it.
 
 ## 5. Giving an app its own icon
 
-1. On the app's page, tap Add to Home Screen, or Home Screen while the app is open.
+1. On the app's page, tap Add to Home Screen, or the house at the top right while the app is open.
 2. Tap Open in Safari on an iPhone or iPad, or Open in Browser on anything else.
 3. Add it as you added the store in section 1.
 
@@ -78,7 +78,11 @@ A report from a real device is the most useful thing you can give people with th
 
 Go to Search, then Add an App That Is Not Listed, or open Settings, then Add an App. Enter the app's name and its https address. Resole warns you if the app is already listed or has a very similar name. Apps you add open from their own websites and need a connection. To suggest one for everyone, open it and tap Suggest for a Shared List. To remove an app you added, open it, tap Remove from This Device and confirm; it moves to Removed Apps, under Settings, where it can be restored.
 
-## 12. Vault, the authenticator
+## 12. Notes
+
+Download Notes like any other app and open it. Tap the pencil at the top to write a new note; the first line becomes its title, and everything is saved as you type, so there is no Save button. Tap the back arrow to return to the list, where the newest note is first. To pin a note to the top, or to copy or delete it, open it and tap the round button with three dots. Deleted notes go to Recently Deleted, under Settings, where they can be restored. The search field finds notes by any word in them. To keep a copy elsewhere, open Settings, then Export Backup; to bring notes back or add text from elsewhere, use Import, which only adds.
+
+## 13. Vault, the authenticator
 
 Vault makes the six-digit codes that many services ask for after your password, a step often called two-factor or two-step sign-in. Download it like any other app (Apps, then Vault, then GET) and open it.
 
@@ -98,21 +102,21 @@ To rename or delete an account, tap the pencil, then the account. Before deletin
 
 Vault keeps your accounts in two places in the browser. If the browser clears one of them, Vault restores the accounts from the other and says so. If the browser refuses to let Vault save anything at all, Vault says so on its first screen and names the setting to change; until it is changed, accounts added are lost when Vault closes.
 
-## 13. Other people's lists
+## 14. Other people's lists
 
 Anyone can publish a list of apps. To add one, open Settings, then Lists, enter the list's address and tap Check and Add List. Its apps appear beside the store's own, and the list can be turned off at any time. Apps from other lists open from their own websites and cannot be downloaded through Resole.
 
-## 14. Backing up
+## 15. Backing up
 
 Browsers can clear stored data, for example when a device runs short of space, so keep a backup. Open Settings, then Backup and Restore. Tap Save as File where your browser offers it, or tap Copy Backup and paste the text into a note or an email to yourself. The backup holds the apps you added, your lists, reports, website shortcuts, icon choices, the change log and the list of apps you downloaded.
 
 To restore, paste the text under Paste a backup here and tap Preview, which shows what will be added, then Merge Backup. Restoring only adds what is missing; it never overwrites or deletes anything. After restoring, tap GET again for the apps you want, because downloads are not part of the backup. Nor is each app's own data: keep two-factor keys and passwords backed up inside those apps, or written down somewhere safe.
 
-## 15. The change log
+## 16. The change log
 
 Open Settings, then Change Log, to see every change made on this device: apps added, edited, removed or restored, downloads, updates and deletions, icon choices, website shortcuts, reports and lists, each with its date and any reason given. The log cannot be edited.
 
-## 16. Troubleshooting
+## 17. Troubleshooting
 
 | What you see | What to do |
 |---|---|
@@ -128,11 +132,11 @@ Open Settings, then Change Log, to see every change made on this device: apps ad
 | Vault says the passcode was wrong too many times | Wait the time shown; the wait grows with each wrong try. A forgotten passcode cannot be reset, so restore from a backup if you have one. |
 | An app opens but does not respond | It may not support your device after all. Please write a report saying so. |
 
-## 17. Running the store on a computer with no internet
+## 18. Running the store on a computer with no internet
 
 The store needs a web address the first time. To run it entirely from your own computer, download the project, open a terminal in its folder and run `python3 -m http.server 8000` (Python is built into Linux and macOS, and free for Windows), then open `http://localhost:8000/`. The store and its downloads then work with the network switched off.
 
-## 18. Staying safe on an old device
+## 19. Staying safe on an old device
 
 Old versions of iOS and Android receive few or no security updates, and Android 5 to 9 no longer receive updates to Chrome. Avoid using such a device for banking or other sensitive accounts if a newer one is at hand. Keep the device locked with a passcode, and never keep your only copy of two-factor keys or passwords on it. Downloaded apps share Resole's web address, so turn on Vault's passcode, which encrypts your accounts so that no other app can read them. Add lists only from people you trust, because a list can include any web address.
 

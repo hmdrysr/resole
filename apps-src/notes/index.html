@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Notes">
+<meta name="theme-color" content="#f2f2f7">
+<meta name="referrer" content="no-referrer">
+<title>Notes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="resole.css">
+</head>
+<body>
+<div id="app" class="page" role="main"></div>
+<div id="sheet" class="sheet hidden" role="dialog" aria-modal="true"><div class="sheet-box" id="sheet-box"></div></div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<noscript><p>Notes needs JavaScript turned on.</p></noscript>
+<script src="icons.js"></script>
+<script src="resole.js"></script>
+<script>
+/* Notes: plain-text notes in the manner of a phone's notes app. Resole's own app.
+   ES5 on purpose, so the oldest browsers still in use can run every line; tests/test.mjs checks it.
+   Everything stays on this device. Nothing here contacts the network. */
+(function () {
+  "use strict";
+  var KEY = "notes.data.v1", PREV = "notes.data.v1.prev";
+  var app = document.getElementById("app");
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function now() { return new Date().toISOString(); }
+  function uid() { return "n" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function toast(t) { var el = $("toast"); el.textContent = t; el.className = "toast"; clearTimeout(toast.t); toast.t = setTimeout(function () { el.className = "toast hidden"; }, 2400); }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  function when(iso, long) {
+    var d = new Date(iso), n = new Date(), t = pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    if (long) return d.getDate() + " " + MONTHS[d.getMonth()] + " " + d.getFullYear() + " at " + t;
+    if (d.toDateString() === n.toDateString()) return t;
+    var y = new Date(n.getTime() - 864e5); if (d.toDateString() === y.toDateString()) return "Yesterday";
+    return d.getFullYear() === n.getFullYear() ? d.getDate() + " " + MONTHS[d.getMonth()].slice(0, 3) : d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+  function titleOf(n) { var l = (n.text || "").split("\n"), i; for (i = 0; i < l.length; i++) if (l[i].trim()) return l[i].trim().slice(0, 120); return "New Note"; }
+  function previewOf(n) { var l = (n.text || "").split("\n"), seen = false, i; for (i = 0; i < l.length; i++) { if (!l[i].trim()) continue; if (seen) return l[i].trim().slice(0, 160); seen = true; } return "No additional text"; }
+
+  /* ---------- where Notes keeps its data ----------
+     Two places, so that a browser that refuses or clears one does not lose the notes:
+     localStorage (read at once), and IndexedDB as a second copy of every write. If localStorage is refused,
+     IndexedDB becomes the only store; if both are refused, Notes says so plainly and keeps notes only until
+     it is closed. kvGet and kvSet work on a copy in memory, filled from storage when Notes opens. */
+  var kv = { mode: "none", mem: {}, db: null }, DB_NAME = "resole-notes";
+  var KV_KEYS = [KEY, PREV];
+  function lsWorks() { try { var t = "notes.probe"; localStorage.setItem(t, "1"); var ok = localStorage.getItem(t) === "1"; localStorage.removeItem(t); return ok; } catch (e) { return false; } }
+  function idbOpen(done) {
+    var idx = null; try { idx = window.indexedDB; } catch (e) {}
+    if (!idx) return done(null);
+    var finished = false, timer = setTimeout(function () { if (!finished) { finished = true; done(null); } }, 3000);
+    try {
+      var req = idx.open(DB_NAME, 1);
+      req.onupgradeneeded = function () { req.result.createObjectStore("kv"); };
+      req.onsuccess = function () { if (finished) return; finished = true; clearTimeout(timer); done(req.result); };
+      req.onerror = function () { if (finished) return; finished = true; clearTimeout(timer); done(null); };
+    } catch (e) { if (!finished) { finished = true; clearTimeout(timer); done(null); } }
+  }
+  function idbReadAll(db, done) {
+    var out = {}, n = 0;
+    try {
+      var st = db.transaction("kv", "readonly").objectStore("kv");
+      KV_KEYS.forEach(function (k) { var r = st.get(k); r.onsuccess = function () { if (typeof r.result === "string") out[k] = r.result; if (++n === KV_KEYS.length) done(out); }; r.onerror = function () { if (++n === KV_KEYS.length) done(out); }; });
+    } catch (e) { done(out); }
+  }
+  // Write pairs [[key, value or null], ...] to IndexedDB in one transaction; the promise settles when it is on disk.
+  function idbWrite(pairs) {
+    return new Promise(function (resolve, reject) {
+      if (!kv.db) return reject(new Error("no database"));
+      try {
+        var tx = kv.db.transaction("kv", "readwrite"), st = tx.objectStore("kv");
+        pairs.forEach(function (p) { if (p[1] === null) st["delete"](p[0]); else st.put(p[1], p[0]); });
+        tx.oncomplete = function () { resolve(); }; tx.onerror = tx.onabort = function () { reject(tx.error || new Error("write failed")); };
+      } catch (e) { reject(e); }
+    });
+  }
+  function kvOpen(done) {
+    var local = lsWorks();
+    idbOpen(function (db) {
+      kv.db = db;
+      if (local) { kv.mode = "local"; KV_KEYS.forEach(function (k) { var v = localStorage.getItem(k); if (v !== null) kv.mem[k] = v; }); }
+      if (!db) { if (!local) problem = storageRefused(); return finish(); }
+      idbReadAll(db, function (copy) {
+        if (!local) { kv.mode = "idb"; kv.mem = copy; return finish(); }
+        // localStorage emptied (some browsers clear it) while the second copy survived: bring the notes back.
+        if (kv.mem[KEY] == null && copy[KEY] != null) {
+          KV_KEYS.forEach(function (k) { if (copy[k] != null) { kv.mem[k] = copy[k]; try { localStorage.setItem(k, copy[k]); } catch (e) {} } });
+          problem = "The browser had cleared the main copy of your notes, so they were restored from the second copy.";
+        } else if (kv.mem[KEY] != null && copy[KEY] !== kv.mem[KEY]) idbWrite([[KEY, kv.mem[KEY]], [PREV, kv.mem[PREV] == null ? null : kv.mem[PREV]]])["catch"](function () {});
+        finish();
+      });
+    });
+    function finish() { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} done(); }
+  }
+  function storageRefused() {
+    return "This browser is not letting Notes save anything, so notes written now are lost when Notes closes. " + resoleStorageAdvice();
+  }
+  // In localStorage mode the stored value is read afresh, so a change made in another tab is noticed before saving.
+  function kvGet(k) { if (kv.mode === "local") { try { return localStorage.getItem(k); } catch (e) {} } return kv.mem[k] == null ? null : kv.mem[k]; }
+  // Commit pairs all-or-nothing. In localStorage mode the write is checked by reading it back, and IndexedDB
+  // receives the same values as a second copy; in IndexedDB mode the promise waits for the database.
+  function kvCommit(pairs) {
+    var before = {}; pairs.forEach(function (p) { before[p[0]] = kvGet(p[0]); });
+    function setMem(src) { pairs.forEach(function (p) { var v = src === "new" ? p[1] : before[p[0]]; if (v === null) delete kv.mem[p[0]]; else kv.mem[p[0]] = v; }); }
+    if (kv.mode === "local") {
+      try {
+        pairs.forEach(function (p) { if (p[1] === null) localStorage.removeItem(p[0]); else localStorage.setItem(p[0], p[1]); });
+        pairs.forEach(function (p) { if (localStorage.getItem(p[0]) !== p[1]) throw new Error("read-back"); });
+      } catch (e) {
+        try { pairs.forEach(function (p) { if (before[p[0]] === null) localStorage.removeItem(p[0]); else localStorage.setItem(p[0], before[p[0]]); }); } catch (e2) {}
+        return Promise.reject(e);
+      }
+      setMem("new");
+      if (kv.db) idbWrite(pairs)["catch"](function () {});
+      return Promise.resolve();
+    }
+    setMem("new");
+    if (kv.mode === "idb") return idbWrite(pairs).then(null, function (e) { setMem("old"); throw e; });
+    return Promise.resolve(); // nothing can be stored; the warning is already on screen
+  }
+  function kvSetQuiet(k, v) { kvCommit([[k, v]])["catch"](function () {}); }
+
+  /* ---------- the record: one copy, all-or-nothing writes, last good copy kept ---------- */
+  var data = null, loadedRaw = null, problem = "";
+  function emptyData() { return { schema: 1, rev: 0, created: now(), notes: [], log: [], settings: { sort: "edited" } }; }
+  function validData(d) { return d && d.schema === 1 && d.notes instanceof Array && d.log instanceof Array && d.settings; }
+  function parse(raw) { try { return JSON.parse(raw); } catch (e) { return null; } }
+  function load() {
+    var raw = kvGet(KEY);
+    if (raw === null) { data = emptyData(); loadedRaw = null; return; }
+    var d = parse(raw);
+    if (validData(d)) { data = d; loadedRaw = raw; return; }
+    // Damaged: keep the evidence and fall back to the last good copy.
+    try { localStorage.setItem("notes.quarantine." + Date.now(), raw); } catch (e) {}
+    if (kv.db) idbWrite([["quarantine." + Date.now(), raw]])["catch"](function () {});
+    var p = parse(kvGet(PREV));
+    if (validData(p)) { data = p; loadedRaw = kvGet(PREV); kvSetQuiet(KEY, loadedRaw); problem = "Saved notes were damaged. The last good copy was restored, and the damaged copy was kept."; return; }
+    data = emptyData(); loadedRaw = null; problem = "Saved notes were damaged and no good copy was found. The damaged copy was kept for recovery.";
+  }
+  // save(fn, entry, done): change a copy, record entry (if any) in the change log, then write once.
+  // Saves run one at a time, so two quick changes can never overwrite each other.
+  var queue = [], busy = false;
+  function save(fn, entry, done) { queue.push([fn, entry, done]); if (!busy) next(); }
+  function next() {
+    var job = queue.shift(); if (!job) { busy = false; return; }
+    busy = true;
+    var current = kvGet(KEY);
+    if (current !== loadedRaw) { showError("Notes was changed in another window or tab. Reload before making changes, so nothing is overwritten."); queue = []; busy = false; return; }
+    var nd = clone(data); job[0](nd); nd.rev = (data.rev || 0) + 1;
+    if (job[1]) { job[1].at = now(); job[1].rev = nd.rev; nd.log.push(job[1]); }
+    var text = JSON.stringify(nd);
+    kvCommit(current !== null ? [[PREV, current], [KEY, text]] : [[KEY, text]]).then(function () {
+      data = nd; loadedRaw = text; if (job[2]) job[2](); next();
+    }, function () { showError("The change could not be saved (storage may be full). Nothing was changed."); next(); });
+  }
+  function find(id) { for (var i = 0; i < data.notes.length; i++) if (data.notes[i].id === id) return data.notes[i]; return null; }
+  function live() { return data.notes.filter(function (n) { return !n.deleted; }); }
+  function sorted(list) {
+    return list.slice().sort(function (a, b) {
+      if (data.settings.sort === "title") return titleOf(a).toLowerCase() < titleOf(b).toLowerCase() ? -1 : 1;
+      return a.updated < b.updated ? 1 : -1;
+    });
+  }
+
+  /* ---------- navigation: pages slide in and out, the list keeps its place ---------- */
+  var screen = "list", arg = null, query = "", listScroll = 0;
+  function slide(dir) { app.className = "page"; void app.offsetWidth; app.className = "page " + dir; onScroll(); }
+  function go(s, a) { if (screen === "list") listScroll = window.pageYOffset || 0; leaveEditor(); screen = s; arg = a == null ? null : a; window.scrollTo(0, 0); if (history.pushState) history.pushState({ s: s, a: arg }, "", "#" + s); render(); slide("go-forward"); }
+  window.addEventListener("popstate", function (ev) { closeSheet(); leaveEditor(); var st = ev.state || { s: "list" }; screen = st.s; arg = st.a; render(); slide("go-back"); if (screen === "list") window.scrollTo(0, listScroll); });
+  function back() { if (history.state && history.state.s && history.state.s !== "list") history.back(); else { leaveEditor(); screen = "list"; render(); } }
+  function onScroll() { var t = app.querySelector(".title-row"), on = !!t && (window.pageYOffset || 0) > t.offsetHeight - 20; document.body.className = on ? "scrolled" : ""; }
+  window.addEventListener("scroll", onScroll);
+  function navbar(left, title, right) { return '<div class="bar"><div class="bar-side">' + (left || "") + '</div><div class="bar-title">' + esc(title || "") + '</div><div class="bar-side end">' + (right || "") + "</div></div>"; }
+  function backBtn(label) { return '<button class="bar-btn back" type="button" data-act="back">' + resoleIcon("chevron_left") + "<span>" + esc(label) + "</span></button>"; }
+  function iconBtn(act, icon, label) { return '<button class="icon-btn" type="button" data-act="' + act + '" aria-label="' + esc(label) + '">' + resoleIcon(icon) + "</button>"; }
+  var CHEV = resoleIcon("chevron_right");
+  function cell(act, label, value, icon, tint) { return '<button class="cell with-icon" type="button" data-act="' + act + '"><span class="cell-icon tint-' + tint + '">' + resoleIcon(icon) + '</span><div class="cell-main">' + label + "</div>" + (value != null ? '<div class="cell-value">' + value + "</div>" : "") + '<span class="cell-chev">' + CHEV + "</span></button>"; }
+  function showError(m) { var el = document.createElement("div"); el.className = "msg msg-bad"; el.setAttribute("role", "alert"); el.textContent = m; var nb = app.querySelector(".bar, .title-row"); app.insertBefore(el, nb ? nb.nextSibling : app.firstChild); window.scrollTo(0, 0); }
+  function sheet(title, items) {
+    var html = '<div class="sheet-group">' + (title ? '<div class="sheet-title">' + esc(title) + "</div>" : "");
+    for (var i = 0; i < items.length; i++) html += '<button class="sheet-btn' + (items[i].destructive ? " destructive" : "") + '" type="button" data-sheet="' + i + '">' + esc(items[i].label) + "</button>";
+    html += '</div><div class="sheet-group"><button class="sheet-btn cancel" type="button" data-sheet="cancel">Cancel</button></div>';
+    $("sheet-box").innerHTML = html; $("sheet").className = "sheet";
+    $("sheet").onclick = function (ev) { var t = ev.target, k = t.getAttribute && t.getAttribute("data-sheet"); if (t === $("sheet") || k === "cancel") return closeSheet(); if (k != null) { closeSheet(); items[+k].run(); } };
+  }
+  function closeSheet() { $("sheet").className = "sheet hidden"; }
+
+  /* ---------- the list ---------- */
+  function row(n) {
+    return '<button class="note-row" type="button" data-note="' + esc(n.id) + '"><span class="note-title">' + esc(titleOf(n)) + '</span><span class="note-sub"><span class="note-date">' + esc(when(n.updated)) + '</span> ' + esc(previewOf(n)) + "</span></button>";
+  }
+  function screenList() {
+    var q = query.trim().toLowerCase(), all = sorted(live()), list = q ? all.filter(function (n) { return n.text.toLowerCase().indexOf(q) >= 0; }) : all;
+    var pinned = list.filter(function (n) { return n.pinned; }), rest = list.filter(function (n) { return !n.pinned; }), html = "";
+    html += '<div class="title-row"><div class="title-text"><h1 class="title-large">Notes</h1></div>' + iconBtn("settings", "gear_alt", "Settings") + iconBtn("new", "square_pencil", "New note") + "</div>" +
+      '<div class="bar bar-float" aria-hidden="true"><div class="bar-side"></div><div class="bar-title">Notes</div><div class="bar-side end"></div></div>' + (problem ? '<div class="msg msg-warn">' + esc(problem) + "</div>" : "");
+    html += '<div class="search-wrap">' + resoleIcon("search") + '<input class="search" type="search" id="q" placeholder="Search" value="' + esc(query) + '" aria-label="Search notes" autocapitalize="none"></div>';
+    if (!all.length) html += '<div class="empty">' + resoleIcon("square_pencil") + '<div class="empty-title">No notes yet</div>Tap the pencil to write one. Notes stay on this device and work with no connection.</div><button class="btn" type="button" data-act="new">New Note</button>';
+    else if (!list.length) html += '<div class="empty">No notes contain “' + esc(query) + '”.</div>';
+    else {
+      if (pinned.length) html += '<div class="section-label">Pinned</div><div class="group notes">' + pinned.map(row).join("") + "</div>";
+      if (rest.length) html += (pinned.length ? '<div class="section-label">Notes</div>' : "") + '<div class="group notes">' + rest.map(row).join("") + "</div>";
+      html += '<p class="footnote center">' + all.length + (all.length === 1 ? " note" : " notes") + "</p>";
+    }
+    app.innerHTML = html;
+    var qi = $("q"); qi.oninput = function () { query = this.value; var pos = this.selectionStart; render(); var n = $("q"); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} };
+  }
+
+  /* ---------- the editor: the first line is the title; every change is saved as you type ---------- */
+  var editing = null, editTimer = null, editStart = null;
+  function screenEdit(id) {
+    var n = id ? find(id) : null;
+    if (id && (!n || n.deleted)) { screen = "list"; return render(); }
+    editing = { id: n ? n.id : null, text: n ? n.text : "" }; editStart = n ? n.text : "";
+    app.innerHTML = navbar(backBtn("Notes"), "", n ? iconBtnBar("more", "ellipsis_circle", "More") : "") +
+      '<div class="note-meta" id="meta">' + esc(when(n ? n.updated : now(), true)) + "</div>" +
+      '<textarea class="note-text" id="txt" aria-label="Note" placeholder="Start typing. The first line is the title." autocapitalize="sentences">' + esc(editing.text) + "</textarea>";
+    var t = $("txt"); autosize(t);
+    t.oninput = function () { autosize(t); editing.text = t.value; clearTimeout(editTimer); editTimer = setTimeout(flush, 500); };
+    t.onblur = flush;
+    if (!n) t.focus();
+  }
+  function iconBtnBar(act, icon, label) { return '<button class="bar-btn icon-only" type="button" data-act="' + act + '" aria-label="' + esc(label) + '">' + resoleIcon(icon) + "</button>"; }
+  function autosize(t) { t.style.height = "auto"; t.style.height = Math.max(t.scrollHeight, window.innerHeight * 0.6) + "px"; }
+  // Write what has been typed. A new note is created only once it has text.
+  function flush() {
+    clearTimeout(editTimer); if (!editing) return;
+    var e = editing, n = e.id ? find(e.id) : null;
+    if (!n && !e.text.trim()) return;
+    if (n && n.text === e.text) return;
+    if (!n) { e.id = uid(); var at = now(); save(function (d) { d.notes.push({ id: e.id, text: e.text, created: at, updated: at, pinned: false }); }, { action: "create", id: e.id, title: titleOf({ text: e.text }) }); return; }
+    var text = e.text, at2 = now();
+    save(function (d) { for (var i = 0; i < d.notes.length; i++) if (d.notes[i].id === e.id) { d.notes[i].text = text; d.notes[i].updated = at2; } }, null, function () { var m = $("meta"); if (m && editing === e) m.textContent = when(at2, true); });
+  }
+  // Leaving the editor records the edit once in the change log, with the length before and after.
+  function leaveEditor() {
+    if (!editing) return;
+    flush(); var e = editing; editing = null;
+    if (e.id && editStart !== null && editStart !== e.text && editStart !== "") save(function () {}, { action: "edit", id: e.id, title: titleOf({ text: e.text }), before: editStart.length + " characters", after: e.text.length + " characters" });
+  }
+  function moreSheet() {
+    var n = editing && editing.id ? find(editing.id) : null; if (!n) return;
+    flush();
+    sheet(titleOf(n), [
+      { label: n.pinned ? "Unpin Note" : "Pin Note", run: function () { var p = !n.pinned; save(function (d) { var x = findIn(d, n.id); x.pinned = p; }, { action: p ? "pin" : "unpin", id: n.id, title: titleOf(n) }, function () { toast(p ? "Pinned" : "Unpinned"); }); } },
+      { label: "Copy Text", run: function () { copy(n.text); } },
+      { label: "Delete Note", destructive: true, run: function () { var id = n.id; editing = null; save(function (d) { var x = findIn(d, id); x.deleted = true; x.deletedAt = now(); }, { action: "delete", id: id, title: titleOf(n) }, function () { toast("Moved to Recently Deleted"); back(); }); } }
+    ]);
+  }
+  function findIn(d, id) { for (var i = 0; i < d.notes.length; i++) if (d.notes[i].id === id) return d.notes[i]; return {}; }
+  function copy(text) {
+    function fallback() { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.className = "offscreen"; document.body.appendChild(ta); ta.select(); try { ta.setSelectionRange(0, text.length); } catch (e) {} var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} document.body.removeChild(ta); if (ok) toast("Copied"); else window.prompt("Select and copy by hand:", text); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast("Copied"); }, fallback); else fallback();
+  }
+
+  /* ---------- settings, recently deleted, backup, change log ---------- */
+  function screenSettings() {
+    var del = data.notes.filter(function (n) { return n.deleted; }).length;
+    app.innerHTML = navbar(backBtn("Notes"), "Settings", "") +
+      '<div class="section-label">Notes</div><div class="group">' + cell("sort", "Order", data.settings.sort === "title" ? "By title" : "By date edited", "sort_down", 1) + cell("deleted", "Recently Deleted", del, "trash", 7) + cell("log", "Change Log", null, "clock", 8) + "</div>" +
+      '<div class="section-label">Backup</div><div class="group">' + cell("export", "Export Backup", null, "tray_arrow_up", 2) + cell("import", "Import", null, "tray_arrow_down", 4) + "</div>" +
+      '<p class="footnote">Notes are kept on this device, in two places in the browser, so that clearing one does not lose them. Keep a backup somewhere else as well.</p>' +
+      '<div class="section-label">About</div><div class="group"><div class="cell with-icon"><span class="cell-icon tint-black">' + resoleIcon("square_pencil_fill") + '</span><div class="cell-main">Notes</div><div class="cell-value">Version 1.0</div></div>' +
+      '<a class="cell with-icon" href="THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener"><span class="cell-icon tint-5">' + resoleIcon("doc_text") + '</span><div class="cell-main">Licences and Credits</div><span class="cell-chev">' + CHEV + "</span></a></div>" +
+      '<p class="footnote">Notes is part of Resole and free software under the MIT licence. It never connects to the internet.</p>';
+  }
+  function screenDeleted() {
+    var list = sorted(data.notes.filter(function (n) { return n.deleted; }));
+    app.innerHTML = navbar(backBtn("Settings"), "Recently Deleted", "") + (list.length ? '<div class="group">' + list.map(function (n) {
+      return '<div class="cell"><div class="cell-main"><div class="cell-title one-line">' + esc(titleOf(n)) + '</div><div class="cell-sub">Deleted ' + esc((n.deletedAt || "").slice(0, 10)) + '</div></div><button class="cell-action" type="button" data-restore="' + esc(n.id) + '">Restore</button></div>'; }).join("") + '</div><p class="footnote">Deleted notes are kept here until you restore them.</p>' : '<div class="empty">' + resoleIcon("trash") + '<div class="empty-title">Nothing deleted</div>Deleted notes wait here, ready to be restored.</div>');
+    var b = app.querySelectorAll("[data-restore]");
+    for (var i = 0; i < b.length; i++) b[i].onclick = function () { var id = this.getAttribute("data-restore"), n = find(id); save(function (d) { var x = findIn(d, id); x.deleted = false; delete x.deletedAt; }, { action: "restore", id: id, title: titleOf(n) }, function () { toast("Restored"); render(); }); };
+  }
+  function screenLog() {
+    var words = { create: "Created", edit: "Edited", delete: "Deleted", restore: "Restored", pin: "Pinned", unpin: "Unpinned", "import": "Imported", "export": "Exported a backup", setting: "Changed a setting" }, rows = "";
+    for (var i = data.log.length - 1; i >= 0; i--) { var l = data.log[i];
+      rows += '<div class="cell"><div class="cell-main"><div class="cell-title">' + esc((words[l.action] || l.action) + (l.title ? " “" + l.title + "”" : "")) + '</div><div class="cell-sub">' + esc(String(l.at).replace("T", " ").slice(0, 16) + " UTC" + (l.before ? ", " + l.before + " before, " + l.after + " after" : "") + (l.summary ? ", " + l.summary : "")) + "</div></div></div>"; }
+    app.innerHTML = navbar(backBtn("Settings"), "Change Log", "") + '<p class="footnote">Every change, newest first. The log cannot be edited.</p>' + (rows ? '<div class="group">' + rows + "</div>" : '<p class="footnote">No changes yet.</p>');
+  }
+  function screenExport() {
+    var json = JSON.stringify({ format: "resole-notes/1", exported: now(), notes: live() }, null, 1);
+    var plain = sorted(live()).map(function (n) { return n.text; }).join("\n\n----------\n\n");
+    var canSave = "download" in document.createElement("a");
+    app.innerHTML = navbar(backBtn("Settings"), "Export Backup", "") + '<p class="footnote">A copy of all ' + live().length + ' notes. Keep it somewhere other than this device.</p>' +
+      '<div class="group"><label class="field"><span>Backup (Resole Notes format)</span><textarea id="x-json" readonly>' + esc(json) + '</textarea></label></div>' +
+      '<button class="btn" type="button" id="x-copy">Copy Backup</button>' + (canSave ? '<a class="btn btn-tinted" download="notes-' + today() + '.json" href="data:application/json;charset=utf-8,' + esc(encodeURIComponent(json)) + '">Save as File</a>' : "") +
+      '<button class="btn btn-tinted" type="button" id="x-plain">Copy All as Plain Text</button>';
+    $("x-copy").onclick = function () { copy(json); save(function () {}, { action: "export", summary: live().length + " notes" }); };
+    $("x-plain").onclick = function () { copy(plain); };
+  }
+  function screenImport() {
+    app.innerHTML = navbar(backBtn("Settings"), "Import", "") + '<p class="footnote">Paste a Notes backup, or any plain text, which becomes one new note. Importing only adds; nothing here is overwritten or deleted.</p>' +
+      '<div class="group"><label class="field"><span>Backup or text</span><textarea id="i-txt"></textarea></label></div><button class="btn" type="button" id="i-go">Preview</button><div id="i-pv"></div>';
+    $("i-go").onclick = function () {
+      var raw = $("i-txt").value, d = parse(raw), add = [], have = {}, i;
+      for (i = 0; i < data.notes.length; i++) have[data.notes[i].id] = 1;
+      if (d && d.format === "resole-notes/1" && d.notes instanceof Array) { for (i = 0; i < d.notes.length; i++) { var n = d.notes[i]; if (n && typeof n.text === "string" && n.id && !have[n.id]) add.push({ id: n.id, text: n.text, created: n.created || now(), updated: n.updated || now(), pinned: !!n.pinned }); } }
+      else if (raw.trim()) add.push({ id: uid(), text: raw, created: now(), updated: now(), pinned: false });
+      $("i-pv").innerHTML = '<div class="msg ' + (add.length ? "msg-good" : "msg-warn") + '">' + (add.length ? "Will add " + add.length + (add.length === 1 ? " note." : " notes.") : "Nothing new to add.") + "</div>" + (add.length ? '<button class="btn" type="button" id="i-apply">Add Them</button>' : "");
+      if (add.length) $("i-apply").onclick = function () { save(function (dd) { for (var k = 0; k < add.length; k++) dd.notes.push(add[k]); }, { action: "import", summary: add.length + " notes" }, function () { toast("Added " + add.length + (add.length === 1 ? " note" : " notes")); screen = "list"; render(); }); };
+    };
+  }
+
+  /* ---------- wiring ---------- */
+  function render() { renderScreen(); resoleFit(app); }
+  function renderScreen() {
+    switch (screen) {
+      case "edit": return screenEdit(arg);
+      case "settings": return screenSettings();
+      case "deleted": return screenDeleted();
+      case "log": return screenLog();
+      case "export": return screenExport();
+      case "import": return screenImport();
+      default: return screenList();
+    }
+  }
+  document.addEventListener("click", function (ev) {
+    var t = ev.target; while (t && t !== document && !(t.getAttribute && (t.getAttribute("data-act") || t.getAttribute("data-note")))) t = t.parentNode;
+    if (!t || t === document) return;
+    var note = t.getAttribute("data-note"); if (note) return go("edit", note);
+    var act = t.getAttribute("data-act");
+    if (act === "back") return back();
+    if (act === "new") return go("edit", null);
+    if (act === "settings") return go("settings");
+    if (act === "more") return moreSheet();
+    if (act === "sort") return sheet("Order", [{ label: "By Date Edited", run: function () { setSort("edited"); } }, { label: "By Title", run: function () { setSort("title"); } }]);
+    if (act === "deleted" || act === "log" || act === "export" || act === "import") return go(act);
+  });
+  function setSort(v) { save(function (d) { d.settings.sort = v; }, { action: "setting", summary: "order " + (v === "title" ? "by title" : "by date edited") }, render); }
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && $("sheet").className.indexOf("hidden") < 0) closeSheet(); });
+  window.addEventListener("pagehide", function () { flush(); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden) flush(); });
+  window.addEventListener("storage", function (ev) { if (ev.key === KEY && ev.newValue !== loadedRaw) toast("Notes changed in another window. Reload before making changes."); });
+
+  kvOpen(function () {
+    load();
+    if (history.replaceState) history.replaceState({ s: "list" }, "", location.pathname + location.search);
+    render();
+  });
+  window.ResoleNotes = { titleOf: titleOf, previewOf: previewOf };
+})();
+</script>
+</body>
+</html>

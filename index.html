@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
-<link rel="stylesheet" href="ui/resole.css?v=1f1c1188b3">
+<link rel="stylesheet" href="ui/resole.css?v=e7cb47e466">
 </head>
 <body>
 <main id="view" class="page with-tabbar" tabindex="-1"></main>
@@ -24,14 +24,14 @@
   <button type="button" data-tab="search"><span class="tab-i"></span>Search</button>
 </nav>
 <div id="runner" class="runner hidden" role="dialog" aria-label="App">
-  <div class="bar"><div class="bar-side"><button class="bar-btn strong" type="button" id="run-done">Done</button></div><div class="bar-title" id="run-name"></div><div class="bar-side end"><button class="bar-btn" type="button" id="run-home">Home Screen</button></div></div>
+  <div class="bar"><div class="bar-side"><button class="bar-btn icon-only" type="button" id="run-done" aria-label="Done"><span class="tab-i" data-icon="chevron_left"></span></button></div><div class="bar-title" id="run-name"></div><div class="bar-side end"><button class="bar-btn icon-only" type="button" id="run-home" aria-label="Add to Home Screen"><span class="tab-i" data-icon="house"></span></button></div></div>
   <iframe id="run-frame" title="App"></iframe>
 </div>
 <div id="sheet" class="sheet hidden" role="dialog" aria-modal="true"><div class="sheet-box" id="sheet-box"></div></div>
 <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 <noscript><p>Resole needs JavaScript turned on in the browser’s settings.</p></noscript>
 
-<script src="ui/icons.js?v=f898c9c9ad"></script>
+<script src="ui/icons.js?v=9700d3b5a6"></script>
 <script src="ui/resole.js?v=cf32c3e269"></script>
 <script>
 /* Resole. Written in ES5 on purpose: Safari 12 on the iPhone 5s, 6 and 6 Plus must be able
@@ -382,22 +382,32 @@
     return '<div class="' + cls + " letter tint-" + (h + 1) + '">' + esc(n.charAt(0).toUpperCase()) + "</div>";
   }
   function ring(p) { var c = 2 * Math.PI * 12; return '<svg class="ring" viewBox="0 0 30 30" aria-label="Downloading ' + Math.round(p * 100) + ' per cent"><circle class="track" cx="15" cy="15" r="12"/><circle class="left" cx="15" cy="15" r="12" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + (c * (1 - p)).toFixed(1) + '" transform="rotate(-90 15 15)"/></svg>'; }
-  function getButton(e, primary) {
-    var st = installState(e), key = esc(e.key), cls = "pill-btn" + (primary ? " primary" : "");
-    if (st === "loading") return '<button type="button" class="' + cls + '" data-get="' + key + '" aria-busy="true">' + ring(progress[e.app.id]) + "</button>";
+  // The line under a GET or OPEN button. It is always present (blank when there is nothing to say),
+  // so the button never moves when its state changes.
+  function captionFor(e) {
+    var st = installState(e);
+    if (deviceVerdict(e.check) === "will-not-run" && (st === "none" || st === "web")) return "Not for this device";
+    if (st === "web") return "Online only";
+    if (st === "loading") return "Downloading";
+    return e.bundle ? size(e.bundle.size) : "";
+  }
+  function getButton(e, primary, noCaption) {
+    var st = installState(e), key = esc(e.key), cls = "pill-btn" + (primary ? " primary" : ""), cap = noCaption ? "" : '<span class="pill-caption">' + (esc(captionFor(e)) || "&nbsp;") + "</span>";
+    if (st === "loading") return '<button type="button" class="' + cls + '" data-get="' + key + '" aria-busy="true"><span class="pill pill-ring">' + ring(progress[e.app.id]) + "</span>" + cap + "</button>";
     var label = { web: "OPEN", none: "GET", update: "UPDATE", installed: "OPEN", damaged: "REPAIR" }[st];
-    var cap = deviceVerdict(e.check) === "will-not-run" && (st === "none" || st === "web") ? "Not for this device" : st === "web" ? "Online only" : st === "none" ? size(e.bundle.size) : "";
-    return '<button type="button" class="' + cls + '" data-get="' + key + '"><span class="pill">' + label + "</span>" + (cap ? '<span class="pill-caption">' + cap + "</span>" : "") + "</button>";
+    return '<button type="button" class="' + cls + '" data-get="' + key + '"><span class="pill">' + label + "</span>" + cap + "</button>";
   }
   function appRow(e, rank) {
     return '<div class="app-row">' + (rank ? '<div class="rank">' + rank + "</div>" : "") + '<a href="#/app/' + encodeURIComponent(e.key) + '">' + iconHtml(e) + "</a>" +
       '<a class="meta" href="#/app/' + encodeURIComponent(e.key) + '"><div class="name">' + esc(e.app.name) + '</div><div class="sub">' + esc(e.app.subtitle || e.app.summary || "") + "</div></a>" + getButton(e) + "</div>";
   }
   function refreshButtons() {
+    var caps = document.querySelectorAll("[data-cap]");
+    for (var c = 0; c < caps.length; c++) { var ce = findEntry(caps[c].getAttribute("data-cap")); if (ce) caps[c].innerHTML = esc(captionFor(ce)) || "&nbsp;"; }
     var btns = document.querySelectorAll("[data-get]");
     for (var i = 0; i < btns.length; i++) {
       var e = findEntry(btns[i].getAttribute("data-get")); if (!e) continue;
-      var tmp = document.createElement("div"); tmp.innerHTML = getButton(e, btns[i].className.indexOf("primary") >= 0);
+      var tmp = document.createElement("div"); tmp.innerHTML = getButton(e, btns[i].className.indexOf("primary") >= 0, !btns[i].querySelector(".pill-caption"));
       btns[i].parentNode.replaceChild(tmp.firstChild, btns[i]);
     }
     updateBadge();
@@ -538,7 +548,7 @@
     var e = findEntry(key);
     if (!e) { view.innerHTML = navBar("", tabName()) + '<p class="footnote">This app is not in any list that is turned on.</p>'; bindChrome(); return; }
     var a = e.app, c = e.check, st = installState(e), html = navBar("", tabName()), i;
-    html += '<div class="hero">' + iconHtml(e, true) + '<div class="hero-meta"><h1 class="hero-title">' + esc(a.name) + '</h1><div class="hero-sub">' + esc(a.subtitle || a.category || "") + "</div>" + '<div class="hero-actions">' + getButton(e, true) + (data.installed[a.id] && e.bundle ? '<button class="round-x" type="button" id="hero-del" aria-label="Delete download">' + resoleIcon("xmark") + "</button>" : "") + "</div></div></div>";
+    html += '<div class="hero">' + iconHtml(e, true) + '<div class="hero-meta"><h1 class="hero-title">' + esc(a.name) + '</h1><div class="hero-sub">' + esc(a.subtitle || a.category || "") + "</div>" + '<div class="hero-actions">' + getButton(e, true, true) + (data.installed[a.id] && e.bundle ? '<button class="round-x" type="button" id="hero-del" aria-label="Delete download">' + resoleIcon("xmark") + "</button>" : "") + '</div><div class="hero-caption" data-cap="' + esc(e.key) + '">' + (esc(captionFor(e)) || "&nbsp;") + "</div></div></div>";
     var w = 0; for (i = 0; i < e.reports.length; i++) if (e.reports[i].result === "works") w++;
     var dv = deviceVerdict(c), cw = verdictWords(dv), cv = [cw[0], cw[1], !c ? "Not checked" : dv === "will-not-run" ? "Will not run" : dv ? "Automatic check" : "Not rated"];
     html += '<div class="strip">' +
@@ -774,7 +784,7 @@
       '<div class="section-label">Apps</div><div class="group">' + cell("#/downloads", "Downloaded Apps", n, "arrow_down_circle_fill", 1) + cell("#/links", "Website Shortcuts", links, "globe", 2) + cell("#/lists", "Lists", lists, "list_bullet", 5) + cell("#/add", "Add an App", null, "plus", 4) + cell("#/removed", "Removed Apps", removed, "trash", 7) + "</div>" +
       '<div class="section-label">Your data</div><div class="group">' + cell("#/backup", "Backup and Restore", null, "arrow_counterclockwise", 3) + cell("#/log", "Change Log", null, "clock", 8) + "</div>" +
       '<p class="footnote">Everything you add is kept on this device. Keep a backup somewhere else as well, because browsers can clear stored data.</p>' +
-      '<div class="section-label">About</div><div class="group"><div class="cell with-icon"><span class="cell-icon tint-black">' + resoleIcon("hammer") + '</span><div class="cell-main">Resole</div><div class="cell-value">Version 1.9</div></div>' + cell("#/legal", "Licences, Credits and Privacy", null, "doc_text", 5) + "</div>" +
+      '<div class="section-label">About</div><div class="group"><div class="cell with-icon"><span class="cell-icon tint-black">' + resoleIcon("hammer") + '</span><div class="cell-main">Resole</div><div class="cell-value">Version 1.10</div></div>' + cell("#/legal", "Licences, Credits and Privacy", null, "doc_text", 5) + "</div>" +
       '<p class="footnote">Resole lists free and open-source web apps for phones, tablets and computers, old and new. Downloaded apps run with no connection, inside the store or from their own home-screen icon.</p>';
     bindChrome();
   }
@@ -1169,6 +1179,7 @@
 
   load();
   setTab(currentTab);
+  var ri = document.querySelectorAll("#runner [data-icon]"); for (var rx = 0; rx < ri.length; rx++) ri[rx].innerHTML = resoleIcon(ri[rx].getAttribute("data-icon"));
   route();
   verifyDownloads(function () { loadAll(function () { rerender(); updateBadge(); }); });
   // Offline copy of the store. Browsers allow service workers only on https (or localhost).

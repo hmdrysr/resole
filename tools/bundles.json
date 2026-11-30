@@ -54,6 +54,62 @@
     }
   },
   {
+    "id": "notes",
+    "local": "apps-src/notes",
+    "versionName": "1.0",
+    "entry": "index.html",
+    "icon": "icons/icon-180.png",
+    "exclude": [],
+    "patches": [],
+    "components": [
+      {
+        "name": "Notes",
+        "files": "index.html, resole.css and resole.js (Resole UI), manifest.webmanifest, icons/",
+        "licence": "MIT",
+        "copyright": "Copyright (c) 2026 Hamid Yasir & Co."
+      },
+      {
+        "name": "Framework7 Icons 5.0.5 (icon shapes)",
+        "files": "icons.js, and the symbol in icons/",
+        "licence": "MIT",
+        "copyright": "Copyright (c) 2016 Vladimir Kharlampidi (https://github.com/framework7io/framework7-icons)"
+      }
+    ],
+    "addFiles": [
+      {
+        "from": "ui/resole.css",
+        "to": "resole.css"
+      },
+      {
+        "from": "ui/icons.js",
+        "to": "icons.js"
+      },
+      {
+        "from": "ui/resole.js",
+        "to": "resole.js"
+      },
+      {
+        "from": "vendor/framework7-icons/LICENSE",
+        "to": "LICENCES/Framework7-Icons-MIT.txt"
+      },
+      {
+        "from": "icons-src/notes/icon-180.png",
+        "to": "icons/icon-180.png"
+      },
+      {
+        "from": "icons-src/notes/icon-192.png",
+        "to": "icons/icon-192.png"
+      },
+      {
+        "from": "icons-src/notes/icon-512.png",
+        "to": "icons/icon-512.png"
+      }
+    ],
+    "shotStorage": {
+      "notes.data.v1": "{\"schema\": 1, \"rev\": 1, \"created\": \"2026-11-30T00:00:00Z\", \"notes\": [{\"id\": \"s1\", \"text\": \"Shopping\\nRice, lentils, onions, milk\", \"created\": \"2026-11-29T09:00:00Z\", \"updated\": \"2026-11-30T08:12:00Z\", \"pinned\": true}, {\"id\": \"s2\", \"text\": \"Ideas for the weekend\\nVisit the market, call home on Sunday\", \"created\": \"2026-11-28T10:00:00Z\", \"updated\": \"2026-11-29T18:40:00Z\", \"pinned\": false}, {\"id\": \"s3\", \"text\": \"Wi-Fi at the library\\nNetwork: Library-Guest\", \"created\": \"2026-11-20T10:00:00Z\", \"updated\": \"2026-11-21T12:00:00Z\", \"pinned\": false}], \"log\": [], \"settings\": {\"sort\": \"edited\"}}"
+    }
+  },
+  {
     "id": "keeweb",
     "repo": "https://github.com/keeweb/keeweb",
     "ref": "ddd73ad740ee2a51c8c4bfb7b4617db5e076f3f3",
@@ -97,103 +153,6 @@
     "makeover": {
       "symbol": "lock_fill",
       "cspStyleSelf": true
-    }
-  },
-  {
-    "id": "tiddlywiki",
-    "repo": "https://github.com/Jermolene/jermolene.github.io",
-    "ref": "9b07095477be0744d98098371f05727ba80ffbe8",
-    "entry": "empty.html",
-    "only": [
-      "empty.html"
-    ],
-    "licenceFile": null,
-    "icon": null,
-    "exclude": [],
-    "patches": [],
-    "components": [
-      {
-        "name": "TiddlyWiki 5 (empty edition)",
-        "files": "empty.html",
-        "licence": "BSD-3-Clause",
-        "copyright": "Copyright (c) 2004-2007, Jeremy Ruston; Copyright (c) 2007-2025, UnaMesa Association"
-      },
-      {
-        "name": "Resole skin and icon",
-        "files": "resole-skin.css, resole-icon-180.png, resole-icon-192.png, resole-icon-512.png, resole.webmanifest",
-        "licence": "MIT",
-        "copyright": "Copyright (c) 2026 Hamid Yasir & Co.",
-        "note": "The icon's symbol is from Framework7 Icons 5.0.5, MIT, Copyright (c) 2016 Vladimir Kharlampidi."
-      }
-    ],
-    "addFiles": [
-      {
-        "from": "licences/tiddlywiki-LICENSE.txt",
-        "to": "LICENCES/TIDDLYWIKI-LICENSE.txt"
-      }
-    ],
-    "makeover": {
-      "symbol": "book_fill"
-    }
-  },
-  {
-    "id": "minipaint",
-    "repo": "https://github.com/viliusle/miniPaint",
-    "ref": "c9192c15918eb61f7dd89e362cf8065a276b89e9",
-    "entry": "index.html",
-    "icon": "",
-    "licenceFile": "MIT-LICENSE.txt",
-    "exclude": [
-      "src",
-      "tools",
-      "examples",
-      "package.json",
-      "package-lock.json",
-      "webpack.config.js",
-      "service-worker.js",
-      "manifest-disabled.json",
-      "dist/bundle.js.map",
-      "images/preview.gif",
-      "images/preview.jpg",
-      "SECURITY.md"
-    ],
-    "patches": [],
-    "components": [
-      {
-        "name": "miniPaint",
-        "files": "index.html, dist/bundle.js, images/",
-        "licence": "MIT",
-        "copyright": "Copyright (c) ViliusL (https://github.com/viliusle/miniPaint)"
-      },
-      {
-        "name": "jQuery 3.7.1 (inside dist/bundle.js)",
-        "files": "dist/bundle.js",
-        "licence": "MIT",
-        "copyright": "Copyright OpenJS Foundation and other contributors"
-      },
-      {
-        "name": "pica, object-assign, quantize.js, alertifyjs, regenerator-runtime, hermite-resize (inside dist/bundle.js)",
-        "files": "dist/bundle.js; notices in dist/bundle.js.LICENSE.txt",
-        "licence": "MIT",
-        "copyright": "Copyright Vitaly Puzrin (pica); Sindre Sorhus (object-assign); 2008 Nick Rabinowitz (quantize.js); Mohammad Younes (alertifyjs); 2014-present Facebook, Inc. (regenerator-runtime); ViliusL (hermite-resize)"
-      },
-      {
-        "name": "Protovis colour quantization (inside dist/bundle.js)",
-        "files": "dist/bundle.js",
-        "licence": "BSD-3-Clause",
-        "copyright": "Copyright 2010 Stanford Visualization Group"
-      },
-      {
-        "name": "Resole skin and icon",
-        "files": "resole-skin.css, resole-icon-180.png, resole-icon-192.png, resole-icon-512.png, resole.webmanifest",
-        "licence": "MIT",
-        "copyright": "Copyright (c) 2026 Hamid Yasir & Co.",
-        "note": "The icon's symbol is from Framework7 Icons 5.0.5, MIT, Copyright (c) 2016 Vladimir Kharlampidi."
-      }
-    ],
-    "addFiles": [],
-    "makeover": {
-      "symbol": "paintbrush_fill"
     }
   },
   {

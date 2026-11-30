@@ -1,0 +1,63 @@
+{
+ "id": "notes",
+ "version": "1.0-56127eb",
+ "entry": "index.html",
+ "size": 216630,
+ "files": [
+  {
+   "path": "LICENCES/Framework7-Icons-MIT.txt",
+   "size": 1087,
+   "sha256": "61afeee2f1d59f21412901a0015ccbec0315ae4806e3f4fbd167201ebb17b2f8"
+  },
+  {
+   "path": "RESOLE-NOTICE.txt",
+   "size": 551,
+   "sha256": "141613e03a5c4c5fd38c61d03c7d163f2c1dfa19e35a907dc3f127148cdd9b91"
+  },
+  {
+   "path": "THIRD-PARTY-NOTICES.txt",
+   "size": 2751,
+   "sha256": "f5437bb1f7ae3e2404880703b46d4fdfe4f78ba68e3c285a77207db1f110fc98"
+  },
+  {
+   "path": "icons.js",
+   "size": 115461,
+   "sha256": "9700d3b5a653c2d74732740c06b338103e93258d1a26b7f3942c05d6c5651347"
+  },
+  {
+   "path": "icons/icon-180.png",
+   "size": 3355,
+   "sha256": "117d64da8f607506ffce5888a8615fd5c890be8494f45d034ae8df8248bfe719"
+  },
+  {
+   "path": "icons/icon-192.png",
+   "size": 3544,
+   "sha256": "5bf86260927a6225b7828d15d9ad11b5a6d76ab4ea03334a2c788c12f84bf48f"
+  },
+  {
+   "path": "icons/icon-512.png",
+   "size": 13068,
+   "sha256": "5af46a2a04f6617fe453b85a2c8b74da391475708cc68b84a1ef7bb397d939a1"
+  },
+  {
+   "path": "index.html",
+   "size": 30289,
+   "sha256": "f0e6c7aaca4db2ad70ed98e9995701a6675053491158c7db56bc5b6088d753b3"
+  },
+  {
+   "path": "manifest.webmanifest",
+   "size": 452,
+   "sha256": "6f6a3bb3d4b5b7d0305db4f28e1a0a98e291eaedc90eb8ab7acaee3d01e5bcf4"
+  },
+  {
+   "path": "resole.css",
+   "size": 38834,
+   "sha256": "e7cb47e4668173fe4e58a7604718d4db39eb511a8493bf44557e8650b8369501"
+  },
+  {
+   "path": "resole.js",
+   "size": 7238,
+   "sha256": "cf32c3e2690a3c0395de12e813747314200023b901fc03dbffc80508e3316d04"
+  }
+ ]
+}

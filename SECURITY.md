@@ -4,7 +4,7 @@
 
 Security problems should not be reported in a public issue. Use GitHub's private reporting instead: the repository's Security tab, then Report a vulnerability. (The repository's owner must first turn this on under Settings, then Code security, then Private vulnerability reporting.) Say what you found, how to reproduce it, and what an attacker could do with it. A reply should come within 14 days. Fixes are released as soon as they are ready, and credited to the person who reported the problem unless they ask otherwise.
 
-A problem in a bundled app itself (KeeWeb, PDF.js, TiddlyWiki, miniPaint, 2048 or Hextris) should also go to that app's own project, which is linked from its page in the store. Resole will then update or withdraw the bundle. Only the latest release of Resole is supported, and anyone publishing a copy should update to new releases.
+A problem in a bundled app itself (KeeWeb, PDF.js, 2048 or Hextris) should also go to that app's own project, which is linked from its page in the store. Resole will then update or withdraw the bundle. Only the latest release of Resole is supported, and anyone publishing a copy should update to new releases.
 
 ## How Resole is built to be safe
 
@@ -36,4 +36,4 @@ These limits are stated plainly because they cannot be removed inside a web page
 5. A website shortcut opens an ordinary website in the reader's browser. Resole cannot see, check or block what that website does, including its advertising and trackers.
 6. The automatic compatibility check reads code; it does not run it on a real device, and a rating is not a security review.
 
-Advice for readers is in section 18 of the [user manual](USER-MANUAL.md#18-staying-safe-on-an-old-device).
+Advice for readers is in section 19 of the [user manual](USER-MANUAL.md#19-staying-safe-on-an-old-device).
