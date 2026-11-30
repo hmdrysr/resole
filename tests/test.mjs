@@ -815,6 +815,8 @@ z.close()`);
 
 // ---------- 13. Wording adapts to the device; no fixed references to one system ----------
 {
+  const listText = JSON.stringify([cat.about, cat.today, cat.apps.map((a) => [a.subtitle, a.summary, a.notes])]);
+  ok(!/iOS 12|iPhone 5s|older phones|GAuth/.test(listText), "the store's list carries no text tied to one old system");
   const store = await readFile(path.join(ROOT, "index.html"), "utf8"), vault = await readFile(path.join(ROOT, "apps-src/vault/index.html"), "utf8");
   for (const [name, src] of [["store", store], ["Vault", vault]]) {
     ok(!/iOS 12|iPhone 5s|Older iPhone|Older Android|Safari 12 cannot|GAuth/.test(src.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, "")), `${name}: no on-screen text tied to one old system or to a removed app`);

@@ -3,10 +3,14 @@
 ## Why
 
 ## Checks
-- [ ] `npm test` passes
-- [ ] `index.html` and `sw.js` still parse as ES5 (part of `npm test`)
-- [ ] Old saved data still opens; nothing is deleted outright; every change is logged
-- [ ] For a new or updated app: every rule in CONTRIBUTING.md is met, the licence and every component are recorded in `tools/bundles.json`, and `npm run build` was run
+
+- [ ] `npm test` passes, run at least twice.
+- [ ] The store, Vault, `sw.js` and `ui/` still parse as ES5 (part of `npm test`).
+- [ ] Old saved data still opens, nothing is deleted outright, and every change is logged.
+- [ ] Styling stays in `ui/resole.css`, uses its tokens, and passes the layout checks on every screen.
+- [ ] On-screen text and documents are in Canadian English and adapt to the reader's device.
+- [ ] For a new or updated app: every rule in CONTRIBUTING.md is met, the licence and every component are recorded in `tools/bundles.json`, the makeover is in place, and `npm run build` was run.
 
 ## What was not checked
-(For example: not tried on a real iPhone.)
+
+(For example: not tried on a real device, or not run in WebKit.)

@@ -5,7 +5,7 @@
      requests for them are answered from those caches, so they run with no connection.
    - Requests carrying ?appshelf-dl= are downloads in progress and always go to the network.
    - The reader's own icons, names and website shortcuts (cache "appshelf-custom") come before everything else. */
-var VERSION = "appshelf-ad4053a43fff";
+var VERSION = "appshelf-6994cd72390f";
 var SHELL = "appshelf-shell-";
 var CUSTOM = "appshelf-custom"; // the reader's own icons and names, and website shortcuts, written by the page
 

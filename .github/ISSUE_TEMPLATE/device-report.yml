@@ -1,19 +1,22 @@
 name: Device report
-description: Say whether an app worked on your phone.
+description: Say whether an app worked on your device.
 title: "Device report: "
 labels: ["device report"]
 body:
+  - type: markdown
+    attributes:
+      value: A report from a real device is the most useful thing you can give. The store's Write a Report button fills most of this in for you.
   - type: input
     id: app
-    attributes: { label: App, placeholder: GAuth }
+    attributes: { label: App, placeholder: Vault }
     validations: { required: true }
   - type: input
     id: device
-    attributes: { label: Phone model, placeholder: iPhone 5s }
+    attributes: { label: Device and browser, placeholder: "For example: iPad, Safari; or a Linux computer, Firefox" }
     validations: { required: true }
   - type: input
-    id: ios
-    attributes: { label: iOS version, description: "Settings, General, About", placeholder: "12.5.8" }
+    id: system
+    attributes: { label: System version, description: "Usually under Settings, then About", placeholder: "For example: iOS 16.7, Android 11 or Windows 11" }
     validations: { required: true }
   - type: dropdown
     id: result
@@ -21,7 +24,7 @@ body:
     validations: { required: true }
   - type: dropdown
     id: how
-    attributes: { label: "How did you open it?", options: ["Downloaded, opened inside Resole", "Downloaded, opened from its own home-screen icon", "Online"] }
+    attributes: { label: "How it was opened", options: ["Downloaded, opened inside Resole", "Downloaded, opened from its own home-screen icon", "Online"] }
   - type: textarea
     id: note
     attributes: { label: What worked or failed }

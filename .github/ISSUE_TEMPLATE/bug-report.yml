@@ -1,14 +1,17 @@
 name: Bug report
-description: Something in Resole does not work as it should.
+description: Something in Resole or Vault does not work as it should.
 labels: ["bug"]
 body:
+  - type: markdown
+    attributes:
+      value: Please give enough detail for someone else to see the same fault. Security problems should be reported privately, as SECURITY.md explains, not here.
   - type: input
     id: device
-    attributes: { label: "Phone or computer, and browser", placeholder: "iPhone 6, Safari, iOS 12.5.8" }
+    attributes: { label: "Device, system version and browser", placeholder: "For example: Android 9, Chrome 138; or Windows 11, Firefox" }
     validations: { required: true }
   - type: textarea
     id: steps
-    attributes: { label: What you did, placeholder: "1. Opened Updates 2. Tapped UPDATE on GAuth" }
+    attributes: { label: What you did, placeholder: "1. Opened Updates. 2. Tapped UPDATE beside 2048." }
     validations: { required: true }
   - type: textarea
     id: expected

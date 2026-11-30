@@ -1,7 +1,7 @@
 {
   "name": "resole",
-  "version": "1.8.0",
-  "description": "An offline app store of free and open-source web apps for older phones",
+  "version": "1.8.1",
+  "description": "Offline store of free and open-source web apps for phones, tablets and computers, old and new",
   "scripts": {
     "test": "node tests/test.mjs",
     "check": "node tools/check.mjs",

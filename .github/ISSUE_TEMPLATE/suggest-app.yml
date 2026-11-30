@@ -5,7 +5,7 @@ labels: ["app suggestion"]
 body:
   - type: markdown
     attributes:
-      value: Apps must meet every rule in CONTRIBUTING.md (open-source licence, no tracking or remote code, works by touch, no borrowed trademarks).
+      value: An app is added only if it meets every rule in CONTRIBUTING.md, among them an open-source licence, no tracking or remote code, control by touch, and no borrowed trademarks.
   - type: input
     id: name
     attributes: { label: App name }
@@ -24,11 +24,11 @@ body:
     validations: { required: true }
   - type: textarea
     id: why
-    attributes: { label: "What it does, and who it helps" }
+    attributes: { label: "What it does, and whom it helps" }
   - type: checkboxes
     id: checks
     attributes:
       label: Checks
       options:
         - label: It works by touch, without a keyboard.
-        - label: As far as I know, it has no ads, analytics or tracking.
+        - label: As far as I know, it carries no advertising, analytics or tracking.

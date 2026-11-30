@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.1 (2026-11-30)
+
+Requested: bring every description and document published on GitHub into line with the house standards.
+
+What was wrong: several documents still read as lists of fragments rather than continuous prose; the issue forms suggested an iPhone 5s, an iOS version field and GAuth; the store's own list still described itself as being for older phones and carried app notes about iOS 12; the package description did the same; and parts of the maintenance guide described the data and the compatibility profiles as they stood before 1.8.
+
+Changes: the README, user manual, contribution rules, code of conduct, security, privacy and legal pages and the maintenance guide were revised throughout into continuous Canadian English prose, keeping numbered steps and reference rules only where a reader follows or cites them, and each was checked against the software as it now stands. The three issue forms and the pull-request template ask for the device, system version and browser in general terms and reflect the current rules. The list's description and the notes for Vault, KeeWeb, TiddlyWiki, PairDrop, 2048 and Hextris no longer name one old system and mention each app's makeover, and the package description matches the README. A test now checks the list's text as well as the pages.
+
+Verification limits: the test suite was run again in Chromium. The documents were read against the code and the screens, not against a real device.
+
 ## 1.8.0 (2026-11-30)
 
 Reported and requested: the interface was still not uniform, with text scattered and badly aligned, Back labels cut short, and the tab bar losing its icons after a refresh; there was no way to delete an app beside Open, nor a list of downloaded apps in Settings; on-screen text referred to iOS 12 throughout instead of adapting to the device; the writing standards were not kept everywhere; layout should follow strict, uniform rules, with fluid type in the Utopia manner, so that nothing breaks, overlaps or is cut off on any screen; Vault on an iPhone 5s did not keep its accounts; the outside apps should receive the same makeover as Vault, with white-on-black icons; readers should be able to choose the names and colours shown on their home screen; any link should become a home-screen app, as Hermit does; and advertising and tracker blocking such as Brave's should be built in. Asked in reply, the reader chose a Resole skin rather than rewrites for the outside apps, the withdrawal of GAuth, website shortcuts that open in the browser, and confirmed that Vault's failure on the iPhone 5s happened without Private Browsing.

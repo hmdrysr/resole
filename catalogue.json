@@ -5,7 +5,7 @@
   "licence": "MIT",
   "updated": "2026-11-30",
   "submit": "",
-  "about": "Free and open-source web apps for older phones. Apps marked Get are downloaded onto the phone and run with no connection.",
+  "about": "Free and open-source web apps for phones, tablets and computers, old and new. Apps that show a size beside GET are downloaded onto the device and run with no connection.",
   "today": [
     {
       "app": "vault",
@@ -23,7 +23,7 @@
       "app": "2048",
       "eyebrow": "Offline games",
       "title": "Games for the bus, no signal needed",
-      "blurb": "2048 and Hextris, both free and open source, with the ads and trackers removed. Download them once and play anywhere."
+      "blurb": "2048 and Hextris, both free and open source, with the advertising and trackers removed. Download them once and play anywhere."
     }
   ],
   "apps": [
@@ -38,7 +38,7 @@
       "category": "Security",
       "kind": "app",
       "summary": "Makes the six-digit sign-in codes that banks, email and other services ask for. Tap an account to copy its code. Works with no connection.",
-      "notes": "Vault is Resole’s own authenticator. It reads Google Authenticator transfer codes and Aegis, 2FAS and Vault backups, and writes backups for Vault and Aegis. An optional passcode encrypts your accounts on the device (AES-256), which also keeps them from other downloaded apps. A forgotten passcode cannot be recovered, so keep a backup. On iOS 12 the camera works only in a Safari tab, not from the Home Screen; you can choose a photo of the QR code instead.",
+      "notes": "Vault is Resole’s own authenticator. It reads Google Authenticator transfer codes and Aegis, 2FAS and Vault backups, and writes backups for Vault and Aegis. An optional passcode encrypts your accounts on the device with AES-256, which also keeps them from other downloaded apps; a forgotten passcode cannot be recovered, so keep a backup. Every account is kept in two places in the browser, so that clearing one does not lose it. On some iPhones the camera works only when Vault is open in a Safari tab, and a photo of the QR code can be chosen instead.",
       "needsInternet": false,
       "ads": false,
       "check": {
@@ -89,7 +89,7 @@
       "category": "Security",
       "kind": "app",
       "summary": "Opens and edits KeePass (.kdbx) password files, and can show two-factor codes stored in them.",
-      "notes": "This copy was built by the KeeWeb project in July 2021 and has not been updated since. It uses one feature Safari 12 lacks (String.matchAll); whether that breaks anything on iOS 12 is not yet known. Saving a changed password file on iOS 12 is limited because Safari cannot download files. By our reading of its code, KeeWeb may check app.keeweb.info for updates, and connects to Dropbox, Google, Microsoft or the Have I Been Pwned service only if you turn those features on.",
+      "notes": "This copy was built by the KeeWeb project in July 2021 and has not been updated since. Resole gave it a new icon and its own colours and type, and changed nothing else. It uses one feature that some older browsers lack, and the store says so on devices where that applies. Browsers that cannot save files, such as Safari before version 13, cannot save a changed password file. By Resole’s reading of its code, KeeWeb may check app.keeweb.info for updates, and connects to Dropbox, Google, Microsoft or the Have I Been Pwned service only if you turn those features on.",
       "needsInternet": false,
       "ads": false,
       "check": {
@@ -142,7 +142,7 @@
       "category": "Notes",
       "kind": "app",
       "summary": "Keeps a personal notebook of linked notes in a single web page.",
-      "notes": "Saving is the weak point on an iPhone: iOS 12 Safari cannot download files, so changes may be lost when the page closes. Try it with something unimportant first.",
+      "notes": "Saving is the weak point: TiddlyWiki keeps changes by saving a new copy of the page, which browsers that cannot save files, such as Safari before version 13, do not allow. Changes may then be lost when the page closes, so try it with something unimportant first. Resole gave it a new icon and its own colours and type.",
       "needsInternet": false,
       "ads": false,
       "check": {
@@ -191,7 +191,7 @@
       "category": "Sharing",
       "kind": "app",
       "summary": "Sends files and text between phones, tablets and computers on the same network, through the browser.",
-      "notes": "This one cannot be downloaded: it needs the internet and the pairdrop.net server to connect devices. Files travel directly between devices where the network allows.",
+      "notes": "PairDrop cannot be downloaded: it needs the internet and the pairdrop.net server to connect devices. Files travel directly between devices where the network allows.",
       "needsInternet": true,
       "ads": false,
       "check": {
@@ -227,7 +227,7 @@
       "category": "Games",
       "kind": "game",
       "summary": "Joins matching numbered tiles as you swipe, until one reaches 2048.",
-      "notes": "This is the original open-source version from the project’s repository, without the ads and analytics on the hosted site.",
+      "notes": "This is the original open-source version from the project’s repository, without the advertising and analytics on the hosted site. Resole gave it a new icon and its own colours and type; the tiles keep their own colours.",
       "needsInternet": false,
       "ads": false,
       "check": {
@@ -276,7 +276,7 @@
       "category": "Games",
       "kind": "game",
       "summary": "Stacks falling blocks of the same colour on a hexagon you rotate, before they reach the edge.",
-      "notes": "Resole removed the advertising, two copies of Google Analytics, a line that sent every score to a remote server, a script and a font loaded from other sites, and the app-store badges. The changes are listed in RESOLE-NOTICE.txt inside the app.",
+      "notes": "Resole removed the advertising, two copies of Google Analytics, a line that sent every score to a remote server, a script and a font loaded from other sites, the app-store badges and the buttons for sharing on Facebook and Twitter, and gave it a new icon. Every change is listed in RESOLE-NOTICE.txt inside the app.",
       "needsInternet": false,
       "ads": false,
       "check": {
