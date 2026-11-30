@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.10.1 (2026-11-30)
+
+Reported: the labels GET and OPEN sat towards the left of their buttons instead of in the middle.
+
+What was wrong: on an app's page the button area is aligned to the left, and the pill inherited that alignment, so a short label such as GET left empty space on its right.
+
+Changes: every pill now centres its label whatever surrounds it, and a test measures that the label is centred.
+
+Verification limits: the suite was run in Chromium; nothing has been tried on a real device.
+
 ## 1.10.0 (2026-11-30)
 
 Reported: things were still inconsistent and not locked in place across screens. The GET button jumped when it became OPEN, because the download size shown under GET disappeared, and the Delete button beside OPEN sat out of line. The bar of an open app used the words Done and Home Screen, which pushed its title off centre. The redesigned apps were still far from their commercial counterparts; TiddlyWiki in particular should look and feel like a notes app, not a set of boxes. miniPaint served no purpose and should go.

@@ -706,6 +706,7 @@ z.close()`);
   ok(await page.isVisible("#hero-del"), "Delete sits beside Open once an app is downloaded");
   const pillAt = async () => { await page.waitForFunction(() => document.getAnimations().every((a) => a.playState !== "running")); return page.evaluate(() => { const r = document.querySelector(".hero .pill").getBoundingClientRect(), c = document.querySelector(".hero-caption").getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(c.top)].join(","); }); };
   const openAt = await pillAt();
+  ok(await page.evaluate(() => { const p = document.querySelector(".hero .pill"), r = document.createRange(); r.selectNodeContents(p); const t = r.getBoundingClientRect(), b = p.getBoundingClientRect(); return Math.abs((t.left + t.right) / 2 - (b.left + b.right) / 2) < 1.5; }), "the button's label is centred in its pill");
   await page.click("#hero-del"); await page.click("#sheet .sheet-btn.destructive"); await page.waitForFunction(() => document.querySelector(".hero .pill").textContent === "GET");
   const getAt = await pillAt(); ok(getAt === openAt, "GET and OPEN sit in exactly the same place, with the same line under them (" + openAt + " / " + getAt + ")");
   await page.click(".hero .pill-btn"); await page.waitForFunction(() => document.querySelector(".hero .pill") && document.querySelector(".hero .pill").textContent === "OPEN", null, { timeout: 30000 });

@@ -1,8 +1,8 @@
 {
  "id": "notes",
- "version": "1.0-56127eb",
+ "version": "1.0-5222516",
  "entry": "index.html",
- "size": 216630,
+ "size": 216813,
  "files": [
   {
    "path": "LICENCES/Framework7-Icons-MIT.txt",
@@ -51,8 +51,8 @@
   },
   {
    "path": "resole.css",
-   "size": 38834,
-   "sha256": "e7cb47e4668173fe4e58a7604718d4db39eb511a8493bf44557e8650b8369501"
+   "size": 39017,
+   "sha256": "892f085bc19040ffbcd7f56e7c30df1c409998e60f7fbf320457df4718761d39"
   },
   {
    "path": "resole.js",

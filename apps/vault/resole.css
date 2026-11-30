@@ -173,7 +173,8 @@ button.cell:active, a.cell:active, .acct:active { background: var(--press); }
 .btn:disabled { opacity: .45; }
 .btn-row { margin: var(--sp-4) 0; }
 .pill-btn { -webkit-flex: 0 0 auto; flex: 0 0 auto; min-width: 78px; min-height: var(--tap); padding: 0; border: 0; background: transparent; text-align: center; cursor: pointer; }
-.pill-btn .pill { display: inline-block; min-width: 74px; height: 28px; padding: 0 var(--sp-3); border-radius: var(--r-pill); background: var(--fill); color: var(--accent); font-size: var(--fs-subhead); font-weight: 700; line-height: 28px; letter-spacing: .02em; }
+/* The label is centred in the pill whatever the alignment around it, and every pill is the same width. */
+.pill-btn .pill { display: inline-block; text-align: center; -webkit-box-sizing: border-box; box-sizing: border-box; min-width: 74px; height: 28px; padding: 0 var(--sp-3); border-radius: var(--r-pill); background: var(--fill); color: var(--accent); font-size: var(--fs-subhead); font-weight: 700; line-height: 28px; letter-spacing: .02em; }
 .pill-btn.primary .pill { background: var(--accent); color: var(--on-accent); }
 .pill-btn:active .pill { opacity: .6; }
 .pill-btn .pill-caption { display: block; margin-top: 3px; font-size: var(--fs-caption2); color: var(--muted); white-space: nowrap; }

@@ -79,8 +79,8 @@
       "bundle": {
         "path": "apps/vault/",
         "entry": "index.html",
-        "version": "1.3-fad8312",
-        "size": 542708,
+        "version": "1.3-86fe723",
+        "size": 542891,
         "files": 15,
         "modified": []
       },
@@ -127,8 +127,8 @@
       "bundle": {
         "path": "apps/notes/",
         "entry": "index.html",
-        "version": "1.0-56127eb",
-        "size": 216630,
+        "version": "1.0-5222516",
+        "size": 216813,
         "files": 11,
         "modified": []
       },
