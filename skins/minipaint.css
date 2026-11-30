@@ -1,0 +1,42 @@
+/* miniPaint, redesigned in the manner of Resole: its own themes are built on colour variables, so the skin
+   sets them to Resole's light and dark palettes, following the device's setting, and gives the menus,
+   panels, buttons and fields Resole's rounded, quiet look. Every tool and menu is kept. */
+body, body.theme-light, body.theme-dark, body.theme-green {
+  --background: #f2f2f7; --area-background-color: #e5e5ea; --block-background-color: #ffffff; --section-background-color: #ffffff;
+  --header-background-color: #ffffff; --menu-background-color: #ffffff; --menu-text-color: #000000; --border-color: #e5e5ea;
+  --text-color: #000000; --text-color-muted: #6e6e73; --text-color-active: #0066cc; --link-color: #0066cc;
+  --background-color-hover: rgba(0, 102, 204, .08); --background-color-active: rgba(0, 102, 204, .14);
+  --button-background-color: rgba(118, 118, 128, .12); --button-background-color-hover: rgba(118, 118, 128, .2); --button-background-color-active: rgba(0, 102, 204, .16);
+  --button-text-color-active: #0066cc; --button-toggle-background-color: rgba(118, 118, 128, .12); --button-toggle-background-color-hover: rgba(118, 118, 128, .2);
+  --button-border-radius: 10px; --button-shadow-color: transparent;
+  --input-background-color: rgba(118, 118, 128, .12); --input-background-color-hover: rgba(118, 118, 128, .18); --input-border-color: transparent; --input-border-color-active: #0066cc;
+  --input-group-border-color: #e5e5ea; --input-text-color: #000000; --input-border-radius: 10px;
+  --menu-dropdown-background-color: #ffffff; --menu-dropdown-border-color: #e5e5ea; --menu-dropdown-divider-color: #e5e5ea; --menu-dropdown-hover-background-color: rgba(0, 102, 204, .1);
+  --menu-dropdown-hover-text-color: #0066cc; --menu-dropdown-text-color: #000000; --menu-dropdown-text-muted-color: #6e6e73;
+  --menu-icons-filter: none; --menu-icons-filter-active: none; --mobile-menu-toggle-filter: none; --scrollbar-thumb-color: #c7c7cc; --scrollbar-track-color: transparent;
+}
+@media (prefers-color-scheme: dark) {
+  body, body.theme-light, body.theme-dark, body.theme-green {
+    --background: #000000; --area-background-color: #111112; --block-background-color: #1c1c1e; --section-background-color: #1c1c1e;
+    --header-background-color: #1c1c1e; --menu-background-color: #1c1c1e; --menu-text-color: #ffffff; --border-color: #2c2c2e;
+    --text-color: #ffffff; --text-color-muted: #98989f; --text-color-active: #0a84ff; --link-color: #0a84ff;
+    --background-color-hover: rgba(10, 132, 255, .14); --background-color-active: rgba(10, 132, 255, .22);
+    --button-background-color: rgba(118, 118, 128, .24); --button-background-color-hover: rgba(118, 118, 128, .32); --button-background-color-active: rgba(10, 132, 255, .26);
+    --button-text-color-active: #0a84ff; --button-toggle-background-color: rgba(118, 118, 128, .24); --button-toggle-background-color-hover: rgba(118, 118, 128, .32);
+    --input-background-color: rgba(118, 118, 128, .24); --input-background-color-hover: rgba(118, 118, 128, .32); --input-border-color-active: #0a84ff; --input-group-border-color: #2c2c2e; --input-text-color: #ffffff;
+    --menu-dropdown-background-color: #2c2c2e; --menu-dropdown-border-color: #3a3a3c; --menu-dropdown-divider-color: #3a3a3c; --menu-dropdown-hover-background-color: rgba(10, 132, 255, .2);
+    --menu-dropdown-hover-text-color: #ffffff; --menu-dropdown-text-color: #ffffff; --menu-dropdown-text-muted-color: #98989f;
+    --menu-icons-filter: invert(1); --menu-icons-filter-active: invert(1); --mobile-menu-toggle-filter: invert(1); --scrollbar-thumb-color: #48484a;
+  }
+}
+body { background: var(--background) !important; color: var(--text-color); -webkit-font-smoothing: antialiased; }
+.block, .sidebar_right .block, .main_wrapper .block { border: 0 !important; border-radius: 12px !important; box-shadow: none !important; }
+.block h2, .block .block-header { font-size: 13px !important; font-weight: 600 !important; text-transform: uppercase; letter-spacing: .02em; color: var(--text-color-muted) !important; background: transparent !important; border: 0 !important; }
+button, .button, .trn.button, input[type=button] { border: 0 !important; border-radius: 10px !important; box-shadow: none !important; font-weight: 600; }
+input[type=text], input[type=number], select, textarea { border-radius: 10px !important; font-size: 15px; }
+.main_menu, .main_menu .menu, nav { background: var(--menu-background-color) !important; border: 0 !important; box-shadow: 0 1px 0 var(--border-color) !important; }
+.tools_container, .sidebar_left { background: var(--block-background-color) !important; border: 0 !important; }
+.tools_container .item, .sidebar_left .item { border-radius: 10px !important; margin: 3px !important; }
+.tools_container .item.active, .sidebar_left .item.active { background: var(--background-color-active) !important; }
+.canvas_wrapper canvas, #canvas_minipaint { box-shadow: 0 2px 12px rgba(0, 0, 0, .12); }
+.popup { border: 0 !important; border-radius: 14px !important; box-shadow: 0 10px 40px rgba(0, 0, 0, .25) !important; }

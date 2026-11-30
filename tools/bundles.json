@@ -137,6 +137,234 @@
     }
   },
   {
+    "id": "minipaint",
+    "repo": "https://github.com/viliusle/miniPaint",
+    "ref": "c9192c15918eb61f7dd89e362cf8065a276b89e9",
+    "entry": "index.html",
+    "icon": "",
+    "licenceFile": "MIT-LICENSE.txt",
+    "exclude": [
+      "src",
+      "tools",
+      "examples",
+      "package.json",
+      "package-lock.json",
+      "webpack.config.js",
+      "service-worker.js",
+      "manifest-disabled.json",
+      "dist/bundle.js.map",
+      "images/preview.gif",
+      "images/preview.jpg",
+      "SECURITY.md"
+    ],
+    "patches": [],
+    "components": [
+      {
+        "name": "miniPaint",
+        "files": "index.html, dist/bundle.js, images/",
+        "licence": "MIT",
+        "copyright": "Copyright (c) ViliusL (https://github.com/viliusle/miniPaint)"
+      },
+      {
+        "name": "jQuery 3.7.1 (inside dist/bundle.js)",
+        "files": "dist/bundle.js",
+        "licence": "MIT",
+        "copyright": "Copyright OpenJS Foundation and other contributors"
+      },
+      {
+        "name": "pica, object-assign, quantize.js, alertifyjs, regenerator-runtime, hermite-resize (inside dist/bundle.js)",
+        "files": "dist/bundle.js; notices in dist/bundle.js.LICENSE.txt",
+        "licence": "MIT",
+        "copyright": "Copyright Vitaly Puzrin (pica); Sindre Sorhus (object-assign); 2008 Nick Rabinowitz (quantize.js); Mohammad Younes (alertifyjs); 2014-present Facebook, Inc. (regenerator-runtime); ViliusL (hermite-resize)"
+      },
+      {
+        "name": "Protovis colour quantization (inside dist/bundle.js)",
+        "files": "dist/bundle.js",
+        "licence": "BSD-3-Clause",
+        "copyright": "Copyright 2010 Stanford Visualization Group"
+      },
+      {
+        "name": "Resole skin and icon",
+        "files": "resole-skin.css, resole-icon-180.png, resole-icon-192.png, resole-icon-512.png, resole.webmanifest",
+        "licence": "MIT",
+        "copyright": "Copyright (c) 2026 Hamid Yasir & Co.",
+        "note": "The icon's symbol is from Framework7 Icons 5.0.5, MIT, Copyright (c) 2016 Vladimir Kharlampidi."
+      }
+    ],
+    "addFiles": [],
+    "makeover": {
+      "symbol": "paintbrush_fill"
+    }
+  },
+  {
+    "id": "pdfjs",
+    "repo": "https://github.com/mozilla/pdf.js",
+    "ref": "v2.10.377",
+    "archive": "https://github.com/mozilla/pdf.js/releases/download/v2.10.377/pdfjs-2.10.377-legacy-dist.zip",
+    "sha256": "7d67d679cd30fbf9d23f8f61e1bd7828abcbbe105e61ee04fa5c123804fe46c9",
+    "entry": "web/viewer.html",
+    "icon": "",
+    "licenceFile": "LICENSE",
+    "exclude": [
+      "build/pdf.js.map",
+      "build/pdf.worker.js.map",
+      "build/pdf.sandbox.js",
+      "build/pdf.sandbox.js.map",
+      "web/viewer.js.map",
+      "web/debugger.js",
+      "web/compressed.tracemonkey-pldi-09.pdf",
+      "web/locale/ach/",
+      "web/locale/af/",
+      "web/locale/an/",
+      "web/locale/ar/",
+      "web/locale/ast/",
+      "web/locale/az/",
+      "web/locale/be/",
+      "web/locale/bg/",
+      "web/locale/bo/",
+      "web/locale/br/",
+      "web/locale/brx/",
+      "web/locale/bs/",
+      "web/locale/ca/",
+      "web/locale/cak/",
+      "web/locale/ckb/",
+      "web/locale/cs/",
+      "web/locale/cy/",
+      "web/locale/da/",
+      "web/locale/de/",
+      "web/locale/dsb/",
+      "web/locale/el/",
+      "web/locale/eo/",
+      "web/locale/es-AR/",
+      "web/locale/es-CL/",
+      "web/locale/es-ES/",
+      "web/locale/es-MX/",
+      "web/locale/et/",
+      "web/locale/eu/",
+      "web/locale/fa/",
+      "web/locale/ff/",
+      "web/locale/fi/",
+      "web/locale/fy-NL/",
+      "web/locale/ga-IE/",
+      "web/locale/gd/",
+      "web/locale/gl/",
+      "web/locale/gn/",
+      "web/locale/gu-IN/",
+      "web/locale/he/",
+      "web/locale/hr/",
+      "web/locale/hsb/",
+      "web/locale/hu/",
+      "web/locale/hy-AM/",
+      "web/locale/hye/",
+      "web/locale/ia/",
+      "web/locale/id/",
+      "web/locale/is/",
+      "web/locale/it/",
+      "web/locale/ja/",
+      "web/locale/ka/",
+      "web/locale/kab/",
+      "web/locale/kk/",
+      "web/locale/km/",
+      "web/locale/kn/",
+      "web/locale/ko/",
+      "web/locale/lij/",
+      "web/locale/lo/",
+      "web/locale/lt/",
+      "web/locale/ltg/",
+      "web/locale/lv/",
+      "web/locale/meh/",
+      "web/locale/mk/",
+      "web/locale/mr/",
+      "web/locale/ms/",
+      "web/locale/my/",
+      "web/locale/nb-NO/",
+      "web/locale/nl/",
+      "web/locale/nn-NO/",
+      "web/locale/oc/",
+      "web/locale/pa-IN/",
+      "web/locale/pl/",
+      "web/locale/pt-BR/",
+      "web/locale/pt-PT/",
+      "web/locale/rm/",
+      "web/locale/ro/",
+      "web/locale/ru/",
+      "web/locale/scn/",
+      "web/locale/sco/",
+      "web/locale/si/",
+      "web/locale/sk/",
+      "web/locale/sl/",
+      "web/locale/son/",
+      "web/locale/sq/",
+      "web/locale/sr/",
+      "web/locale/sv-SE/",
+      "web/locale/szl/",
+      "web/locale/ta/",
+      "web/locale/te/",
+      "web/locale/tg/",
+      "web/locale/th/",
+      "web/locale/tl/",
+      "web/locale/tr/",
+      "web/locale/trs/",
+      "web/locale/uk/",
+      "web/locale/uz/",
+      "web/locale/vi/",
+      "web/locale/wo/",
+      "web/locale/xh/",
+      "web/locale/zh-CN/",
+      "web/locale/zh-TW/"
+    ],
+    "patches": [
+      {
+        "file": "web/viewer.js",
+        "why": "opens with no document instead of the sample paper, which is not included",
+        "find": "value: \"compressed\\.tracemonkey-pldi-09\\.pdf\"",
+        "replace": "value: \"\""
+      }
+    ],
+    "components": [
+      {
+        "name": "PDF.js 2.10.377 (legacy build, for older browsers)",
+        "files": "build/, web/",
+        "licence": "Apache-2.0",
+        "copyright": "Copyright Mozilla Foundation and contributors (https://github.com/mozilla/pdf.js)"
+      },
+      {
+        "name": "Foxit standard fonts (from PDFium)",
+        "files": "web/standard_fonts/Foxit*",
+        "licence": "BSD-3-Clause",
+        "copyright": "Copyright 2014 PDFium Authors"
+      },
+      {
+        "name": "Liberation fonts",
+        "files": "web/standard_fonts/Liberation*",
+        "licence": "OFL-1.1",
+        "copyright": "Copyright (c) 2010 Google Corporation; Copyright (c) 2012 Red Hat, Inc."
+      },
+      {
+        "name": "Adobe character maps",
+        "files": "web/cmaps/",
+        "licence": "BSD-3-Clause",
+        "copyright": "Copyright 1990-2009 Adobe Systems Incorporated"
+      },
+      {
+        "name": "Resole skin and icon",
+        "files": "resole-skin.css, resole-icon-180.png, resole-icon-192.png, resole-icon-512.png, resole.webmanifest",
+        "licence": "MIT",
+        "copyright": "Copyright (c) 2026 Hamid Yasir & Co.",
+        "note": "The icon's symbol is from Framework7 Icons 5.0.5, MIT, Copyright (c) 2016 Vladimir Kharlampidi."
+      }
+    ],
+    "addFiles": [
+      {
+        "from": "licences/OFL-1.1.txt",
+        "to": "LICENCES/OFL-1.1.txt"
+      }
+    ],
+    "makeover": {
+      "symbol": "doc_text_fill"
+    }
+  },
+  {
     "id": "2048",
     "repo": "https://github.com/gabrielecirulli/2048",
     "ref": "478b6ec346e3787f589e4af751378d06ded4cbbc",
@@ -161,13 +389,6 @@
         "files": "style/fonts/",
         "licence": "Apache-2.0",
         "copyright": "Copyright Intel Corporation"
-      },
-      {
-        "name": "Resole skin and icon",
-        "files": "resole-skin.css, resole-icon-180.png, resole-icon-192.png, resole-icon-512.png, resole.webmanifest",
-        "licence": "MIT",
-        "copyright": "Copyright (c) 2026 Hamid Yasir & Co.",
-        "note": "The icon's symbol is from Framework7 Icons 5.0.5, MIT, Copyright (c) 2016 Vladimir Kharlampidi."
       }
     ],
     "addFiles": [
@@ -175,10 +396,7 @@
         "from": "licences/Apache-2.0.txt",
         "to": "LICENCES/Apache-2.0.txt"
       }
-    ],
-    "makeover": {
-      "symbol": "number_square_fill"
-    }
+    ]
   },
   {
     "id": "hextris",
@@ -297,11 +515,11 @@
         "copyright": "Copyright The Exo 2 Project Authors (Natanael Gama)"
       },
       {
-        "name": "Resole skin and icon",
-        "files": "resole-skin.css, resole-icon-180.png, resole-icon-192.png, resole-icon-512.png, resole.webmanifest",
+        "name": "Resole privacy style sheet",
+        "files": "resole-skin.css (hides the buttons that post to Facebook and Twitter)",
         "licence": "MIT",
         "copyright": "Copyright (c) 2026 Hamid Yasir & Co.",
-        "note": "The icon's symbol is from Framework7 Icons 5.0.5, MIT, Copyright (c) 2016 Vladimir Kharlampidi."
+        "note": ""
       }
     ],
     "addFiles": [
@@ -319,7 +537,9 @@
       }
     ],
     "makeover": {
-      "symbol": "hexagon_fill"
+      "symbol": "",
+      "icon": false,
+      "skin": "hextris"
     }
   }
 ]

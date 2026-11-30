@@ -1,4 +1,3 @@
-/* Hextris: Resole's type and buttons; the buttons that post to Facebook and Twitter are hidden,
-   because Resole's apps send nothing to other sites. The game board is drawn by the game itself and keeps its colours. */
+/* Hextris keeps its authors' design. This sheet only hides the buttons that post to Facebook and Twitter,
+   because Resole's apps send nothing to other sites. */
 .rrssb-buttons, #Share-button, .rrssb-facebook, .rrssb-twitter, .rrssb-vk { display: none !important; }
-button, .popup { border-radius: 12px; }

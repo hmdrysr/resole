@@ -4,7 +4,7 @@
 
 Security problems should not be reported in a public issue. Use GitHub's private reporting instead: the repository's Security tab, then Report a vulnerability. (The repository's owner must first turn this on under Settings, then Code security, then Private vulnerability reporting.) Say what you found, how to reproduce it, and what an attacker could do with it. A reply should come within 14 days. Fixes are released as soon as they are ready, and credited to the person who reported the problem unless they ask otherwise.
 
-A problem in a bundled app itself (KeeWeb, TiddlyWiki, 2048 or Hextris) should also go to that app's own project, which is linked from its page in the store. Resole will then update or withdraw the bundle. Only the latest release of Resole is supported, and anyone publishing a copy should update to new releases.
+A problem in a bundled app itself (KeeWeb, PDF.js, TiddlyWiki, miniPaint, 2048 or Hextris) should also go to that app's own project, which is linked from its page in the store. Resole will then update or withdraw the bundle. Only the latest release of Resole is supported, and anyone publishing a copy should update to new releases.
 
 ## How Resole is built to be safe
 
@@ -32,8 +32,8 @@ These limits are stated plainly because they cannot be removed inside a web page
 1. Downloaded apps share one web address. Browsers separate sites by address, and every downloaded app runs at Resole's address, so in principle one app's code could read another's stored data, such as Vault's accounts when no passcode is set. Every bundled app is open source, pinned and reviewed, and no app is added without review ([CONTRIBUTING.md](CONTRIBUTING.md)). Vault's passcode leaves another app able to read only scrambled data. Anyone wanting stronger separation can publish a sensitive app at its own address.
 2. Old systems have known, unpatched weaknesses. Apple issued iOS 12.5.8 in January 2026 to keep some services working, but iOS 12 receives no regular security fixes, and Chrome stopped updating on Android 5 (last version 95), 6 (106), 7 (119), and 8 and 9 (138). Such devices should be treated as less safe than current ones.
 3. Browsers may clear stored data when space is short. Resole keeps a last good copy and offers a backup, and Vault keeps a second copy of its accounts, but nothing can stop a browser from clearing everything.
-4. Lists added by readers are trusted by those readers. Resole checks a list's format, not its intentions.
+4. Lists added by readers are trusted by those readers. Resole checks a list's format, not its intentions. Online-only entries in Resole's own list are websites; Chokka in particular publishes no source code, and Resole cannot check it.
 5. A website shortcut opens an ordinary website in the reader's browser. Resole cannot see, check or block what that website does, including its advertising and trackers.
 6. The automatic compatibility check reads code; it does not run it on a real device, and a rating is not a security review.
 
-Advice for readers is in section 17 of the [user manual](USER-MANUAL.md#17-staying-safe-on-an-old-device).
+Advice for readers is in section 18 of the [user manual](USER-MANUAL.md#18-staying-safe-on-an-old-device).

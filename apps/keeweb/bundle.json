@@ -1,10 +1,10 @@
 {
  "id": "keeweb",
- "version": "ddd73ad-r9453b",
+ "version": "ddd73ad-r7b173",
  "repo": "https://github.com/keeweb/keeweb",
  "ref": "ddd73ad740ee2a51c8c4bfb7b4617db5e076f3f3",
  "entry": "index.html",
- "size": 1828453,
+ "size": 1836598,
  "files": [
   {
    "path": "LICENCES/KEEWEB-DEPS-LICENSE.txt",
@@ -18,8 +18,8 @@
   },
   {
    "path": "RESOLE-NOTICE.txt",
-   "size": 1037,
-   "sha256": "6bc90b256d4c51595f52a33fd6d16d1dc7764b721225bfd4f49a6a501a106923"
+   "size": 1069,
+   "sha256": "5efb72394a8570d2fb0ab562460ee2f1e669f0734a6b760aed3499ed472629ad"
   },
   {
    "path": "THIRD-PARTY-NOTICES.txt",
@@ -108,8 +108,8 @@
   },
   {
    "path": "resole-skin.css",
-   "size": 1762,
-   "sha256": "ee60f634e763413a6326ebc6c326162c0b372326757945608a93d03025882f58"
+   "size": 9875,
+   "sha256": "6a59a99f3f2997eef919d1d883594564dd1da0cf9c2241ae47bd52dc9cc68168"
   },
   {
    "path": "resole.webmanifest",

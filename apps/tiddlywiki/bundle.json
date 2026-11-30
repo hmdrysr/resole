@@ -1,10 +1,10 @@
 {
  "id": "tiddlywiki",
- "version": "9b07095-rf088d",
+ "version": "9b07095-rdb6cc",
  "repo": "https://github.com/Jermolene/jermolene.github.io",
  "ref": "9b07095477be0744d98098371f05727ba80ffbe8",
  "entry": "empty.html",
- "size": 2577736,
+ "size": 2580951,
  "files": [
   {
    "path": "LICENCES/TIDDLYWIKI-LICENSE.txt",
@@ -13,8 +13,8 @@
   },
   {
    "path": "RESOLE-NOTICE.txt",
-   "size": 790,
-   "sha256": "ef2e460cc7112fdfc118605f2c8adf5cf28dc8b40dd91eddf9d6098175d97abf"
+   "size": 822,
+   "sha256": "e856aa04cbff47e012b3f3afec879581c46a76b71235bc47be15bcd9315b1b93"
   },
   {
    "path": "THIRD-PARTY-NOTICES.txt",
@@ -43,13 +43,13 @@
   },
   {
    "path": "resole-skin.css",
-   "size": 1642,
-   "sha256": "a875319e083fce841588b8d6209a7c053a89844de48d165864f924c96262dc7b"
+   "size": 4851,
+   "sha256": "dda807cec084ee3e0363593ece0a6abc52b4d3983b979798c3ac5197ffddbd6e"
   },
   {
    "path": "resole.webmanifest",
-   "size": 421,
-   "sha256": "1a2747395d5f39c63396d29611f118d453873e19ec57e7f9286c922be72b217d"
+   "size": 395,
+   "sha256": "ee41d488a6229954aace1823183faa313e0b7347d2b21a59e6be8a8a5cbb9e70"
   }
  ]
 }

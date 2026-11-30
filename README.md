@@ -2,7 +2,7 @@
 
 <img src="icons/icon-192.png" width="72" alt="Store icon: a white hammer and wrench on black">
 
-Resole is an offline store of free and open-source web apps for phones, tablets and computers, old and new. It downloads each app onto the device, checks every file against a recorded checksum, and runs the app with no connection, either inside the store or from the app's own icon on the home screen, where the store itself appears as Store. It has no server of its own, no accounts and no tracking, and it is published as plain files that any web host, GitHub Pages included, can serve. The name comes from the cobbler's trade: a good pair of shoes is resoled rather than thrown away, and older devices can likewise be put back to use.
+Resole is an offline store of free and open-source web apps for phones, tablets and computers, old and new, from a password manager, a PDF reader, a notebook and an image editor to an authenticator of its own. It downloads each app onto the device, checks every file against a recorded checksum, and runs the app with no connection, either inside the store or from the app's own icon on the home screen, where the store itself appears as Store. It has no server of its own, no accounts and no tracking, and it is published as plain files that any web host, GitHub Pages included, can serve. The name comes from the cobbler's trade: a good pair of shoes is resoled rather than thrown away, and older devices can likewise be put back to use.
 
 <p>
 <img src="docs/images/today.png" width="200" alt="Today page">
@@ -34,13 +34,20 @@ Vault follows the design of Aegis, the open-source authenticator for Android, an
 | App | What it does | Download | Licence | Author |
 |---|---|---|---|---|
 | Vault | two-factor sign-in codes | 527 KB | MIT | Resole (Hamid Yasir & Co.) |
-| KeeWeb | password manager for KeePass files | 1.7 MB | MIT | Antelle |
+| KeeWeb | password manager for KeePass files | 1.8 MB | MIT | Antelle |
+| PDF.js | PDF reader | 6.3 MB | Apache-2.0 | Mozilla |
 | TiddlyWiki | notebook in a single page | 2.5 MB | BSD-3-Clause | Jeremy Ruston and the UnaMesa Association |
-| 2048 | number puzzle | 621 KB | MIT | Gabriele Cirulli |
+| miniPaint | image editor | 1.5 MB | MIT | ViliusL |
+| LocalSend | sending files to nearby devices | online only | Apache-2.0 | Tien Do Nam and the LocalSend contributors |
+| 2048 | number puzzle | 597 KB | MIT | Gabriele Cirulli |
 | Hextris | puzzle game | 1.3 MB | GPL-3.0 | Logan Engstrom, Garrett Finucane, Noah Moroze, Michael Yang |
-| PairDrop | sending files between nearby devices | online only | GPL-3.0 | schlagmichdoch |
+| Chokka | board, card and party games | online only | not published | not stated |
 
-Each outside app was copied from its own source repository at a fixed commit, and keeps its licence, its credits and a notice listing every change Resole made ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)). Each also receives the same makeover: a white symbol on black for its home-screen icon, drawn from the Framework7 Icons set, and a skin that gives it Resole's type, colours and buttons where the app allows. The makeover adds a stylesheet and icons and edits the head of the start page; it removes no feature, and the apps keep their own code. Hextris also had its advertising, analytics, a score beacon, code and a font loaded from other sites, and its sharing buttons removed. GAuth, listed until version 1.7, was withdrawn because Vault does the same work; anyone who downloaded it keeps it under Downloaded Apps, where it can still be opened or deleted.
+Each outside app was copied from its own source, pinned to a fixed commit or, for PDF.js, to a release archive identified by its checksum, and keeps its licence, its credits and a notice listing every change Resole made ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)). The apps for work, KeeWeb, PDF.js, TiddlyWiki and miniPaint, were redesigned in Resole's manner, as Vault was built: KeeWeb as a clean, quiet password manager with large touch targets, rounded icon tiles and grouped detail cards; PDF.js, TiddlyWiki and miniPaint with Resole's colours, type, rounded controls and cards. Each follows the device's light or dark setting where the app allows, and each has a white symbol on black for its home-screen icon, drawn from the Framework7 Icons set. The redesign is done with a style sheet and icons added beside each app's own files, and an edit to the head of its start page; it removes no feature, and the apps keep their own code. The designs are Resole's own and borrow no other product's branding.
+
+Games, and anything whose look is part of its authors' work, keep their original design and icons. 2048 is unchanged; Hextris had its advertising, analytics, a score beacon, code and a font loaded from other sites, and its sharing buttons removed, and is otherwise as its authors made it.
+
+Two entries run only online. LocalSend's web version sends files between the browser and nearby devices running LocalSend; the LocalSend app itself, which works on a local network with no internet, is free for every major system and is named on the entry. Chokka, a site of board, card and party games, is listed at the request of this store's publisher; it publishes no licence or source code, so it is marked in the store as not known to be open source, and Resole cannot check what it does. GAuth, listed until version 1.7, was withdrawn because Vault does the same work, and PairDrop was replaced by LocalSend in version 1.9; anyone who downloaded GAuth keeps it under Downloaded Apps.
 
 ## How the store protects its users
 

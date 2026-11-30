@@ -1,0 +1,280 @@
+{
+ "id": "minipaint",
+ "version": "c9192c1-r9b030",
+ "repo": "https://github.com/viliusle/miniPaint",
+ "ref": "c9192c15918eb61f7dd89e362cf8065a276b89e9",
+ "entry": "index.html",
+ "size": 1555361,
+ "files": [
+  {
+   "path": "MIT-LICENSE.txt",
+   "size": 1074,
+   "sha256": "92a21f763974d0a691f7738ed8aae674b74ef077ff6341844ad7fadf36999be8"
+  },
+  {
+   "path": "README.md",
+   "size": 2880,
+   "sha256": "4b00f8990081b49f2514ef4b1aafca045345af2dd12bbcd8de37431105180f67"
+  },
+  {
+   "path": "RESOLE-NOTICE.txt",
+   "size": 1026,
+   "sha256": "cff024adebed8baf942e6f4da0aee4dea9579bff620ba3edac079862cd11219a"
+  },
+  {
+   "path": "THIRD-PARTY-NOTICES.txt",
+   "size": 7527,
+   "sha256": "15e28a4c8dd6259b57c9d3514615d0b0d360413b43a677556d00f7d483d620b9"
+  },
+  {
+   "path": "dist/bundle.js",
+   "size": 1358169,
+   "sha256": "d084e2659fa7dc1c125663d08e354ccfab3c0cfb78281716ff83b0a6b9283356"
+  },
+  {
+   "path": "dist/bundle.js.LICENSE.txt",
+   "size": 1138,
+   "sha256": "9e5986d30ba34559d55217fb3d9fd5d213307da6c66d6bd4565261c6f8c3a141"
+  },
+  {
+   "path": "images/favicon.png",
+   "size": 4557,
+   "sha256": "10f9d4453abcd61027ff3b1887095a51cc07c5be6497b21851c49c73675191c8"
+  },
+  {
+   "path": "images/favicon.svg",
+   "size": 1054,
+   "sha256": "03d703d539e877fc7a6aa99923ee9305a3368e42bbd874d13ff2c9cebde8166b"
+  },
+  {
+   "path": "images/icons/animation.svg",
+   "size": 1030,
+   "sha256": "9ef703d870f240423e90c7ad7a23b8c55dba6b922e9d1b8304584032b28e114c"
+  },
+  {
+   "path": "images/icons/arrow-down.svg",
+   "size": 258,
+   "sha256": "e69175b7efdbb79915f5a439be6d892b4d42079d609eced9e4478eaee5211174"
+  },
+  {
+   "path": "images/icons/blur.svg",
+   "size": 1522,
+   "sha256": "7435c5c961c4b6f215ac689ec36ae19dc483fd85b669620ff76d0a738c525bf2"
+  },
+  {
+   "path": "images/icons/bold.svg",
+   "size": 491,
+   "sha256": "e6d842750cb6850c2ee27e1b5d038cb6ca96102428f4091b93e4c5549e0d3f52"
+  },
+  {
+   "path": "images/icons/brush.svg",
+   "size": 2156,
+   "sha256": "80be86dbd356a60b4fb1e0a4203230f76d4a23a649ab75423841cbf06711af85"
+  },
+  {
+   "path": "images/icons/bulge_pinch.svg",
+   "size": 778,
+   "sha256": "448028b946b4337bae70b79151b8d658a581e1996f91d5e3947c8a6a126840c0"
+  },
+  {
+   "path": "images/icons/clone.svg",
+   "size": 1752,
+   "sha256": "4fa943415cd3bd8102c4ba200c2215da1f93098c3b8c0d360c79e6795ced8f90"
+  },
+  {
+   "path": "images/icons/crop.svg",
+   "size": 1183,
+   "sha256": "d590d30e69af69917db85acf309c886f3c320106f3a6f4c4f61b10060e906d09"
+  },
+  {
+   "path": "images/icons/delete.svg",
+   "size": 719,
+   "sha256": "0079b35b9bef597506571c382f20bbfabffebe95fa4151cb3e743fdd5cc1a956"
+  },
+  {
+   "path": "images/icons/desaturate.svg",
+   "size": 3833,
+   "sha256": "b4081d88176ad44ff5ed5d92bb2a0dec7b4df4787e633449ea104e113c08ab24"
+  },
+  {
+   "path": "images/icons/erase.svg",
+   "size": 1055,
+   "sha256": "ad5fb3322dcaa69b56496a5a3952b59594b699fbefad0f0983c546c714fb037c"
+  },
+  {
+   "path": "images/icons/external.png",
+   "size": 122,
+   "sha256": "963dfbe509bdc120d63cedf360444dbdf21bc07a893140054463707e207f98f7"
+  },
+  {
+   "path": "images/icons/fill.svg",
+   "size": 1518,
+   "sha256": "caf7ac4dd9c08f73f86c120d516bbba4442f20d089f66efe2e4f942ddeeaa8ae"
+  },
+  {
+   "path": "images/icons/gradient.png",
+   "size": 265,
+   "sha256": "46970c34d16330c00d331530ad80e70d08437e0562e30f500ed07f3461a7afd4"
+  },
+  {
+   "path": "images/icons/grid.png",
+   "size": 84,
+   "sha256": "bc894cbcd7ed2e435ef168dd287df31ae5073bcdd3179434dc4e6752fb6f373c"
+  },
+  {
+   "path": "images/icons/italic.svg",
+   "size": 393,
+   "sha256": "505bdebb21f7097ff886eb151fb1426075aa109af11cb86a7b8f6338c6005f12"
+  },
+  {
+   "path": "images/icons/magic_erase.svg",
+   "size": 913,
+   "sha256": "9bb85309f841b38a2a040a903a367e0279206f26399b5a2eea69c32abb6ea941"
+  },
+  {
+   "path": "images/icons/media.svg",
+   "size": 1755,
+   "sha256": "175151e56dfd63c0b11cd8d7a9b29463ffca516e42788c4cef1acc5e75fe0c4b"
+  },
+  {
+   "path": "images/icons/menu.svg",
+   "size": 797,
+   "sha256": "4c9a372f42bc77b8ba5f007d55002017f9641e5cf323df7c81fb0b5fdfe5a5bd"
+  },
+  {
+   "path": "images/icons/pencil.svg",
+   "size": 767,
+   "sha256": "180a839e176f59de4d87961334f8cf6b6f70fba4c2df66cbfa179ff3c88aee0b"
+  },
+  {
+   "path": "images/icons/pick_color.svg",
+   "size": 1887,
+   "sha256": "26580a28d09ddee0ed1642f7b578e60777e20fd8cf762600888682282503a1cf"
+  },
+  {
+   "path": "images/icons/refresh.svg",
+   "size": 1008,
+   "sha256": "697845a5f6bd1bda06b66f1906bc409f431a44c7a163e9e3cd6694bb4298bb75"
+  },
+  {
+   "path": "images/icons/select.svg",
+   "size": 1172,
+   "sha256": "551f596f569c134ab1c0376cd83d89213e9ef0d3f677341f1edb155770b48f46"
+  },
+  {
+   "path": "images/icons/selection.svg",
+   "size": 1689,
+   "sha256": "f50291ea0c98a4f7a33e64ea729dd17f48105580ef580c7d6e17336482ffd0ec"
+  },
+  {
+   "path": "images/icons/shape.svg",
+   "size": 514,
+   "sha256": "ca9057d834e41d5564e220e3c7c07df2d7d263bf5c08852864d0755715af43e6"
+  },
+  {
+   "path": "images/icons/sharpen.svg",
+   "size": 867,
+   "sha256": "4dc5a230f0a2b06b4a833fcc0206b6552afc639fbdd4af879566816444be4427"
+  },
+  {
+   "path": "images/icons/strikethrough.svg",
+   "size": 608,
+   "sha256": "75731bcf33d80ba1a00509127661318252d14922d7fb30b0c350016bbde8d7af"
+  },
+  {
+   "path": "images/icons/text.svg",
+   "size": 1069,
+   "sha256": "73022c1f554995703d9cb488919b60cb0d300e8bc3ef030f5b796853fe71b5e4"
+  },
+  {
+   "path": "images/icons/underline.svg",
+   "size": 408,
+   "sha256": "01a38ae52c1d02a893b5cc8b2643812b3e36cbe426e5adfc6ddbd59dcd402e06"
+  },
+  {
+   "path": "images/icons/undo.svg",
+   "size": 330,
+   "sha256": "883295c6cbb809a184620d7bee1fe175609f07194ba1fb8c23f951ca5d3f94e9"
+  },
+  {
+   "path": "images/icons/view.svg",
+   "size": 1092,
+   "sha256": "a22269e7dbe5f3796e88d1003486199519d9078fad86196f26cbdbe84184a5b2"
+  },
+  {
+   "path": "images/logo-colors.png",
+   "size": 5665,
+   "sha256": "2879253f9e57d5141e0839c0d941fe40812358808f0dce7cfa3f7672a40e41fe"
+  },
+  {
+   "path": "images/logo.svg",
+   "size": 33615,
+   "sha256": "f2cfad58e7f80816247f7daa8831957999f8cd4656278a71ed4063bc881089fe"
+  },
+  {
+   "path": "images/manifest/144x144.png",
+   "size": 6708,
+   "sha256": "5ecfbbc14873b0113d22b8beee7ddd2a2fc71c060927b4cc16182eb65acbe7af"
+  },
+  {
+   "path": "images/manifest/168x168.png",
+   "size": 7826,
+   "sha256": "741790cbc6f7a1afa9449cd6f2f7a0836a5f0bba1ed41a711a964439defddc66"
+  },
+  {
+   "path": "images/manifest/192x192.png",
+   "size": 9291,
+   "sha256": "5821ae6c9fc01dd8cc6955234c885840947960cad9f813b8ce1c3dbc17e4b08a"
+  },
+  {
+   "path": "images/manifest/48x48.png",
+   "size": 2270,
+   "sha256": "68863b50ee8f8c2ddcb489f5c704ebb44b85c04f5549432fb5ae6e80e7eebc0d"
+  },
+  {
+   "path": "images/manifest/72x72.png",
+   "size": 3362,
+   "sha256": "c6937704510112024984e8ec598b1e971f279f0a2d5081768000efe6b9b861e7"
+  },
+  {
+   "path": "images/manifest/96x96.png",
+   "size": 4341,
+   "sha256": "a4262a274cd25ae5f5d19f6ea4ad727508414b00ddc9be33e28fbb84f44a08ad"
+  },
+  {
+   "path": "images/test-collection.json",
+   "size": 36590,
+   "sha256": "6a537089a417af08c57400c1a090b6b1e3423f46e7975eb8055e99d2b1c30142"
+  },
+  {
+   "path": "index.html",
+   "size": 4790,
+   "sha256": "2cd96d1c10ee232e915c8fe24be33864e83e096fc52ddd3bbde5065c3f81ebb0"
+  },
+  {
+   "path": "resole-icon-180.png",
+   "size": 4283,
+   "sha256": "8ded861c93d32194ff50b41e89b2d5657ac4a072e7176b5f04b85c11c0a164ab"
+  },
+  {
+   "path": "resole-icon-192.png",
+   "size": 4846,
+   "sha256": "3a8f1803a9433e983f60ca93fbaa7cd3292344768be739f8cf57e9fb922b3731"
+  },
+  {
+   "path": "resole-icon-512.png",
+   "size": 16518,
+   "sha256": "a8d985ad5957226ab132422b12e40ab331dbb3d022a8ca33f7a74df4e23d2202"
+  },
+  {
+   "path": "resole-skin.css",
+   "size": 5413,
+   "sha256": "c1ec270d09ebbeb4dcd4c6694b15df784a8c1e01c261b3f1842eb5addf8d6939"
+  },
+  {
+   "path": "resole.webmanifest",
+   "size": 383,
+   "sha256": "1ae01b38168f65cccffcdfee2a8cba78cfe372e7b890aac72494df9c29239bfa"
+  }
+ ]
+}

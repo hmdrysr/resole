@@ -1,0 +1,30 @@
+/* Resole skin: common part. Gives each redesigned app Resole's type and touch behaviour. */
+html, body, button, input, select, textarea { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
+
+/* PDF.js, redesigned in the manner of Resole: the viewer's own colour variables are set to Resole's light and
+   dark palettes, following the device's setting, with rounded fields and buttons and a quiet toolbar.
+   Every viewer feature is kept. */
+:root {
+  --body-bg-color: #f2f2f7; --toolbar-bg-color: #ffffff; --toolbar-border-color: #e5e5ea; --sidebar-toolbar-bg-color: #f2f2f7; --sidebar-narrow-bg-color: #f2f2f7;
+  --main-color: #000000; --field-color: #000000; --field-bg-color: rgba(118, 118, 128, .12); --field-border-color: transparent; --button-hover-color: rgba(118, 118, 128, .16);
+  --toggled-btn-bg-color: rgba(0, 102, 204, .14); --toolbar-icon-bg-color: #0066cc; --toolbar-icon-hover-bg-color: #0066cc; --toggled-btn-color: #0066cc;
+  --doorhanger-bg-color: #ffffff; --doorhanger-border-color: #e5e5ea; --doorhanger-hover-bg-color: rgba(0, 102, 204, .1); --doorhanger-hover-color: #0066cc; --doorhanger-separator-color: #e5e5ea;
+  --dialog-bg-color: #ffffff; --dialog-border-color: #e5e5ea; --dropdown-btn-bg-color: rgba(118, 118, 128, .12);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --body-bg-color: #000000; --toolbar-bg-color: #1c1c1e; --toolbar-border-color: #2c2c2e; --sidebar-toolbar-bg-color: #1c1c1e; --sidebar-narrow-bg-color: #111112;
+    --main-color: #ffffff; --field-color: #ffffff; --field-bg-color: rgba(118, 118, 128, .24); --button-hover-color: rgba(118, 118, 128, .3);
+    --toggled-btn-bg-color: rgba(10, 132, 255, .24); --toolbar-icon-bg-color: #0a84ff; --toolbar-icon-hover-bg-color: #0a84ff; --toggled-btn-color: #0a84ff;
+    --doorhanger-bg-color: #2c2c2e; --doorhanger-border-color: #3a3a3c; --doorhanger-hover-bg-color: rgba(10, 132, 255, .22); --doorhanger-hover-color: #ffffff; --doorhanger-separator-color: #3a3a3c;
+    --dialog-bg-color: #1c1c1e; --dialog-border-color: #2c2c2e; --dropdown-btn-bg-color: rgba(118, 118, 128, .24);
+  }
+}
+#toolbarContainer, .toolbarHorizontalGroup, #toolbarViewer { box-shadow: none !important; }
+.toolbarField, #pageNumber, #scaleSelectContainer, #scaleSelect { border-radius: 8px !important; border: 0 !important; }
+.toolbarButton, .secondaryToolbarButton, .dialogButton { border-radius: 8px !important; }
+.page { border-radius: 4px; box-shadow: 0 2px 10px rgba(0, 0, 0, .12) !important; border: 0 !important; margin-bottom: 14px !important; }
+#errorWrapper { border-radius: 12px; }
+/* With no document open, say how to open one rather than show an empty grey page. */
+#viewer:empty::before { content: "Choose a PDF with the Open button, under the » menu on a narrow screen. Nothing is uploaded."; display: block; max-width: 320px; margin: 80px auto 0; padding: 0 20px; text-align: center; font-size: 15px; line-height: 1.4; color: var(--main-color); opacity: .7; }

@@ -1,0 +1,14 @@
+miniPaint, as packaged by Resole
+
+Source: https://github.com/viliusle/miniPaint
+Commit: c9192c15918eb61f7dd89e362cf8065a276b89e9
+Licence: MIT (full text in MIT-LICENSE.txt)
+
+Copyright and licence details for every part: THIRD-PARTY-NOTICES.txt and the LICENCES folder.
+
+Modified by Resole on 2026-11-30. Changes (everything else is unchanged):
+- index.html: redesigned in the manner of Resole by a linked style sheet (resole-skin.css), home-screen icon replaced with a Resole icon (resole-icon-180.png, -192, -512; Framework7 symbol "paintbrush_fill", MIT), web app manifest replaced with resole.webmanifest (based on dist/manifest.json); apple-itunes-app banners removed
+
+Files left out of this copy: repository housekeeping files (names starting with a dot), src, tools, examples, package.json, package-lock.json, webpack.config.js, service-worker.js, manifest-disabled.json, dist/bundle.js.map, images/preview.gif, images/preview.jpg, SECURITY.md.
+
+Files added by Resole: THIRD-PARTY-NOTICES.txt, this notice, bundle.json.

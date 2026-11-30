@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.9.0 (2026-11-30)
+
+Requested: by the Resole makeover the publisher meant a complete redesign of each outside app's interface, as Vault was built, not new icons alone; KeeWeb in particular should look as simple and clean as the best commercial password managers; games, and anything that must stay in its authors' form, should be exceptions; Chokka (chokka.app) should be added; more essential, very light, reliable and well-regarded free and open-source apps should be added, redesigned where they look dated; LocalSend should replace the online file-sharing app; everything must stay within the law; and the whole project, GitHub descriptions included, should be updated to the house standards.
+
+What was wrong: the 1.8 makeover changed little beyond icons, fonts and a few colours, so KeeWeb and TiddlyWiki kept their dated, cramped look, while 2048 and Hextris, whose design belongs to their authors, had been restyled.
+
+Changes:
+- KeeWeb was redesigned as a clean, quiet password manager: a light grey page and white list, rows with rounded icon tiles and clear titles, a rounded search field and round action buttons, a large title over the entry's fields grouped in a rounded card, and a plain footer, following the device's light or dark setting. The design is Resole's own and copies no commercial product's branding. TiddlyWiki now shows its notes as rounded cards, with clearer type, rounded fields, a segmented control for the sidebar tabs, and form tables that stack on narrow screens.
+- Two essential apps were added, both redesigned and given Resole icons: PDF.js 2.10.377, Mozilla's PDF reader, chosen because it is the newest release whose code Safari 12 can read, and miniPaint, an image editor with layers, tools and filters. PDF.js is pinned to its release archive by checksum, a new capability of the build; its sample document is left out, and the viewer says how to open one.
+- 2048 and Hextris keep their authors' design and icons. Hextris keeps only a small style sheet that hides its buttons for posting to Facebook and Twitter.
+- LocalSend's web version replaces PairDrop, with a note that the LocalSend app sends files on a local network with no internet. Chokka was added as an online-only entry at the request of the store's publisher. Because it publishes no licence or source code, its page and entry say that it is not known to be open source and that Resole cannot check it, and the contribution rules name this exception.
+- The README, user manual, contribution rules, legal, privacy and security pages, maintenance guide and generated notices were updated for these changes, and the store shows version 1.9.
+
+Verification limits: the test suite was run in Chromium, and the redesigned apps were inspected in screenshots at phone and computer widths, KeeWeb also in dark mode, with its demonstration file open. Nothing has been tried on a real device. LocalSend's web version and Chokka are outside websites; whether Chokka suits the store's rules on tracking could not be checked, because its code is not published.
+
 ## 1.8.1 (2026-11-30)
 
 Requested: bring every description and document published on GitHub into line with the house standards.

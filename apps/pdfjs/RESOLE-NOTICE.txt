@@ -1,0 +1,15 @@
+PDF.js, as packaged by Resole
+
+Source: https://github.com/mozilla/pdf.js
+Release: v2.10.377, from https://github.com/mozilla/pdf.js/releases/download/v2.10.377/pdfjs-2.10.377-legacy-dist.zip (SHA-256 7d67d679cd30fbf9d23f8f61e1bd7828abcbbe105e61ee04fa5c123804fe46c9)
+Licence: Apache-2.0 (full text in LICENSE)
+
+Copyright and licence details for every part: THIRD-PARTY-NOTICES.txt and the LICENCES folder.
+
+Modified by Resole on 2026-11-30. Changes (everything else is unchanged):
+- web/viewer.js: opens with no document instead of the sample paper, which is not included
+- web/viewer.html: redesigned in the manner of Resole by a linked style sheet (resole-skin.css), home-screen icon replaced with a Resole icon (resole-icon-180.png, -192, -512; Framework7 symbol "doc_text_fill", MIT), web app manifest replaced with resole.webmanifest; apple-itunes-app banners removed
+
+Files left out of this copy: repository housekeeping files (names starting with a dot), build/pdf.js.map, build/pdf.worker.js.map, build/pdf.sandbox.js, build/pdf.sandbox.js.map, web/viewer.js.map, web/debugger.js, web/compressed.tracemonkey-pldi-09.pdf, web/locale/ach/, web/locale/af/, web/locale/an/, web/locale/ar/, web/locale/ast/, web/locale/az/, web/locale/be/, web/locale/bg/, web/locale/bo/, web/locale/br/, web/locale/brx/, web/locale/bs/, web/locale/ca/, web/locale/cak/, web/locale/ckb/, web/locale/cs/, web/locale/cy/, web/locale/da/, web/locale/de/, web/locale/dsb/, web/locale/el/, web/locale/eo/, web/locale/es-AR/, web/locale/es-CL/, web/locale/es-ES/, web/locale/es-MX/, web/locale/et/, web/locale/eu/, web/locale/fa/, web/locale/ff/, web/locale/fi/, web/locale/fy-NL/, web/locale/ga-IE/, web/locale/gd/, web/locale/gl/, web/locale/gn/, web/locale/gu-IN/, web/locale/he/, web/locale/hr/, web/locale/hsb/, web/locale/hu/, web/locale/hy-AM/, web/locale/hye/, web/locale/ia/, web/locale/id/, web/locale/is/, web/locale/it/, web/locale/ja/, web/locale/ka/, web/locale/kab/, web/locale/kk/, web/locale/km/, web/locale/kn/, web/locale/ko/, web/locale/lij/, web/locale/lo/, web/locale/lt/, web/locale/ltg/, web/locale/lv/, web/locale/meh/, web/locale/mk/, web/locale/mr/, web/locale/ms/, web/locale/my/, web/locale/nb-NO/, web/locale/nl/, web/locale/nn-NO/, web/locale/oc/, web/locale/pa-IN/, web/locale/pl/, web/locale/pt-BR/, web/locale/pt-PT/, web/locale/rm/, web/locale/ro/, web/locale/ru/, web/locale/scn/, web/locale/sco/, web/locale/si/, web/locale/sk/, web/locale/sl/, web/locale/son/, web/locale/sq/, web/locale/sr/, web/locale/sv-SE/, web/locale/szl/, web/locale/ta/, web/locale/te/, web/locale/tg/, web/locale/th/, web/locale/tl/, web/locale/tr/, web/locale/trs/, web/locale/uk/, web/locale/uz/, web/locale/vi/, web/locale/wo/, web/locale/xh/, web/locale/zh-CN/, web/locale/zh-TW/.
+
+Files added by Resole: THIRD-PARTY-NOTICES.txt, this notice, bundle.json, LICENCES/OFL-1.1.txt.

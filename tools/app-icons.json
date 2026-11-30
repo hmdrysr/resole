@@ -1,7 +1,8 @@
 {
   "keeweb": "lock_fill",
   "tiddlywiki": "book_fill",
-  "2048": "number_square_fill",
-  "hextris": "hexagon_fill",
-  "pairdrop": "paperplane_fill"
+  "minipaint": "paintbrush_fill",
+  "pdfjs": "doc_text_fill",
+  "localsend": "paperplane_fill",
+  "chokka": "person_2_fill"
 }

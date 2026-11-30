@@ -27,8 +27,8 @@ for (const [name, code] of [["index.html script", inline], ["sw.js", await readF
   // feature warnings are expected here; what matters is that every line is ES5.
   ok(me.edition === 5 && !me.lookbehind && Object.values(me.profiles).every((v) => v !== "will-not-run"), "checker rates Resole itself as runnable on every target device"); }
 const cat = JSON.parse(await readFile(path.join(ROOT, "catalogue.json"), "utf8"));
-ok(cat.format === "pwa-catalogue/1" && cat.apps.every((a) => a.id && a.name && (/^https:\/\//.test(a.url) || /^apps\/[a-z0-9-]+\/$/.test(a.url)) && a.check), "catalogue valid; every entry checked");
-ok(cat.apps.every((a) => a.check.profiles && ["ios12", "android5", "current"].every((p) => a.check.profiles[p]) && typeof a.check.edition === "number"), "every entry rated for older iPhone, older Android and current devices");
+ok(cat.format === "pwa-catalogue/1" && cat.apps.every((a) => a.id && a.name && (/^https:\/\//.test(a.url) || /^apps\/[a-z0-9-]+\/$/.test(a.url)) && (a.check || !a.bundle)), "catalogue valid; every downloadable entry checked");
+ok(cat.apps.filter((a) => a.bundle).every((a) => a.check.profiles && ["ios12", "android5", "current"].every((p) => a.check.profiles[p]) && typeof a.check.edition === "number"), "every downloadable entry rated for the oldest and current browsers");
 const { createHash } = await import("node:crypto");
 for (const a of cat.apps.filter((x) => x.bundle)) {
   const bj = JSON.parse(await readFile(path.join(ROOT, a.bundle.path, "bundle.json"), "utf8"));
@@ -811,6 +811,21 @@ z.close()`);
   ok((await page.textContent("#app")).includes("Cleared Storage Bank") && (await page.textContent("#app")).includes("restored from Vault’s second copy"), "accounts cleared from localStorage are restored from the second copy");
   ok(await page.evaluate(() => localStorage.getItem("vault.data.v1") !== null), "the restored accounts are written back to the main store");
   await ctx.close();
+}
+
+// ---------- 12b. Redesigned apps link their Resole style sheet and icon; games keep their own ----------
+{
+  const bundles = JSON.parse(await readFile(path.join(ROOT, "tools/bundles.json"), "utf8"));
+  for (const b of bundles.filter((x) => x.makeover)) {
+    const start = await readFile(path.join(ROOT, "apps", b.id, b.entry), "utf8"), dir = path.dirname(path.join(ROOT, "apps", b.id, b.entry));
+    const href = (start.match(/<link rel="stylesheet" href="([^"]*resole-skin\.css)">/) || [])[1];
+    let exists = false; try { await readFile(path.join(dir, href)); exists = true; } catch {}
+    ok(!!href && exists, `${b.id}: its start page links the Resole style sheet at a path that exists`);
+    if (b.makeover.icon !== false) { const icon = (start.match(/<link rel="apple-touch-icon" href="([^"]+)">/) || [])[1]; let ie = false; try { await readFile(path.join(dir, icon)); ie = true; } catch {} ok(ie, `${b.id}: its home-screen icon is the Resole icon, at a path that exists`); }
+  }
+  const games = cat.apps.filter((a) => a.kind === "game" && a.bundle);
+  ok(games.length > 0 && games.every((g) => !bundles.find((b) => b.id === g.id).makeover || bundles.find((b) => b.id === g.id).makeover.icon === false), "games keep their authors' design and icons");
+  ok(cat.apps.filter((a) => /^not /i.test(a.licence || "")).every((a) => !a.bundle && /not known to be free and open source/.test(a.notes)), "an entry without a published licence is online only and says it is not known to be open source");
 }
 
 // ---------- 13. Wording adapts to the device; no fixed references to one system ----------

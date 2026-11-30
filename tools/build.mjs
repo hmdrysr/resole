@@ -18,6 +18,7 @@
 import { readFile, writeFile, mkdir, readdir, stat, copyFile, rm, rename, cp } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import os from "node:os";
 import { fileURLToPath } from "node:url";
@@ -41,6 +42,18 @@ async function walk(dir, base = dir) {
 }
 function checkout(b) {
   if (b.local) return path.join(ROOT, b.local); // Resole's own apps live in this repository
+  // Apps published as a release archive (such as PDF.js) are pinned by the archive's SHA-256, not a commit.
+  if (b.archive) {
+    const dir = srcOverride[b.id] || path.join(os.tmpdir(), "appshelf-src-" + b.id + "-" + b.sha256.slice(0, 7));
+    if (!srcOverride[b.id]) {
+      const zip = dir + ".zip";
+      execFileSync("rm", ["-rf", dir, zip]); execFileSync("curl", ["-sSfL", "-o", zip, b.archive]);
+      const got = createHash("sha256").update(readFileSync(zip)).digest("hex");
+      if (got !== b.sha256) throw new Error(`${b.id}: archive checksum ${got} does not match the pinned ${b.sha256}`);
+      execFileSync("unzip", ["-q", zip, "-d", dir]);
+    }
+    return dir;
+  }
   if (srcOverride[b.id]) {
     const head = execFileSync("git", ["-C", srcOverride[b.id], "rev-parse", "HEAD"]).toString().trim();
     if (head !== b.ref) throw new Error(`${b.id}: local checkout is at ${head}, expected pinned commit ${b.ref}`);
@@ -60,7 +73,7 @@ const BSD_BODY = await readFile(path.join(ROOT, "licences/BSD-3-Clause-body.txt"
 // Per-app notice: every component, its copyright line and licence. MIT and BSD texts are
 // written out in full with the copyright line; longer licences are included as files.
 async function componentNotices(name, b) {
-  const parts = [`Third-party notices for ${name} as distributed by Resole`, b.local ? `Source: this repository, folder ${b.local}` : `Source: ${b.repo} at commit ${b.ref}`, ""];
+  const parts = [`Third-party notices for ${name} as distributed by Resole`, b.local ? `Source: this repository, folder ${b.local}` : b.archive ? `Source: ${b.archive} (SHA-256 ${b.sha256})` : `Source: ${b.repo} at commit ${b.ref}`, ""];
   for (const c of b.components || []) {
     parts.push("=".repeat(70), `${c.name}`, `Files: ${c.files}`, `Licence: ${c.licence}`, `${c.copyright}`);
     if (c.note) parts.push(c.note);
@@ -76,31 +89,36 @@ async function componentNotices(name, b) {
 // tools/app-icons.mjs), a manifest that uses it, and a skin (skins/base.css plus skins/<id>.css) linked from the start page.
 // It only adds files and edits the start page's head; every change is listed in the app's RESOLE-NOTICE.txt.
 async function applyMakeover(b, entry, out) {
-  const m = b.makeover, done = [];
-  for (const n of [180, 192, 512]) await copyFile(path.join(ROOT, "icons-src", b.id, `icon-${n}.png`), path.join(out, `resole-icon-${n}.png`));
-  await writeFile(path.join(out, "resole-skin.css"), (await readFile(path.join(ROOT, "skins/base.css"), "utf8")) + "\n" + (await readFile(path.join(ROOT, "skins", b.id + ".css"), "utf8")));
+  // Games keep their authors' design and icons (makeover.icon false, no skin); only privacy fixes are made.
+  const m = b.makeover, done = [], withIcon = m.icon !== false;
+  if (withIcon) for (const n of [180, 192, 512]) await copyFile(path.join(ROOT, "icons-src", b.id, `icon-${n}.png`), path.join(out, `resole-icon-${n}.png`));
+  await writeFile(path.join(out, "resole-skin.css"), (await readFile(path.join(ROOT, "skins/base.css"), "utf8")) + "\n" + (await readFile(path.join(ROOT, "skins", (m.skin || b.id) + ".css"), "utf8")));
   const file = path.join(out, b.entry);
   let html = await readFile(file, "utf8");
   const at = html.lastIndexOf("</head>"); if (at < 0) throw new Error(`${b.id}: no </head> in ${b.entry}`);
   let head = html.slice(0, at); const rest = html.slice(at);
   const sAt = head.search(/<script/i); let pre = sAt < 0 ? head : head.slice(0, sAt); const post = sAt < 0 ? "" : head.slice(sAt);
   const manLink = /<link[^>]*rel=["']?manifest["']?[^>]*>/i.exec(pre), manHref = manLink && /href=["']?([^"' >]+)/i.exec(manLink[0]);
-  pre = pre.replace(/\s*<link[^>]*rel=["']?apple-touch-icon(-precomposed)?["']?[^>]*>/gi, "").replace(/\s*<link[^>]*rel=["']?manifest["']?[^>]*>/gi, "").replace(/\s*<meta[^>]*name=["']?apple-itunes-app["']?[^>]*>/gi, "");
+  if (withIcon) pre = pre.replace(/\s*<link[^>]*rel=["']?apple-touch-icon(-precomposed)?["']?[^>]*>/gi, "").replace(/\s*<link[^>]*rel=["']?manifest["']?[^>]*>/gi, "");
+  pre = pre.replace(/\s*<meta[^>]*name=["']?apple-itunes-app["']?[^>]*>/gi, "");
   if (m.cspStyleSelf) {
     const n = (pre.match(/style-src /g) || []).length; if (n !== 1) throw new Error(`${b.id}: expected one style-src in the start page, found ${n}`);
     pre = pre.replace(/style-src ([^;]*);/, (x, list) => `style-src ${list} 'self';`);
     done.push(`${b.entry}: the content security policy now also allows style sheets from the app's own folder, so the Resole skin can load`);
   }
-  html = pre + post + '<link rel="apple-touch-icon" href="resole-icon-180.png"><link rel="manifest" href="resole.webmanifest"><link rel="stylesheet" href="resole-skin.css">' + rest;
+  // The added files sit at the top of the app's folder; a start page in a subfolder (PDF.js: web/viewer.html) links up to them.
+  const up = "../".repeat(b.entry.split("/").length - 1);
+  html = pre + post + (withIcon ? `<link rel="apple-touch-icon" href="${up}resole-icon-180.png"><link rel="manifest" href="${up}resole.webmanifest">` : "") + `<link rel="stylesheet" href="${up}resole-skin.css">` + rest;
   await writeFile(file, html);
+  if (!withIcon) { done.push(`${b.entry}: a small Resole style sheet (resole-skin.css) linked, which hides the buttons that post to other sites; the game's own design and icon are kept, and apple-itunes-app banners removed`); return done; }
   let man = {};
-  if (manHref) { try { man = JSON.parse(await readFile(path.join(out, manHref[1]), "utf8")); } catch { man = {}; } }
+  if (manHref) { try { man = JSON.parse(await readFile(path.join(out, path.dirname(b.entry), manHref[1]), "utf8")); } catch { man = {}; } }
   man.name = man.name || entry.name; man.short_name = man.short_name || entry.name;
-  man.start_url = man.start_url || "./" + (b.entry === "index.html" ? "" : b.entry); man.display = man.display || "standalone";
+  man.start_url = man.start_url || "./" + (b.entry === "index.html" ? "" : b.entry); // relative to resole.webmanifest, at the top of the folder man.display = man.display || "standalone";
   man.background_color = man.theme_color = "#000000";
   man.icons = [192, 512].map((n) => ({ src: `resole-icon-${n}.png`, sizes: `${n}x${n}`, type: "image/png", purpose: "any maskable" }));
   await writeFile(path.join(out, "resole.webmanifest"), JSON.stringify(man, null, 1) + "\n");
-  done.unshift(`${b.entry}: home-screen icon replaced with a Resole icon (resole-icon-180.png, -192, -512; Framework7 symbol "${m.symbol}", MIT), web app manifest replaced with resole.webmanifest${manHref ? " (based on " + manHref[1] + ")" : ""}, and the Resole skin (resole-skin.css) linked; apple-itunes-app banners removed`);
+  done.unshift(`${b.entry}: redesigned in the manner of Resole by a linked style sheet (resole-skin.css), home-screen icon replaced with a Resole icon (resole-icon-180.png, -192, -512; Framework7 symbol "${m.symbol}", MIT), web app manifest replaced with resole.webmanifest${manHref ? " (based on " + manHref[1] + ")" : ""}; apple-itunes-app banners removed`);
   return done;
 }
 const bundles = JSON.parse(await readFile(path.join(ROOT, "tools/bundles.json"), "utf8"));
@@ -134,7 +152,7 @@ for (const b of bundles) {
   const notice = [
     `${entry.name}, as packaged by Resole`,
     ``,
-    ...(b.local ? [`Source: this repository, folder ${b.local}`] : [`Source: ${b.repo}`, `Commit: ${b.ref}`]),
+    ...(b.local ? [`Source: this repository, folder ${b.local}`] : b.archive ? [`Source: ${b.repo}`, `Release: ${b.ref}, from ${b.archive} (SHA-256 ${b.sha256})`] : [`Source: ${b.repo}`, `Commit: ${b.ref}`]),
     `Licence: ${entry.licence}${b.licenceFile ? ` (full text in ${b.licenceFile})` : " (see the source repository)"}`,
     ``,
     `Copyright and licence details for every part: THIRD-PARTY-NOTICES.txt and the LICENCES folder.`,
@@ -161,14 +179,14 @@ for (const b of bundles) {
   const version = b.local ? (b.versionName || "1.0") + "-" + sha256(list.map((f) => f.path + f.sha256).join("")).slice(0, 7) : b.ref.slice(0, 7) + (changed ? "-r" + sha256(list.map((f) => f.path + f.sha256).join("")).slice(0, 5) : "");
   await writeFile(path.join(out, "bundle.json"), JSON.stringify({ id: b.id, version, repo: b.repo, ref: b.ref, entry: b.entry, size: total, files: list }, null, 1) + "\n");
 
-  const iconFile = b.makeover ? "resole-icon-180.png" : b.icon;
+  const iconFile = b.makeover && b.makeover.icon !== false ? "resole-icon-180.png" : b.icon;
   if (iconFile) { await mkdir(path.join(work, "media", b.id), { recursive: true }); await copyFile(path.join(out, iconFile), path.join(work, "media", b.id, "icon.png")); }
 
   const r = await checkApp(path.join(out, b.entry));
   entry.check = { date: r.checked, via: "bundled files that Resole downloads", verdict: r.verdict, profiles: r.profiles, edition: r.edition, lookbehind: r.lookbehind, apis: r.apis, summary: r.summary, offline: "downloaded by Resole", manifest: r.manifest, appleIcon: r.appleIcon, warnings: r.warnings };
-  entry.bundle = { path: "apps/" + b.id + "/", entry: b.entry, version, size: total, files: list.length, modified: b.patches.map((p) => p.why).concat(makeover.length ? ["Resole skin and icon added"] : []) };
+  entry.bundle = { path: "apps/" + b.id + "/", entry: b.entry, version, size: total, files: list.length, modified: b.patches.map((p) => p.why).concat(!makeover.length ? [] : b.makeover.icon === false ? ["buttons that post to other sites hidden"] : ["redesigned in the manner of Resole, with a new icon"]) };
   entry.icon = iconFile ? "media/" + b.id + "/icon.png" : "";
-  if (b.makeover) entry.symbol = b.makeover.symbol;
+  if (b.makeover && b.makeover.symbol) entry.symbol = b.makeover.symbol;
   console.log(b.id.padEnd(12), version.padEnd(12), String(Math.round(total / 1024)).padStart(6) + " KB", JSON.stringify(r.profiles));
 }
 
@@ -189,8 +207,8 @@ if (!noShots) {
   const { chromium } = await import("playwright");
   const server = http.createServer(async (req, res) => {
     // Same content types GitHub Pages sends, so images such as SVG render as they will for users.
-    const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".json": "application/json", ".woff": "font/woff", ".otf": "font/otf", ".ttf": "font/ttf" };
-    try { const p = decodeURIComponent(req.url.split("?")[0]); const f = path.join(work, p.endsWith("/") ? p + "index.html" : p); res.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream" }); res.end(await readFile(f)); }
+    const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".gif": "image/gif", ".json": "application/json", ".woff": "font/woff", ".otf": "font/otf", ".ttf": "font/ttf", ".properties": "text/plain", ".bcmap": "application/octet-stream" };
+    try { const p = decodeURIComponent(req.url.split("?")[0]); const f = path.join(work, p.endsWith("/") ? p + "index.html" : p); const body = await readFile(f); res.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream" }); res.end(body); }
     catch { res.writeHead(404); res.end(); }
   }).listen(8799);
   const browser = await chromium.launch();
@@ -220,12 +238,12 @@ cat.updated = new Date().toLocaleDateString("en-CA");
 
 // Repository-wide notice, generated from the same data so it cannot drift from the bundles.
 const md = ["# Third-party notices", "", "Resole's own code is under the MIT licence (see LICENSE). The apps in `apps/` are the work of their authors and keep their own licences, listed below. Each app folder also holds `RESOLE-NOTICE.txt` (source, commit, every change made), `THIRD-PARTY-NOTICES.txt` and a `LICENCES` folder with the full licence texts.", "",
-  "Screenshots in `media/` were taken by Resole's build script from these apps and are distributed under each app's licence. Icons in `media/` are the apps' own icons, taken from their source repositories.", "",
+  "Screenshots in `media/` were taken by Resole's build script from these apps and are distributed under each app's licence. Icons in `media/` are Resole's own drawings for Vault and for each redesigned app, and the games' own icons, taken from their source repositories.", "",
   "## Resole's interface", "", "| Component | Licence | Copyright |", "|---|---|---|",
   "| Framework7 Icons 5.0.5 (`vendor/framework7-icons`, converted into `ui/icons.js` by `tools/icons.mjs`) | MIT | Copyright (c) 2016 Vladimir Kharlampidi (https://github.com/framework7io/framework7-icons) |", ""];
 for (const b of bundles) {
   const e = cat.apps.find((a) => a.id === b.id);
-  md.push(`## ${e.name}`, "", b.local ? `- Source: this repository (\`${b.local}\`)` : `- Source: ${b.repo} (commit \`${b.ref}\`)`, `- Modified by Resole: ${b.patches.length ? "yes, " + BUILD_DATE + ": " + b.patches.map((p) => p.why).join("; ") : "no"}`, "", "| Component | Licence | Copyright |", "|---|---|---|");
+  md.push(`## ${e.name}`, "", b.local ? `- Source: this repository (\`${b.local}\`)` : b.archive ? `- Source: ${b.repo} (release ${b.ref}, archive SHA-256 \`${b.sha256}\`)` : `- Source: ${b.repo} (commit \`${b.ref}\`)`, `- Modified by Resole: ${b.patches.length ? "yes, " + BUILD_DATE + ": " + b.patches.map((p) => p.why).join("; ") : "no"}`, "", "| Component | Licence | Copyright |", "|---|---|---|");
   for (const c of b.components || []) md.push(`| ${c.name} | ${c.licence} | ${c.copyright.replace(/\|/g, "/")} |`);
   md.push("");
 }

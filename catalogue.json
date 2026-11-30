@@ -20,6 +20,12 @@
       "blurb": "KeeWeb opens KeePass files and can hold two-factor codes as well."
     },
     {
+      "app": "pdfjs",
+      "eyebrow": "Reading",
+      "title": "Every PDF, even offline",
+      "blurb": "PDF.js, Mozilla’s reader, opens documents on the device with search, zoom and thumbnails, redesigned to match Resole."
+    },
+    {
       "app": "2048",
       "eyebrow": "Offline games",
       "title": "Games for the bus, no signal needed",
@@ -89,7 +95,7 @@
       "category": "Security",
       "kind": "app",
       "summary": "Opens and edits KeePass (.kdbx) password files, and can show two-factor codes stored in them.",
-      "notes": "This copy was built by the KeeWeb project in July 2021 and has not been updated since. Resole gave it a new icon and its own colours and type, and changed nothing else. It uses one feature that some older browsers lack, and the store says so on devices where that applies. Browsers that cannot save files, such as Safari before version 13, cannot save a changed password file. By Resole’s reading of its code, KeeWeb may check app.keeweb.info for updates, and connects to Dropbox, Google, Microsoft or the Have I Been Pwned service only if you turn those features on.",
+      "notes": "This copy was built by the KeeWeb project in July 2021 and has not been updated since. Resole redesigned it as a clean, quiet password manager with large touch targets and grouped detail cards, following the device's light or dark setting, and gave it a new icon; its features are unchanged. It uses one feature that some older browsers lack, and the store says so on devices where that applies. Browsers that cannot save files, such as Safari before version 13, cannot save a changed password file. By Resole’s reading of its code, KeeWeb may check app.keeweb.info for updates, and connects to Dropbox, Google, Microsoft or the Have I Been Pwned service only if you turn those features on.",
       "needsInternet": false,
       "ads": false,
       "check": {
@@ -118,11 +124,11 @@
       "bundle": {
         "path": "apps/keeweb/",
         "entry": "index.html",
-        "version": "ddd73ad-r9453b",
-        "size": 1828453,
+        "version": "ddd73ad-r7b173",
+        "size": 1836598,
         "files": 24,
         "modified": [
-          "Resole skin and icon added"
+          "redesigned in the manner of Resole, with a new icon"
         ]
       },
       "icon": "media/keeweb/icon.png",
@@ -130,6 +136,57 @@
         "media/keeweb/shot-1.jpg"
       ],
       "symbol": "lock_fill"
+    },
+    {
+      "id": "pdfjs",
+      "name": "PDF.js",
+      "subtitle": "PDF reader",
+      "provider": "Mozilla",
+      "url": "https://mozilla.github.io/pdf.js/web/viewer.html",
+      "source": "https://github.com/mozilla/pdf.js",
+      "licence": "Apache-2.0",
+      "category": "Reading",
+      "kind": "app",
+      "summary": "Opens and reads PDF documents on the device, with search, page thumbnails, zoom and printing.",
+      "notes": "PDF.js is Mozilla’s PDF reader, the one built into Firefox. This is its legacy build, made for older browsers. Resole redesigned the viewer’s colours and controls in Resole’s manner, following the device’s light or dark setting, and gave it a new icon. Open a document with the folder button; nothing is uploaded.",
+      "check": {
+        "date": "2026-11-30",
+        "via": "bundled files that Resole downloads",
+        "verdict": "probably-fits",
+        "profiles": {
+          "ios12": "probably-fits",
+          "android5": "fits",
+          "current": "fits"
+        },
+        "edition": 2015,
+        "lookbehind": false,
+        "apis": [
+          "Promise.allSettled"
+        ],
+        "summary": "Syntax fits Safari 12; see warnings.",
+        "offline": "downloaded by Resole",
+        "manifest": true,
+        "appleIcon": true,
+        "warnings": [
+          "Promise.allSettled is used; Safari 12 lacks it. It may be tested for before use."
+        ]
+      },
+      "bundle": {
+        "path": "apps/pdfjs/",
+        "entry": "web/viewer.html",
+        "version": "v2.10.3-r682c7",
+        "size": 6554493,
+        "files": 262,
+        "modified": [
+          "opens with no document instead of the sample paper, which is not included",
+          "redesigned in the manner of Resole, with a new icon"
+        ]
+      },
+      "icon": "media/pdfjs/icon.png",
+      "symbol": "doc_text_fill",
+      "screenshots": [
+        "media/pdfjs/shot-1.jpg"
+      ]
     },
     {
       "id": "tiddlywiki",
@@ -142,7 +199,7 @@
       "category": "Notes",
       "kind": "app",
       "summary": "Keeps a personal notebook of linked notes in a single web page.",
-      "notes": "Saving is the weak point: TiddlyWiki keeps changes by saving a new copy of the page, which browsers that cannot save files, such as Safari before version 13, do not allow. Changes may then be lost when the page closes, so try it with something unimportant first. Resole gave it a new icon and its own colours and type.",
+      "notes": "Saving is the weak point: TiddlyWiki keeps changes by saving a new copy of the page, which browsers that cannot save files, such as Safari before version 13, do not allow. Changes may then be lost when the page closes, so try it with something unimportant first. Resole redesigned it with notes as rounded cards, clearer type and rounded fields, and gave it a new icon; its features are unchanged.",
       "needsInternet": false,
       "ads": false,
       "check": {
@@ -167,11 +224,11 @@
       "bundle": {
         "path": "apps/tiddlywiki/",
         "entry": "empty.html",
-        "version": "9b07095-rf088d",
-        "size": 2577736,
+        "version": "9b07095-rdb6cc",
+        "size": 2580951,
         "files": 9,
         "modified": [
-          "Resole skin and icon added"
+          "redesigned in the manner of Resole, with a new icon"
         ]
       },
       "icon": "media/tiddlywiki/icon.png",
@@ -181,39 +238,70 @@
       "symbol": "book_fill"
     },
     {
-      "id": "pairdrop",
-      "name": "PairDrop",
-      "subtitle": "File sharing with nearby devices",
-      "provider": "schlagmichdoch",
-      "url": "https://pairdrop.net/",
-      "source": "https://github.com/schlagmichdoch/PairDrop",
-      "licence": "GPL-3.0",
-      "category": "Sharing",
+      "id": "minipaint",
+      "name": "miniPaint",
+      "subtitle": "Image editor",
+      "provider": "ViliusL",
+      "url": "https://viliusle.github.io/miniPaint/",
+      "source": "https://github.com/viliusle/miniPaint",
+      "licence": "MIT",
+      "category": "Tools",
       "kind": "app",
-      "summary": "Sends files and text between phones, tablets and computers on the same network, through the browser.",
-      "notes": "PairDrop cannot be downloaded: it needs the internet and the pairdrop.net server to connect devices. Files travel directly between devices where the network allows.",
-      "needsInternet": true,
-      "ads": false,
+      "summary": "Edits photos and pictures with layers, drawing tools, filters, cropping and resizing, entirely on the device.",
+      "notes": "Resole redesigned miniPaint’s panels, menus and controls in Resole’s manner, following the device’s light or dark setting, and gave it a new icon; every tool is kept. Its image search, which looks up pictures on Pixabay, contacts that site only if you use it.",
       "check": {
         "date": "2026-11-30",
-        "via": "mirror of deployed files from the source repository",
-        "verdict": "fits",
+        "via": "bundled files that Resole downloads",
+        "verdict": "probably-fits",
         "profiles": {
-          "ios12": "fits",
+          "ios12": "probably-fits",
           "android5": "fits",
           "current": "fits"
         },
-        "edition": 2017,
+        "edition": 2015,
         "lookbehind": false,
-        "apis": [],
-        "summary": "All scripts fit Safari 12 syntax (newest: ES2017).",
-        "offline": "service worker",
+        "apis": [
+          "String.prototype.replaceAll",
+          "navigator.clipboard"
+        ],
+        "summary": "Syntax fits Safari 12; see warnings.",
+        "offline": "downloaded by Resole",
         "manifest": true,
         "appleIcon": true,
-        "warnings": []
+        "warnings": [
+          "String.prototype.replaceAll is used; Safari 12 lacks it. It may be tested for before use.",
+          "navigator.clipboard is used; Safari 12 lacks it. It may be tested for before use."
+        ]
       },
-      "reports": [],
-      "icon": "media/pairdrop/icon.png",
+      "bundle": {
+        "path": "apps/minipaint/",
+        "entry": "index.html",
+        "version": "c9192c1-r9b030",
+        "size": 1555361,
+        "files": 54,
+        "modified": [
+          "redesigned in the manner of Resole, with a new icon"
+        ]
+      },
+      "icon": "media/minipaint/icon.png",
+      "symbol": "paintbrush_fill",
+      "screenshots": [
+        "media/minipaint/shot-1.jpg"
+      ]
+    },
+    {
+      "id": "localsend",
+      "name": "LocalSend",
+      "subtitle": "File sharing with nearby devices",
+      "provider": "Tien Do Nam and the LocalSend contributors",
+      "url": "https://web.localsend.org/",
+      "source": "https://github.com/localsend/localsend",
+      "licence": "Apache-2.0",
+      "category": "Sharing",
+      "kind": "app",
+      "summary": "Sends files and messages between this browser and nearby devices running LocalSend, on phones, tablets and computers.",
+      "notes": "This is LocalSend’s web version, which needs an internet connection and cannot be downloaded. The LocalSend app itself, free and open source for Android, iPhone, iPad, Windows, macOS and Linux, including many older devices, works on a local network with no internet at all; install it from the official site or an app store, and this web version can send to it.",
+      "icon": "media/localsend/icon.png",
       "symbol": "paperplane_fill"
     },
     {
@@ -227,7 +315,7 @@
       "category": "Games",
       "kind": "game",
       "summary": "Joins matching numbered tiles as you swipe, until one reaches 2048.",
-      "notes": "This is the original open-source version from the project’s repository, without the advertising and analytics on the hosted site. Resole gave it a new icon and its own colours and type; the tiles keep their own colours.",
+      "notes": "This is the original open-source version from the project’s repository, without the advertising and analytics on the hosted site. As a game, it keeps its author’s design and icon.",
       "needsInternet": false,
       "ads": false,
       "check": {
@@ -244,7 +332,7 @@
         "apis": [],
         "summary": "All scripts fit Safari 12 syntax (newest: ES5).",
         "offline": "downloaded by Resole",
-        "manifest": true,
+        "manifest": false,
         "appleIcon": true,
         "warnings": []
       },
@@ -252,12 +340,10 @@
       "bundle": {
         "path": "apps/2048/",
         "entry": "index.html",
-        "version": "478b6ec-r41d44",
-        "size": 635641,
-        "files": 37,
-        "modified": [
-          "Resole skin and icon added"
-        ]
+        "version": "478b6ec",
+        "size": 611286,
+        "files": 32,
+        "modified": []
       },
       "icon": "media/2048/icon.png",
       "screenshots": [
@@ -276,7 +362,7 @@
       "category": "Games",
       "kind": "game",
       "summary": "Stacks falling blocks of the same colour on a hexagon you rotate, before they reach the edge.",
-      "notes": "Resole removed the advertising, two copies of Google Analytics, a line that sent every score to a remote server, a script and a font loaded from other sites, the app-store badges and the buttons for sharing on Facebook and Twitter, and gave it a new icon. Every change is listed in RESOLE-NOTICE.txt inside the app.",
+      "notes": "Resole removed the advertising, two copies of Google Analytics, a line that sent every score to a remote server, a script and a font loaded from other sites, the app-store badges and the buttons for sharing on Facebook and Twitter. As a game, it otherwise keeps its authors’ design and icon. Every change is listed in RESOLE-NOTICE.txt inside the app.",
       "needsInternet": false,
       "ads": false,
       "check": {
@@ -301,9 +387,9 @@
       "bundle": {
         "path": "apps/hextris/",
         "entry": "index.html",
-        "version": "3f4847d-rb96f1",
-        "size": 1393625,
-        "files": 73,
+        "version": "3f4847d-rb2078",
+        "size": 1373254,
+        "files": 69,
         "modified": [
           "removed the advertising script",
           "removed Google Analytics",
@@ -312,7 +398,7 @@
           "removed loading of a font from Google's servers (the same font is included locally)",
           "removed a second copy of Google Analytics",
           "removed the Google Play and Apple App Store badges (third-party trademark artwork)",
-          "Resole skin and icon added"
+          "buttons that post to other sites hidden"
         ]
       },
       "icon": "media/hextris/icon.png",
@@ -320,6 +406,22 @@
         "media/hextris/shot-1.jpg"
       ],
       "symbol": "hexagon_fill"
+    },
+    {
+      "id": "chokka",
+      "name": "Chokka",
+      "subtitle": "Board, card and party games",
+      "provider": "Not stated",
+      "url": "https://chokka.app/",
+      "source": "",
+      "licence": "Not published",
+      "category": "Games",
+      "kind": "game",
+      "listedBy": "publisher",
+      "summary": "Board, card and party games, such as Ludo and chess, played with friends in the browser: host a table, send the link and play on your phones.",
+      "notes": "Listed at the request of this store’s publisher. Chokka publishes no licence or source code, so unlike every other app here it is not known to be free and open source, and Resole cannot check what it does. It is free, needs no account, runs only online, and cannot be downloaded.",
+      "icon": "media/chokka/icon.png",
+      "symbol": "person_2_fill"
     }
   ]
 }

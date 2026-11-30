@@ -1,15 +1,42 @@
-/* Resole skin: common part. Added by Resole to apps it packages, so that each one shares Resole's type,
-   colours and touch behaviour. It only restyles; it removes no feature. Colours follow Resole UI (ui/resole.css). */
+/* Resole skin: common part. Gives each redesigned app Resole's type and touch behaviour. */
 html, body, button, input, select, textarea { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important; }
 html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 
-/* TiddlyWiki: its default palette is kept for text and links (TiddlyWiki recolours those itself);
-   the page, panels, tiddlers, fields and buttons take Resole's light look. */
-html body.tc-body { background: #f2f2f7 !important; color: #000000; font-size: 17px; line-height: 1.4; }
-html body.tc-body .tc-story-river { background: transparent !important; }
-html body.tc-body .tc-tiddler-frame { margin-bottom: 16px; border: 0 !important; border-radius: 12px; background: #ffffff !important; box-shadow: none !important; }
-html body.tc-body .tc-title { font-weight: 700; letter-spacing: .01em; }
-html body.tc-body .tc-sidebar-scrollable { background: transparent; }
-html body.tc-body button.tc-btn-big-green, html body.tc-body .tc-btn-big-green { min-height: 44px; border-radius: 12px !important; background: #0066cc !important; color: #ffffff !important; }
-html body.tc-body input[type=text], html body.tc-body input[type=search], html body.tc-body textarea, html body.tc-body select { border: 1px solid #c6c6c8 !important; border-radius: 10px !important; padding: 8px 10px; background: #ffffff; }
-html body.tc-body .tc-tab-buttons button { border-radius: 8px 8px 0 0; }
+/* TiddlyWiki, redesigned in the manner of Resole: notes as rounded cards on a quiet grey page, a clear
+   large title, rounded fields and buttons, a segmented control for the sidebar tabs, and one accent colour.
+   Its features, and the way it saves, are unchanged. The light design is used throughout, because
+   TiddlyWiki's own palette sets the text colours. */
+html body.tc-body { background: #f2f2f7 !important; color: #1c1c1e; font-size: 17px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+html body.tc-body a.tc-tiddlylink, html body.tc-body a { color: #0066cc; text-decoration: none; }
+html body.tc-body a.tc-tiddlylink-missing { font-style: normal; opacity: .8; }
+html body.tc-body .tc-story-river { background: transparent !important; padding-top: 12px !important; }
+html body.tc-body .tc-tiddler-frame { margin-bottom: 16px; padding: 20px !important; border: 0 !important; border-radius: 16px; background: #ffffff !important; box-shadow: 0 1px 3px rgba(0, 0, 0, .06) !important; }
+html body.tc-body .tc-titlebar h2, html body.tc-body .tc-title { font-size: 26px !important; font-weight: 700; line-height: 1.2; letter-spacing: .01em; color: #000000 !important; overflow-wrap: normal; word-break: normal; hyphens: auto; }
+html body.tc-body .tc-tiddler-controls button svg, html body.tc-body .tc-tiddler-controls svg { fill: #0066cc !important; width: 22px; height: 22px; }
+html body.tc-body .tc-tiddler-controls button { min-width: 40px; min-height: 40px; }
+html body.tc-body .tc-subtitle { font-size: 13px; color: #6e6e73 !important; }
+html body.tc-body .tc-tiddler-body { font-size: 17px; }
+html body.tc-body .tc-tiddler-body h1, html body.tc-body .tc-tiddler-body h2, html body.tc-body .tc-tiddler-body h3 { font-weight: 700; color: #000000; border: 0; }
+html body.tc-body table, html body.tc-body table td, html body.tc-body table th { border: 0 !important; }
+html body.tc-body input:not([type]), html body.tc-body input[type=text], html body.tc-body input[type=search], html body.tc-body textarea, html body.tc-body select {
+  min-height: 40px; padding: 8px 12px !important; border: 0 !important; border-radius: 10px !important; background: rgba(118, 118, 128, .12) !important; color: #000000 !important; font-size: 16px !important; box-shadow: none !important; }
+html body.tc-body button:not(.tc-btn-invisible) { min-height: 36px; padding: 0 14px; border: 0 !important; border-radius: 10px !important; background: rgba(0, 102, 204, .12) !important; color: #0066cc !important; font-weight: 600; }
+html body.tc-body button.tc-btn-big-green, html body.tc-body .tc-btn-big-green { min-height: 44px; background: #0066cc !important; color: #ffffff !important; }
+html body.tc-body .tc-btn-invisible svg { fill: #0066cc; }
+/* Sidebar: title, buttons, search and tabs */
+html body.tc-body .tc-sidebar-scrollable { background: transparent; padding-top: 12px; }
+html body.tc-body .tc-site-title { font-size: 28px !important; font-weight: 700; color: #000000 !important; }
+html body.tc-body .tc-page-controls svg { fill: #0066cc !important; width: 24px; height: 24px; }
+html body.tc-body .tc-tab-buttons { display: inline-flex; padding: 2px; border-radius: 10px; background: rgba(118, 118, 128, .12); }
+html body.tc-body .tc-tab-buttons button, html body.tc-body .tc-tab-buttons button:not(.tc-btn-invisible) { min-height: 32px; margin: 0; padding: 0 12px; border-radius: 8px !important; background: transparent !important; color: #000000 !important; font-weight: 500; }
+html body.tc-body .tc-tab-buttons button.tc-tab-selected { background: #ffffff !important; box-shadow: 0 1px 3px rgba(0, 0, 0, .12) !important; font-weight: 600; }
+html body.tc-body .tc-tab-divider { display: none; }
+html body.tc-body .tc-tab-content { margin-top: 10px; }
+html body.tc-body .tc-sidebar-lists .tc-menu-list-item, html body.tc-body .tc-sidebar-tab-open-item { padding: 6px 0; }
+/* Narrow screens: form tables stack, nothing overflows */
+@media (max-width: 640px) {
+  html body.tc-body .tc-tiddler-frame { padding: 16px !important; margin-left: 0 !important; margin-right: 0 !important; }
+  html body.tc-body .tc-tiddler-body table, html body.tc-body .tc-tiddler-body tbody, html body.tc-body .tc-tiddler-body tr, html body.tc-body .tc-tiddler-body td { display: block; width: 100% !important; }
+  html body.tc-body .tc-tiddler-body td { padding: 4px 0 !important; }
+  html body.tc-body .tc-tiddler-body input, html body.tc-body .tc-tiddler-body textarea { width: 100% !important; box-sizing: border-box; }
+}

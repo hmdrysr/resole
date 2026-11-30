@@ -196,11 +196,10 @@ Copyright The Exo 2 Project Authors (Natanael Gama)
 The full licence text is in the LICENCES folder.
 
 ======================================================================
-Resole skin and icon
-Files: resole-skin.css, resole-icon-180.png, resole-icon-192.png, resole-icon-512.png, resole.webmanifest
+Resole privacy style sheet
+Files: resole-skin.css (hides the buttons that post to Facebook and Twitter)
 Licence: MIT
 Copyright (c) 2026 Hamid Yasir & Co.
-The icon's symbol is from Framework7 Icons 5.0.5, MIT, Copyright (c) 2016 Vladimir Kharlampidi.
 
 Copyright (c) 2026 Hamid Yasir & Co.
 
