@@ -4,6 +4,8 @@
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { writeFileSync, unlinkSync } from "node:fs";
+import os from "node:os";
 import { fileURLToPath } from "node:url";
 import * as acorn from "acorn";
 import { chromium, firefox, webkit } from "playwright";
@@ -18,7 +20,7 @@ const html = await readFile(path.join(ROOT, "index.html"), "utf8");
 const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n");
 const vaultHtml = await readFile(path.join(ROOT, "apps-src/vault/index.html"), "utf8");
 const vaultInline = [...vaultHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n");
-for (const [name, code] of [["index.html script", inline], ["sw.js", await readFile(path.join(ROOT, "sw.js"), "utf8")], ["Vault script", vaultInline], ["jsQR", await readFile(path.join(ROOT, "apps-src/vault/jsqr.js"), "utf8")]]) {
+for (const [name, code] of [["index.html script", inline], ["sw.js", await readFile(path.join(ROOT, "sw.js"), "utf8")], ["Vault script", vaultInline], ["jsQR", await readFile(path.join(ROOT, "apps-src/vault/jsqr.js"), "utf8")], ...await Promise.all(["notes", "passwords"].map(async (id) => [id + " script", [...(await readFile(path.join(ROOT, "apps-src/" + id + "/index.html"), "utf8")).matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join("\n")]))]) {
   let parsed = true; try { acorn.parse(code, { ecmaVersion: 5 }); } catch (e) { parsed = false; console.log(name, e.message); }
   ok(parsed, name + " parses as ES5");
 }
@@ -154,7 +156,7 @@ for (const width of [320, 360, 390, 768, 1280]) {
   ok((await page.locator(".app-row").count()) === cat.apps.length - games, "Apps tab lists the rest");
   ok((await page.textContent("#view")).includes("Needs a connection") && (await page.textContent("#view")).includes("Online only"), "online-only app marked as such");
   await page.click("[data-tab=search]"); await page.fill("#q", "password"); await page.waitForSelector(".app-row");
-  ok((await page.textContent("#results")).includes("KeeWeb"), "search finds by description");
+  ok((await page.textContent("#results")).includes("Passwords"), "search finds by description");
   await page.fill("#q", ""); await page.click("[data-cat=Games]"); ok((await page.locator("#results .app-row").count()) === games, "Discover category search");
 
   async function fillAdd(name, url) { await go(page, "#/add"); await page.waitForSelector("#f-name"); await page.fill("#f-name", name); await page.fill("#f-url", url); await page.fill("#f-summary", "Test entry"); }
@@ -162,7 +164,7 @@ for (const width of [320, 360, 390, 768, 1280]) {
   ok(await page.isVisible(".msg-bad"), "http address rejected");
   await go(page, "#/today"); await fillAdd("Copy of 2048", gauthUrl + "index.html"); await page.click("button[type=submit]");
   ok((await page.textContent(".msg-bad")).includes("already listed"), "duplicate address blocked even with index.html added");
-  await go(page, "#/today"); await fillAdd("KeeWebb", "https://keewebb.example.org/"); await page.click("button[type=submit]");
+  await go(page, "#/today"); await fillAdd("Passwordz", "https://passwordz.example.org/"); await page.click("button[type=submit]");
   ok((await page.textContent("#f-dupe")).includes("similar name"), "similar name warned");
   ok((await stored(page)) === null, "nothing saved before the similar-name confirmation");
   await page.click("button[type=submit]"); await page.waitForSelector(".hero");
@@ -175,7 +177,7 @@ for (const width of [320, 360, 390, 768, 1280]) {
   ok(edit && edit.before.summary === "Test entry" && edit.after.summary === "Changed summary" && edit.reason === "typo", "edit logged with before, after and reason (no repeated similar-name question)");
   await go(page, "#/delete/" + id); await page.waitForSelector("#go"); await page.fill("#reason", "testing"); await page.click("#go"); await page.click("#sheet .sheet-btn.destructive"); await page.waitForTimeout(150);
   d = await stored(page); ok(d.apps[0].deleted === true && d.apps.length === 1, "remove keeps the record");
-  await go(page, "#/apps"); ok(!(await page.textContent("#view")).includes("KeeWebb"), "removed app hidden");
+  await go(page, "#/apps"); ok(!(await page.textContent("#view")).includes("Passwordz"), "removed app hidden");
   await go(page, "#/removed"); await page.click("[data-restore]"); await page.waitForTimeout(100);
   d = await stored(page); ok(d.apps[0].deleted === false && d.log.some((l) => l.action === "restore"), "restore works and is logged");
 
@@ -295,10 +297,10 @@ for (const width of [320, 360, 390, 768, 1280]) {
   ok(true, "repair restores the download");
 
   // Interrupted download: journal and temporary cache are cleaned up on start.
-  await page.evaluate(() => caches.open("appshelf-app-tmp-keeweb").then(() => localStorage.setItem("appshelf.journal", JSON.stringify({ id: "keeweb", version: "x" }))));
+  await page.evaluate(() => caches.open("appshelf-app-tmp-passwords").then(() => localStorage.setItem("appshelf.journal", JSON.stringify({ id: "passwords", version: "x" }))));
   await page.goto(BASE + "#/today"); await page.reload(); await page.waitForSelector("#toast:not(.hidden)");
   ok((await page.textContent("#toast")).includes("interrupted"), "interrupted download reported");
-  ok(!(await page.evaluate(() => caches.keys())).includes("appshelf-app-tmp-keeweb") && !(await page.evaluate(() => localStorage.getItem("appshelf.journal"))), "interrupted download cleaned up");
+  ok(!(await page.evaluate(() => caches.keys())).includes("appshelf-app-tmp-passwords") && !(await page.evaluate(() => localStorage.getItem("appshelf.journal"))), "interrupted download cleaned up");
 
   // Delete keeps the app's own data.
   await page.evaluate(() => localStorage.setItem("gauth-test-key", "secret"));
@@ -345,18 +347,18 @@ for (const width of [320, 360, 390, 768, 1280]) {
   await page.goto(BASE); await page.waitForSelector(".card");
   const dev = await page.evaluate(() => window.AppShelf.device());
   ok(dev.edition >= 2020 && typeof dev.lookbehind === "boolean" && dev.name, "this browser's abilities are measured: " + dev.name + ", ES" + dev.edition);
-  const kk = await keyOf(page, cat.apps.find((a) => a.id === "keeweb").url);
-  // Pretend to be Safari 12: KeeWeb uses String.matchAll, which Safari 12 lacks.
-  await page.evaluate(() => { const d = window.AppShelf.device(); window.AppShelf.setDevice({ edition: 2019, lookbehind: false, apis: Object.assign({}, d.apis, { "String.prototype.matchAll": false }) }); });
+  const kk = await keyOf(page, cat.apps.find((a) => a.id === "passwords").url);
+  // Pretend to be Safari 12: Passwords uses navigator.clipboard, which Safari 12 lacks.
+  await page.evaluate(() => { const d = window.AppShelf.device(); window.AppShelf.setDevice({ edition: 2019, lookbehind: false, apis: Object.assign({}, d.apis, { "navigator.clipboard": false }) }); });
   await go(page, "#/app/" + encodeURIComponent(kk)); await page.waitForSelector(".strip");
-  ok((await page.textContent(".strip")).includes("Likely"), "older iPhone sees KeeWeb as probably fitting");
-  // Pretend to be a browser that only reads ES5: KeeWeb (ES2017) cannot start.
+  ok((await page.textContent(".strip")).includes("Likely"), "older iPhone sees Passwords as probably fitting");
+  // Pretend to be a browser that only reads ES5: Passwords (ES2015) cannot start.
   await page.evaluate(() => window.AppShelf.setDevice({ edition: 5 }));
   ok((await page.textContent(".strip")).includes("No") && (await page.textContent("#view")).includes("needs a newer browser"), "a too-old browser is warned before downloading");
   await go(page, "#/apps"); ok((await page.textContent("#view")).includes("Not for this device"), "lists mark apps that will not run here");
-  // A browser that reads ES2015: PDF.js runs, KeeWeb (ES2017) does not, so PDF.js moves ahead of it.
-  await page.evaluate(() => window.AppShelf.setDevice({ edition: 2015 })); await go(page, "#/today"); await go(page, "#/apps"); await page.waitForSelector(".app-row");
-  ok((await page.textContent("#view")).indexOf("PDF.js") < (await page.textContent("#view")).indexOf("KeeWeb"), "apps that run here are listed first");
+  // A browser that reads only ES5: Notes runs, Passwords (ES2015) does not, so Notes moves ahead of it.
+  await page.evaluate(() => window.AppShelf.setDevice({ edition: 5 })); await go(page, "#/today"); await go(page, "#/apps"); await page.waitForSelector(".app-row");
+  ok((await page.textContent("#view")).indexOf("Notes") < (await page.textContent("#view")).indexOf("Passwords"), "apps that run here are listed first");
   await page.evaluate((d) => window.AppShelf.setDevice(d), dev);
   // Install offer: browsers that support installing get a real Install button.
   await go(page, "#/today"); await page.waitForSelector(".card");
@@ -859,6 +861,79 @@ z.close()`);
   ok((await page.textContent("#app")).includes("restored from the second copy"), "notes cleared from localStorage come back from the second store");
   for (const w of [320, 390]) { await page.setViewportSize({ width: w, height: 640 }); for (const sel of [null, ".note-row"]) { if (sel) await page.click(sel); await page.waitForTimeout(300); const bad = await overflow(page); ok(bad.length === 0, `Notes layout at ${w}px ${sel ? "editor" : "list"}: ${bad.slice(0, 3).join("; ")}`); if (sel) await page.click("[data-act=back]"); } }
   ok(page.errors.length === 0 && p2.errors.length === 0, "no script errors in Notes: " + page.errors.concat(p2.errors).join("; "));
+  await ctx.close();
+}
+
+// ---------- 12c. Passwords: KeePass files created, opened, edited, locked and kept safe ----------
+{
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  const page = await newPage(ctx, 360);
+  await page.goto(BASE + "apps/passwords/"); await page.waitForSelector("[data-act=create]");
+  await page.click("[data-act=create]"); await page.fill("#c-pw", "short"); await page.fill("#c-pw2", "short"); await page.click("#c-go");
+  ok(await page.isVisible(".msg-bad"), "a main password shorter than 8 characters is refused");
+  await page.fill("#c-pw", "correct horse battery"); await page.fill("#c-pw2", "correct horse battery"); await page.click("#c-go");
+  await page.waitForSelector(".title-row", { timeout: 30000 });
+  const raw = await page.evaluate(() => localStorage.getItem("passwords.file.v1"));
+  ok(raw && atob(raw.slice(0, 12)).charCodeAt(0) === 0x03 && atob(raw.slice(0, 12)).charCodeAt(1) === 0xd9, "a new file is a KeePass file (its signature), stored encrypted");
+  ok(!/correct horse/.test(raw) && !/correct horse/.test(await page.evaluate(() => localStorage.getItem("passwords.meta.v1"))), "the main password is never stored");
+  await page.click("[data-act=new]"); await page.waitForSelector("#e-title");
+  ok((await page.inputValue("#e-pw")).length === 20, "a new entry starts with a generated 20-character password");
+  await page.fill("#e-title", "Example Mail"); await page.fill("#e-user", "sam@example.com"); await page.fill("#e-pw", "Mail-Pass-123"); await page.click("[data-act=save]");
+  await page.waitForSelector(".pw-head", { timeout: 30000 });
+  ok((await page.textContent(".pw-name")) === "Example Mail", "the entry is saved and shown");
+  const meta = await page.evaluate(() => localStorage.getItem("passwords.meta.v1"));
+  ok(/"add"/.test(meta) && !/Example Mail/.test(meta), "the change is logged without naming the entry");
+  await page.click("[data-act=edit]"); await page.fill("#e-pw", "Mail-Pass-456"); await page.click("[data-act=save]"); await page.waitForSelector(".pw-head", { timeout: 30000 });
+  ok((await page.textContent("#app")).includes("1 earlier version is kept"), "an edit keeps the earlier version in the file's history");
+  await page.click("[data-act=back]"); await page.click("[data-act=lock]"); await page.waitForSelector("#u-pw");
+  await page.fill("#u-pw", "wrong password"); await page.click("#u-go"); await page.waitForSelector(".msg-bad", { timeout: 30000 });
+  ok((await page.textContent(".msg-bad")).includes("not right"), "a wrong main password is refused");
+  await page.reload(); await page.waitForSelector("#u-pw"); await page.fill("#u-pw", "correct horse battery"); await page.click("#u-go"); await page.waitForSelector(".pw-row", { timeout: 30000 });
+  ok((await page.textContent(".pw-row")).includes("Example Mail"), "after a reload the file unlocks with the main password and keeps the entry");
+  await page.click(".pw-row"); await page.click("[data-act=edit]"); await page.click("[data-act=delete]"); await page.click("#sheet .sheet-btn.destructive"); await page.waitForSelector(".empty", { timeout: 30000 });
+  await page.click("[data-act=settings]"); await page.click("[data-act=bin]"); await page.click(".pw-row"); await page.click("[data-act=restore]"); await page.waitForTimeout(1500);
+  await page.click("[data-act=back]"); await page.click("[data-act=back]"); await page.click("[data-act=back]"); await page.waitForSelector(".pw-row", { timeout: 10000 });
+  ok(true, "an entry moved to the Recycle Bin can be restored");
+  // A file made by another KeePass program opens, and the file already here is set aside, not lost.
+  const before = await page.evaluate(() => localStorage.getItem("passwords.file.v1"));
+  await page.click("[data-act=settings]"); await page.click("[data-act=open]"); await page.waitForSelector("#o-file");
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.click("#o-file")]);
+  await chooser.setFiles(path.join(ROOT, "tests/fixtures/other-program.kdbx"));
+  await page.fill("#o-pw", "correct horse battery"); await page.click("#o-go"); await page.waitForSelector(".pw-row", { timeout: 30000 });
+  ok((await page.textContent(".pw-row")).includes("Example Bank"), "a KeePass file made by another program opens");
+  ok(await page.evaluate((b) => Object.keys(localStorage).some((k) => k.indexOf("passwords.replaced.") === 0 && localStorage.getItem(k) === b), before), "the file that was here before is kept, not deleted");
+  await page.click(".pw-row"); await page.click("[data-copy=Password]"); await page.waitForTimeout(300);
+  ok((await page.textContent("#toast")).includes("copied"), "tapping the password copies it");
+  // Clearing localStorage does not lose the file: it comes back from the second store.
+  await page.evaluate(() => { for (const k of Object.keys(localStorage)) if (k.indexOf("passwords.file") === 0 || k.indexOf("passwords.replaced.") === 0) localStorage.removeItem(k); }); await page.reload(); await page.waitForSelector("#u-pw");
+  ok((await page.textContent("#app")).includes("restored from the second copy"), "the encrypted file comes back from the second store");
+  // A file saved by Passwords opens in another KeePass program (pykeepass, if installed) with the edit intact.
+  {
+    const { execFileSync } = await import("node:child_process");
+    let have = true; try { execFileSync("python3", ["-c", "import pykeepass"], { stdio: "ignore" }); } catch (e) { have = false; }
+    if (!have) console.log("  note: pykeepass is not installed, so the cross-program check was skipped");
+    else {
+      await page.fill("#u-pw", "correct horse battery"); await page.click("#u-go"); await page.waitForSelector(".pw-row", { timeout: 30000 });
+      await page.click("[data-act=new]"); await page.waitForSelector("#e-title");
+      await page.fill("#e-title", "Cross Check"); await page.fill("#e-user", "sam.carter"); await page.fill("#e-pw", "Cross-Pass-789"); await page.click("[data-act=save]"); await page.waitForSelector(".pw-head", { timeout: 30000 });
+      const tmp = path.join(os.tmpdir(), "resole-passwords-check.kdbx");
+      writeFileSync(tmp, Buffer.from(await page.evaluate(() => localStorage.getItem("passwords.file.v1")), "base64"));
+      const out = execFileSync("python3", ["-I", "-c", "import sys\nfrom pykeepass import PyKeePass\nk=PyKeePass(sys.argv[1], password='correct horse battery')\ne=k.find_entries(title='Cross Check', first=True)\nb=k.find_entries(title='Example Bank', first=True)\nprint(e.password, b.password, k.kdbx.header.value.major_version)", tmp]).toString().trim();
+      ok(out === "Cross-Pass-789 S3cret-Pass! 4", "a file saved by Passwords opens in another KeePass program with every entry: " + out);
+      writeFileSync(tmp, Buffer.from(raw, "base64"));
+      const made = execFileSync("python3", ["-I", "-c", "import sys\nfrom pykeepass import PyKeePass\nk=PyKeePass(sys.argv[1], password='correct horse battery')\np=k.kdbx.header.value.dynamic_header.kdf_parameters.data.dict\nprint(k.kdbx.header.value.major_version, k.encryption_algorithm, k.kdf_algorithm, p['M'].value, p['I'].value)", tmp]).toString().trim();
+      ok(made === "4 aes256 argon2id 16777216 4", "a new file is KDBX 4 with AES-256 and Argon2id at 16 MiB and 4 passes: " + made);
+      unlinkSync(tmp); await page.click("[data-act=back]");
+    }
+  }
+  if (await page.isVisible("#u-pw")) { await page.fill("#u-pw", "correct horse battery"); await page.click("#u-go"); await page.waitForSelector(".pw-row", { timeout: 30000 }); }
+  await page.click("[data-act=settings]"); await page.click("[data-act=export]"); await page.waitForSelector("#x-copy");
+  ok((await page.textContent("#app")).includes("File Set Aside"), "the file set aside is still offered for export after localStorage was cleared");
+  await page.click("[data-act=back]"); await page.click("[data-act=back]"); await page.waitForSelector(".pw-row");
+  for (const w of [320, 390]) { await page.setViewportSize({ width: w, height: 640 });
+    ok(await page.evaluate(() => { const h = document.querySelector(".title-large"); return !h || h.getBoundingClientRect().height < parseFloat(getComputedStyle(h).lineHeight) * 1.5; }), `the large title stays on one line at ${w}px`);
+    const bad = await overflow(page); ok(bad.length === 0, `Passwords layout at ${w}px: ${bad.slice(0, 3).join("; ")}`); }
+  ok(page.errors.length === 0, "no script errors in Passwords: " + page.errors.join("; "));
   await ctx.close();
 }
 

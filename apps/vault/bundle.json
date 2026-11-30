@@ -1,8 +1,8 @@
 {
  "id": "vault",
- "version": "1.3-86fe723",
+ "version": "1.3-44d20f3",
  "entry": "index.html",
- "size": 542891,
+ "size": 546380,
  "files": [
   {
    "path": "LICENCES/Apache-2.0.txt",
@@ -31,8 +31,8 @@
   },
   {
    "path": "icons.js",
-   "size": 115461,
-   "sha256": "9700d3b5a653c2d74732740c06b338103e93258d1a26b7f3942c05d6c5651347"
+   "size": 115985,
+   "sha256": "6036e032ed3670bf214e06c79301fb69ad143449df05fa830aeb5607953be6c3"
   },
   {
    "path": "icons/icon-180.png",
@@ -71,8 +71,8 @@
   },
   {
    "path": "resole.css",
-   "size": 39017,
-   "sha256": "892f085bc19040ffbcd7f56e7c30df1c409998e60f7fbf320457df4718761d39"
+   "size": 41982,
+   "sha256": "bbc621bebeeda4f2cbdd2fc1eda8d5ea8951d59670127a1d421560a55672c2f5"
   },
   {
    "path": "resole.js",

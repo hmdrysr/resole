@@ -17,7 +17,7 @@ An app is added only if it meets every rule. The reviewer records in the pull re
 9. An honest description. The summary says what the app does. The notes say what does not work, what leaves the device, and anything Resole changed. Nothing is described as tested on a device unless someone has done so.
 10. Nothing harmful, and nothing illegal to distribute in the country of the store's publisher.
 
-Apps written for Resole, such as Vault, live in `apps-src/<id>/` and are packaged by the same build, with `"local"` in place of a repository and commit in `tools/bundles.json`. The rules for apps apply to them in full, as do the rules for code below.
+Apps written for Resole, such as Passwords, Notes and Vault, live in `apps-src/<id>/` and are packaged by the same build, with `"local"` in place of a repository and commit in `tools/bundles.json`. The rules for apps apply to them in full, as do the rules for code below.
 
 ## Adding an app
 
@@ -32,7 +32,7 @@ A maintainer adding an app works through these steps in order.
 
 ## Rules for code
 
-The store (`index.html`), the service worker (`sw.js`), Vault and the shared files in `ui/` stay in ES5, which the tests enforce, with no library, framework, build step, or anything loaded from another site.
+The store (`index.html`), the service worker (`sw.js`), Notes, Vault and the shared files in `ui/` stay in ES5, which the tests enforce, with no framework, build step, or anything loaded from another site. Passwords' own code is ES5 too, but the KeePass libraries it carries, kdbxweb and argon2-browser, are ES2015 and WebAssembly, which Safari 12 reads; a library is added to one of Resole's own apps only when it is open source, pinned, unchanged and essential.
 
 There is one design system. All styling lives in `ui/resole.css`; pages contain no `<style>` blocks and no `style` attributes; colours, sizes and spacing are tokens defined once at the top of that file; and a new screen is built from the existing components (bar, title row, group and cell, field, switch, checkmark choice, button, pill button, message, action sheet, toast) before any new one is added. Measurements follow iOS: a 44-point bar, 34-point large titles, a 49-point tab bar, inset grouped lists and 17-point body text. Type sizes are fluid tokens that grow evenly from a 320-pixel screen to a 1240-pixel one and follow the reader's own text-size setting, so no font size is set in pixels outside the tokens. Icons come only from Framework7 Icons, through `resoleIcon(name)`; to add one, copy its SVG from the Framework7 Icons release into `vendor/framework7-icons/svg/` and run `node tools/icons.mjs`. Hand-drawn interface icons and Apple's SF Symbols are not accepted. Destructive actions always confirm with the action sheet.
 

@@ -110,50 +110,105 @@
     }
   },
   {
-    "id": "keeweb",
-    "repo": "https://github.com/keeweb/keeweb",
-    "ref": "ddd73ad740ee2a51c8c4bfb7b4617db5e076f3f3",
+    "id": "passwords",
+    "local": "apps-src/passwords",
+    "versionName": "1.0",
     "entry": "index.html",
-    "licenceFile": null,
-    "icon": "icons/apple-touch-icon.png",
-    "exclude": [
-      "icons/splash-",
-      "icons/mstile-",
-      "404.html",
-      "browserconfig.xml",
-      "CNAME"
-    ],
+    "icon": "icons/icon-180.png",
+    "exclude": [],
     "patches": [],
     "components": [
       {
-        "name": "KeeWeb 1.18 (web build of July 2021)",
-        "files": "everything in this folder",
+        "name": "Passwords",
+        "files": "index.html, resole.css and resole.js (Resole UI), manifest.webmanifest, icons/",
         "licence": "MIT",
-        "copyright": "Copyright (c) 2021 Antelle https://antelle.net",
-        "note": "KeeWeb bundles third-party libraries; their licences are reproduced in LICENCES/KEEWEB-DEPS-LICENSE.txt, taken from the KeeWeb source at the commit this build was made from (dfc6201)."
+        "copyright": "Copyright (c) 2026 Hamid Yasir & Co."
       },
       {
-        "name": "Resole skin and icon",
-        "files": "resole-skin.css, resole-icon-180.png, resole-icon-192.png, resole-icon-512.png, resole.webmanifest",
+        "name": "kdbxweb 2.1.1 (reads and writes KeePass files)",
+        "files": "kdbxweb.js (unchanged)",
         "licence": "MIT",
-        "copyright": "Copyright (c) 2026 Hamid Yasir & Co.",
-        "note": "The icon's symbol is from Framework7 Icons 5.0.5, MIT, Copyright (c) 2016 Vladimir Kharlampidi."
+        "copyright": "Copyright (C) 2021 Antelle (https://github.com/keeweb/kdbxweb)"
+      },
+      {
+        "name": "fflate (compression, inside kdbxweb.js)",
+        "files": "kdbxweb.js",
+        "licence": "MIT",
+        "copyright": "Copyright (c) 2020 Arjun Barrett (https://github.com/101arrowz/fflate)"
+      },
+      {
+        "name": "argon2-browser 1.18.0 (Argon2 key derivation)",
+        "files": "argon2.js (unchanged)",
+        "licence": "MIT",
+        "copyright": "Copyright (c) 2021 Antelle (https://github.com/antelle/argon2-browser)"
+      },
+      {
+        "name": "Argon2 reference implementation (compiled into argon2.js)",
+        "files": "argon2.js",
+        "licence": "CC0-1.0",
+        "copyright": "Daniel Dinu, Dmitry Khovratovich, Jean-Philippe Aumasson and Samuel Neves (https://github.com/P-H-C/phc-winner-argon2); dedicated to the public domain under CC0 1.0, or available under Apache-2.0, at the user's choice; used here under CC0 1.0",
+        "note": "No conditions apply under CC0 1.0."
+      },
+      {
+        "name": "Framework7 Icons 5.0.5 (icon shapes)",
+        "files": "icons.js, and the symbol in icons/",
+        "licence": "MIT",
+        "copyright": "Copyright (c) 2016 Vladimir Kharlampidi (https://github.com/framework7io/framework7-icons)"
       }
     ],
     "addFiles": [
       {
-        "from": "licences/keeweb/LICENSE.txt",
-        "to": "LICENCES/KEEWEB-LICENSE.txt"
+        "from": "ui/resole.css",
+        "to": "resole.css"
       },
       {
-        "from": "licences/keeweb/DEPS-LICENSE.txt",
-        "to": "LICENCES/KEEWEB-DEPS-LICENSE.txt"
+        "from": "ui/icons.js",
+        "to": "icons.js"
+      },
+      {
+        "from": "ui/resole.js",
+        "to": "resole.js"
+      },
+      {
+        "from": "vendor/framework7-icons/LICENSE",
+        "to": "LICENCES/Framework7-Icons-MIT.txt"
+      },
+      {
+        "from": "licences/kdbxweb-LICENSE.txt",
+        "to": "LICENCES/kdbxweb-MIT.txt"
+      },
+      {
+        "from": "licences/argon2-browser-LICENSE.txt",
+        "to": "LICENCES/argon2-browser-MIT.txt"
+      },
+      {
+        "from": "icons-src/passwords/icon-180.png",
+        "to": "icons/icon-180.png"
+      },
+      {
+        "from": "icons-src/passwords/icon-192.png",
+        "to": "icons/icon-192.png"
+      },
+      {
+        "from": "icons-src/passwords/icon-512.png",
+        "to": "icons/icon-512.png"
       }
     ],
-    "makeover": {
-      "symbol": "lock_fill",
-      "cspStyleSelf": true
-    }
+    "shotStorage": {
+      "passwords.file.v1": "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"
+    },
+    "shotSteps": [
+      {
+        "fill": "#u-pw",
+        "value": "example password"
+      },
+      {
+        "click": "#u-go"
+      },
+      {
+        "wait": ".pw-row"
+      }
+    ]
   },
   {
     "id": "pdfjs",

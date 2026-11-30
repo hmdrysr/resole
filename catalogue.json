@@ -8,28 +8,28 @@
   "about": "Free and open-source web apps for phones, tablets and computers, old and new. Apps that show a size beside GET are downloaded onto the device and run with no connection.",
   "today": [
     {
-      "app": "vault",
+      "app": "passwords",
       "eyebrow": "New from Resole",
-      "title": "Sign-in codes, one tap away",
-      "blurb": "Vault keeps your two-factor codes on this device. Tap an account to copy its code, with no connection and no account to create."
+      "title": "Every password in one locked file",
+      "blurb": "Passwords keeps them in a KeePass file that opens on any device, with a generator for new ones and one tap to copy."
     },
     {
       "app": "notes",
-      "eyebrow": "New from Resole",
+      "eyebrow": "From Resole",
       "title": "Notes, the way a phone keeps them",
       "blurb": "Write a line and it is saved. Pin what matters, search everything, and restore what you deleted by mistake."
-    },
-    {
-      "app": "keeweb",
-      "eyebrow": "Passwords",
-      "title": "A password manager that still runs",
-      "blurb": "KeeWeb opens KeePass files and can hold two-factor codes as well."
     },
     {
       "app": "pdfjs",
       "eyebrow": "Reading",
       "title": "Every PDF, even offline",
       "blurb": "PDF.js, Mozilla’s reader, opens documents on the device with search, zoom and thumbnails, redesigned to match Resole."
+    },
+    {
+      "app": "vault",
+      "eyebrow": "From Resole",
+      "title": "Sign-in codes, one tap away",
+      "blurb": "Vault keeps your two-factor codes on this device. Tap an account to copy its code, with no connection and no account to create."
     },
     {
       "app": "2048",
@@ -39,6 +39,100 @@
     }
   ],
   "apps": [
+    {
+      "id": "passwords",
+      "name": "Passwords",
+      "subtitle": "Password manager for KeePass files",
+      "provider": "Resole (Hamid Yasir & Co.)",
+      "url": "apps/passwords/",
+      "source": "apps-src/passwords",
+      "licence": "MIT",
+      "category": "Security",
+      "kind": "app",
+      "summary": "Keeps your passwords in one encrypted KeePass file, opened with a single main password, with search, a password generator and one-tap copying.",
+      "notes": "Passwords is Resole’s own password manager. It creates new KeePass files and opens existing ones (.kdbx, versions 3 and 4), so the same file also works in KeePass, KeePassXC, KeePassDX and Strongbox. The file stays encrypted on the device and is decrypted only in memory while unlocked; Passwords locks itself after a few minutes without use. Entries moved to the Recycle Bin can be restored, and each edit keeps the earlier version in the file’s history. The main password cannot be recovered, so export the file regularly and keep a copy elsewhere. Browsers that cannot save files, such as Safari before version 13, can share the file or copy it as text instead. It needs a secure (https) address, which GitHub Pages provides.",
+      "check": {
+        "date": "2026-11-30",
+        "via": "bundled files that Resole downloads",
+        "verdict": "probably-fits",
+        "profiles": {
+          "ios12": "probably-fits",
+          "android5": "fits",
+          "current": "fits"
+        },
+        "edition": 2015,
+        "lookbehind": false,
+        "apis": [
+          "navigator.clipboard"
+        ],
+        "summary": "Syntax fits Safari 12; see warnings.",
+        "offline": "downloaded by Resole",
+        "manifest": true,
+        "appleIcon": true,
+        "warnings": [
+          "navigator.clipboard is used; Safari 12 lacks it. It may be tested for before use."
+        ]
+      },
+      "bundle": {
+        "path": "apps/passwords/",
+        "entry": "index.html",
+        "version": "1.0-3c48e4e",
+        "size": 419495,
+        "files": 15,
+        "modified": []
+      },
+      "icon": "media/passwords/icon.png",
+      "screenshots": [
+        "media/passwords/shot-1.jpg"
+      ]
+    },
+    {
+      "id": "notes",
+      "name": "Notes",
+      "subtitle": "Notes kept on this device",
+      "provider": "Resole (Hamid Yasir & Co.)",
+      "url": "apps/notes/",
+      "source": "apps-src/notes",
+      "licence": "MIT",
+      "category": "Notes",
+      "kind": "app",
+      "summary": "Writes and keeps notes the way a phone's notes app does: a list with the newest first, pinned notes at the top, search, and an editor that saves as you type.",
+      "notes": "Notes is Resole’s own app. The first line of a note is its title. Deleted notes go to Recently Deleted, where they can be restored, and every change is recorded. Notes are kept in two places in the browser, so that clearing one does not lose them; backups can be copied, saved as a file where the browser allows, or copied as plain text.",
+      "check": {
+        "date": "2026-11-30",
+        "via": "bundled files that Resole downloads",
+        "verdict": "probably-fits",
+        "profiles": {
+          "ios12": "probably-fits",
+          "android5": "fits",
+          "current": "fits"
+        },
+        "edition": 5,
+        "lookbehind": false,
+        "apis": [
+          "navigator.clipboard"
+        ],
+        "summary": "Syntax fits Safari 12; see warnings.",
+        "offline": "downloaded by Resole",
+        "manifest": true,
+        "appleIcon": true,
+        "warnings": [
+          "navigator.clipboard is used; Safari 12 lacks it. It may be tested for before use."
+        ]
+      },
+      "bundle": {
+        "path": "apps/notes/",
+        "entry": "index.html",
+        "version": "1.0-66098b4",
+        "size": 220302,
+        "files": 11,
+        "modified": []
+      },
+      "icon": "media/notes/icon.png",
+      "screenshots": [
+        "media/notes/shot-1.jpg"
+      ]
+    },
     {
       "id": "vault",
       "name": "Vault",
@@ -79,8 +173,8 @@
       "bundle": {
         "path": "apps/vault/",
         "entry": "index.html",
-        "version": "1.3-86fe723",
-        "size": 542891,
+        "version": "1.3-44d20f3",
+        "size": 546380,
         "files": 15,
         "modified": []
       },
@@ -89,106 +183,6 @@
         "media/vault/shot-1.jpg"
       ],
       "symbol": "lock_shield"
-    },
-    {
-      "id": "notes",
-      "name": "Notes",
-      "subtitle": "Notes kept on this device",
-      "provider": "Resole (Hamid Yasir & Co.)",
-      "url": "apps/notes/",
-      "source": "apps-src/notes",
-      "licence": "MIT",
-      "category": "Notes",
-      "kind": "app",
-      "summary": "Writes and keeps notes the way a phone's notes app does: a list with the newest first, pinned notes at the top, search, and an editor that saves as you type.",
-      "notes": "Notes is Resole’s own app. The first line of a note is its title. Deleted notes go to Recently Deleted, where they can be restored, and every change is recorded. Notes are kept in two places in the browser, so that clearing one does not lose them; backups can be copied, saved as a file where the browser allows, or copied as plain text.",
-      "check": {
-        "date": "2026-11-30",
-        "via": "bundled files that Resole downloads",
-        "verdict": "probably-fits",
-        "profiles": {
-          "ios12": "probably-fits",
-          "android5": "fits",
-          "current": "fits"
-        },
-        "edition": 5,
-        "lookbehind": false,
-        "apis": [
-          "navigator.clipboard"
-        ],
-        "summary": "Syntax fits Safari 12; see warnings.",
-        "offline": "downloaded by Resole",
-        "manifest": true,
-        "appleIcon": true,
-        "warnings": [
-          "navigator.clipboard is used; Safari 12 lacks it. It may be tested for before use."
-        ]
-      },
-      "bundle": {
-        "path": "apps/notes/",
-        "entry": "index.html",
-        "version": "1.0-5222516",
-        "size": 216813,
-        "files": 11,
-        "modified": []
-      },
-      "icon": "media/notes/icon.png",
-      "screenshots": [
-        "media/notes/shot-1.jpg"
-      ]
-    },
-    {
-      "id": "keeweb",
-      "name": "KeeWeb",
-      "subtitle": "Password manager",
-      "provider": "Antelle",
-      "url": "https://app.keeweb.info/",
-      "source": "https://github.com/keeweb/keeweb",
-      "licence": "MIT",
-      "category": "Security",
-      "kind": "app",
-      "summary": "Opens and edits KeePass (.kdbx) password files, and can show two-factor codes stored in them.",
-      "notes": "This copy was built by the KeeWeb project in July 2021 and has not been updated since. Resole redesigned it as a clean, quiet password manager with large touch targets and grouped detail cards, following the device's light or dark setting, and gave it a new icon; its features are unchanged. It uses one feature that some older browsers lack, and the store says so on devices where that applies. Browsers that cannot save files, such as Safari before version 13, cannot save a changed password file. By Resole’s reading of its code, KeeWeb may check app.keeweb.info for updates, and connects to Dropbox, Google, Microsoft or the Have I Been Pwned service only if you turn those features on.",
-      "needsInternet": false,
-      "ads": false,
-      "check": {
-        "date": "2026-11-30",
-        "via": "bundled files that Resole downloads",
-        "verdict": "probably-fits",
-        "profiles": {
-          "ios12": "probably-fits",
-          "android5": "fits",
-          "current": "fits"
-        },
-        "edition": 2017,
-        "lookbehind": false,
-        "apis": [
-          "String.prototype.matchAll"
-        ],
-        "summary": "Syntax fits Safari 12; see warnings.",
-        "offline": "downloaded by Resole",
-        "manifest": true,
-        "appleIcon": true,
-        "warnings": [
-          "String.prototype.matchAll is used; Safari 12 lacks it. It may be tested for before use."
-        ]
-      },
-      "reports": [],
-      "bundle": {
-        "path": "apps/keeweb/",
-        "entry": "index.html",
-        "version": "ddd73ad-r7b173",
-        "size": 1836598,
-        "files": 24,
-        "modified": [
-          "redesigned in the manner of Resole, with a new icon"
-        ]
-      },
-      "icon": "media/keeweb/icon.png",
-      "screenshots": [
-        "media/keeweb/shot-1.jpg"
-      ],
-      "symbol": "lock_fill"
     },
     {
       "id": "pdfjs",

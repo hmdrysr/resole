@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Passwords">
+<meta name="theme-color" content="#f2f2f7">
+<meta name="referrer" content="no-referrer">
+<title>Passwords</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="resole.css">
+</head>
+<body>
+<div id="app" class="page" role="main"></div>
+<div id="sheet" class="sheet hidden" role="dialog" aria-modal="true"><div class="sheet-box" id="sheet-box"></div></div>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<noscript><p>Passwords needs JavaScript turned on.</p></noscript>
+<script src="icons.js"></script>
+<script src="resole.js"></script>
+<script src="argon2.js"></script>
+<script src="kdbxweb.js"></script>
+<script>
+/* Passwords: a password manager that opens and saves KeePass files (.kdbx, versions 3 and 4). Resole's own app.
+   The file format is read and written by kdbxweb (MIT) with Argon2 from argon2-browser (MIT); everything else,
+   in ES5 so the oldest browsers still in use can run it, is Resole's. The file stays encrypted on this device;
+   it is decrypted only in memory while unlocked. Nothing here contacts the network. */
+(function () {
+  "use strict";
+  var KEY = "passwords.file.v1", PREV = "passwords.file.v1.prev", META = "passwords.meta.v1";
+  var app = document.getElementById("app"), K = window.kdbxweb;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function now() { return new Date().toISOString(); }
+  function toast(t) { var el = $("toast"); el.textContent = t; el.className = "toast"; clearTimeout(toast.t); toast.t = setTimeout(function () { el.className = "toast hidden"; }, 2400); }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+  function b64(buf) { var a = new Uint8Array(buf), s = "", i, CH = 0x8000; for (i = 0; i < a.length; i += CH) s += String.fromCharCode.apply(null, a.subarray(i, i + CH)); return btoa(s); }
+  function unb64(s) { var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a.buffer; }
+
+  /* ---------- where Passwords keeps its file ----------
+     Two places, so that a browser that refuses or clears one does not lose the file:
+     localStorage (read at once), and IndexedDB as a second copy of every write. If localStorage is refused,
+     IndexedDB becomes the only store; if both are refused, Passwords says so plainly and keeps the file only until
+     it is closed. kvGet and kvSet work on a copy in memory, filled from storage when Passwords opens. */
+  var kv = { mode: "none", mem: {}, db: null }, DB_NAME = "resole-passwords";
+  var KV_KEYS = [KEY, PREV, META];
+  function lsWorks() { try { var t = "passwords.probe"; localStorage.setItem(t, "1"); var ok = localStorage.getItem(t) === "1"; localStorage.removeItem(t); return ok; } catch (e) { return false; } }
+  function idbOpen(done) {
+    var idx = null; try { idx = window.indexedDB; } catch (e) {}
+    if (!idx) return done(null);
+    var finished = false, timer = setTimeout(function () { if (!finished) { finished = true; done(null); } }, 3000);
+    try {
+      var req = idx.open(DB_NAME, 1);
+      req.onupgradeneeded = function () { req.result.createObjectStore("kv"); };
+      req.onsuccess = function () { if (finished) return; finished = true; clearTimeout(timer); done(req.result); };
+      req.onerror = function () { if (finished) return; finished = true; clearTimeout(timer); done(null); };
+    } catch (e) { if (!finished) { finished = true; clearTimeout(timer); done(null); } }
+  }
+  function idbReadAll(db, done) {
+    var out = {}, n = 0;
+    try {
+      var st = db.transaction("kv", "readonly").objectStore("kv");
+      // Files set aside when another was opened are read too, so they stay listed even if localStorage is cleared.
+      var more = function () { var c = st.openCursor(); c.onsuccess = function () { var cur = c.result; if (!cur) return done(out); if (String(cur.key).indexOf("passwords.replaced.") === 0 && typeof cur.value === "string") out[cur.key] = cur.value; cur["continue"](); }; c.onerror = function () { done(out); }; };
+      KV_KEYS.forEach(function (k) { var r = st.get(k); r.onsuccess = function () { if (typeof r.result === "string") out[k] = r.result; if (++n === KV_KEYS.length) more(); }; r.onerror = function () { if (++n === KV_KEYS.length) more(); }; });
+    } catch (e) { done(out); }
+  }
+  // Write pairs [[key, value or null], ...] to IndexedDB in one transaction; the promise settles when it is on disk.
+  function idbWrite(pairs) {
+    return new Promise(function (resolve, reject) {
+      if (!kv.db) return reject(new Error("no database"));
+      try {
+        var tx = kv.db.transaction("kv", "readwrite"), st = tx.objectStore("kv");
+        pairs.forEach(function (p) { if (p[1] === null) st["delete"](p[0]); else st.put(p[1], p[0]); });
+        tx.oncomplete = function () { resolve(); }; tx.onerror = tx.onabort = function () { reject(tx.error || new Error("write failed")); };
+      } catch (e) { reject(e); }
+    });
+  }
+  function kvOpen(done) {
+    var local = lsWorks();
+    idbOpen(function (db) {
+      kv.db = db;
+      if (local) { kv.mode = "local"; KV_KEYS.forEach(function (k) { var v = localStorage.getItem(k); if (v !== null) kv.mem[k] = v; }); }
+      if (!db) { if (!local) problem = storageRefused(); return finish(); }
+      idbReadAll(db, function (copy) {
+        if (!local) { kv.mode = "idb"; kv.mem = copy; return finish(); }
+        for (var ck in copy) if (ck.indexOf("passwords.replaced.") === 0 && kv.mem[ck] == null) kv.mem[ck] = copy[ck];
+        // localStorage emptied (some browsers clear it) while the second copy survived: bring the file back.
+        if (kv.mem[KEY] == null && copy[KEY] != null) {
+          KV_KEYS.forEach(function (k) { if (copy[k] != null) { kv.mem[k] = copy[k]; try { localStorage.setItem(k, copy[k]); } catch (e) {} } });
+          problem = "The browser had cleared the main copy of your password file, so it was restored from the second copy.";
+        } else if (kv.mem[KEY] != null && copy[KEY] !== kv.mem[KEY]) idbWrite([[KEY, kv.mem[KEY]], [PREV, kv.mem[PREV] == null ? null : kv.mem[PREV]]])["catch"](function () {});
+        finish();
+      });
+    });
+    function finish() { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} done(); }
+  }
+  function storageRefused() {
+    return "This browser is not letting Passwords save anything, so changes made now are lost when Passwords closes. " + resoleStorageAdvice();
+  }
+  // In localStorage mode the stored value is read afresh, so a change made in another tab is noticed before saving.
+  function kvGet(k) { if (kv.mode === "local") { try { return localStorage.getItem(k); } catch (e) {} } return kv.mem[k] == null ? null : kv.mem[k]; }
+  // Commit pairs all-or-nothing. In localStorage mode the write is checked by reading it back, and IndexedDB
+  // receives the same values as a second copy; in IndexedDB mode the promise waits for the database.
+  function kvCommit(pairs) {
+    var before = {}; pairs.forEach(function (p) { before[p[0]] = kvGet(p[0]); });
+    function setMem(src) { pairs.forEach(function (p) { var v = src === "new" ? p[1] : before[p[0]]; if (v === null) delete kv.mem[p[0]]; else kv.mem[p[0]] = v; }); }
+    if (kv.mode === "local") {
+      try {
+        pairs.forEach(function (p) { if (p[1] === null) localStorage.removeItem(p[0]); else localStorage.setItem(p[0], p[1]); });
+        pairs.forEach(function (p) { if (localStorage.getItem(p[0]) !== p[1]) throw new Error("read-back"); });
+      } catch (e) {
+        try { pairs.forEach(function (p) { if (before[p[0]] === null) localStorage.removeItem(p[0]); else localStorage.setItem(p[0], before[p[0]]); }); } catch (e2) {}
+        return Promise.reject(e);
+      }
+      setMem("new");
+      if (kv.db) idbWrite(pairs)["catch"](function () {});
+      return Promise.resolve();
+    }
+    setMem("new");
+    if (kv.mode === "idb") return idbWrite(pairs).then(null, function (e) { setMem("old"); throw e; });
+    return Promise.resolve(); // nothing can be stored; the warning is already on screen
+  }
+  function kvSetQuiet(k, v) { kvCommit([[k, v]])["catch"](function () {}); }
+
+  /* ---------- KeePass engine: Argon2 for KDBX 4 files ---------- */
+  if (K && window.argon2) K.CryptoEngine.setArgon2Impl(function (password, salt, memory, iterations, length, parallelism, type, version) {
+    return window.argon2.hash({ pass: new Uint8Array(password), salt: new Uint8Array(salt), mem: memory, time: iterations, hashLen: length, parallelism: parallelism, type: type, version: version }).then(function (r) { return r.hash; });
+  });
+  var secure = !!(window.crypto && window.crypto.subtle) && window.isSecureContext !== false;
+
+  /* ---------- state: the encrypted file is stored; the open database lives only in memory ---------- */
+  var meta = null, db = null, problem = "", lockTimer = null, lockAfter = 5;
+  function emptyMeta() { return { schema: 1, name: "", lockAfter: 5, log: [] }; }
+  function loadMeta() { try { meta = JSON.parse(kvGet(META)) || emptyMeta(); } catch (e) { meta = emptyMeta(); } if (!(meta.log instanceof Array)) meta.log = []; lockAfter = meta.lockAfter; }
+  // The log names what was done and when, never an entry's title or contents, which stay inside the encrypted file.
+  function logged(action, detail) { meta.log.push({ at: now(), action: action, detail: detail || "" }); if (meta.log.length > 2000) meta.log = meta.log.slice(-2000); return JSON.stringify(meta); }
+  var saving = Promise.resolve();
+  // Save the open database: encrypt it, then write the file and the log together, keeping the last good copy.
+  function persist(action, detail) {
+    var job = saving.then(function () { return db.save(); }).then(function (buf) {
+      var text = b64(buf), current = kvGet(KEY), m = logged(action, detail);
+      return kvCommit(current !== null ? [[PREV, current], [KEY, text], [META, m]] : [[KEY, text], [META, m]]);
+    });
+    saving = job["catch"](function () {});
+    return job["catch"](function (e) { meta.log.pop(); showError("The change could not be saved (storage may be full). Close and reopen the file to see what was last saved."); throw e; });
+  }
+  function hasFile() { return kvGet(KEY) !== null; }
+  function touch() { clearTimeout(lockTimer); if (db && lockAfter > 0) lockTimer = setTimeout(function () { lock("Locked after " + lockAfter + (lockAfter === 1 ? " minute" : " minutes") + " without use"); }, lockAfter * 60000); }
+  function lock(why) { db = null; clearTimeout(lockTimer); screen = "lock"; arg = null; if (history.replaceState) history.replaceState({ s: "lock" }, "", location.pathname + location.search); render(); if (why) toast(why); }
+
+  /* ---------- reading the database ---------- */
+  function field(e, name) { var v = e.fields.get(name); return v == null ? "" : typeof v === "string" ? v : v.getText(); }
+  function recycleBin() { return db.meta.recycleBinUuid ? db.getGroup(db.meta.recycleBinUuid) : null; }
+  function inBin(g) { var bin = recycleBin(); while (g) { if (bin && g === bin) return true; g = g.parentGroup; } return false; }
+  function allEntries(binOnly) {
+    var out = [];
+    function walk(g) { var i; for (i = 0; i < g.entries.length; i++) out.push(g.entries[i]); for (i = 0; i < g.groups.length; i++) walk(g.groups[i]); }
+    for (var r = 0; r < db.groups.length; r++) walk(db.groups[r]);
+    return out.filter(function (e) { return binOnly ? inBin(e.parentGroup) : !inBin(e.parentGroup); });
+  }
+  function findEntry(id) { var all = allEntries(false).concat(allEntries(true)); for (var i = 0; i < all.length; i++) if (all[i].uuid.id === id) return all[i]; return null; }
+  function titleOf(e) { return field(e, "Title") || field(e, "URL").replace(/^https?:\/\//, "").replace(/\/.*$/, "") || "Untitled"; }
+  var TINTS = 6;
+  function tile(e) { var t = titleOf(e), h = 0; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % TINTS; return '<span class="pw-tile tint-' + (h + 1) + '">' + esc(t.charAt(0).toUpperCase()) + "</span>"; }
+
+  /* ---------- navigation ---------- */
+  var screen = "start", arg = null, query = "", listScroll = 0;
+  function slide(dir) { app.className = "page"; void app.offsetWidth; app.className = "page " + dir; onScroll(); }
+  function go(s, a) { if (screen === "list") listScroll = window.pageYOffset || 0; screen = s; arg = a == null ? null : a; window.scrollTo(0, 0); if (history.pushState) history.pushState({ s: s, a: arg }, "", "#" + s); render(); slide("go-forward"); touch(); }
+  window.addEventListener("popstate", function (ev) { closeSheet(); var st = ev.state || { s: "list" }; screen = db ? st.s : (hasFile() ? "lock" : "start"); arg = st.a; render(); slide("go-back"); if (screen === "list") window.scrollTo(0, listScroll); });
+  function back() { if (history.state && history.state.s && history.state.s !== "list") history.back(); else { screen = db ? "list" : "lock"; render(); } }
+  function onScroll() { var t = app.querySelector(".title-row"), on = !!t && (window.pageYOffset || 0) > t.offsetHeight - 20; document.body.className = on ? "scrolled" : ""; }
+  window.addEventListener("scroll", onScroll);
+  function navbar(left, title, right) { return '<div class="bar"><div class="bar-side">' + (left || "") + '</div><div class="bar-title">' + esc(title || "") + '</div><div class="bar-side end">' + (right || "") + "</div></div>"; }
+  function backBtn(label) { return '<button class="bar-btn back" type="button" data-act="back">' + resoleIcon("chevron_left") + "<span>" + esc(label) + "</span></button>"; }
+  function textBtn(act, label, strong) { return '<button class="bar-btn' + (strong ? " strong" : "") + '" type="button" data-act="' + act + '">' + esc(label) + "</button>"; }
+  function iconBtn(act, icon, label) { return '<button class="icon-btn" type="button" data-act="' + act + '" aria-label="' + esc(label) + '">' + resoleIcon(icon) + "</button>"; }
+  var CHEV = resoleIcon("chevron_right");
+  function cell(act, label, value, icon, tint, cls) { return '<button class="cell with-icon' + (cls ? " " + cls : "") + '" type="button" data-act="' + act + '"><span class="cell-icon tint-' + tint + '">' + resoleIcon(icon) + '</span><div class="cell-main">' + label + "</div>" + (value != null ? '<div class="cell-value">' + value + "</div>" : "") + (cls ? "" : '<span class="cell-chev">' + CHEV + "</span>") + "</button>"; }
+  function showError(m) { var el = document.createElement("div"); el.className = "msg msg-bad"; el.setAttribute("role", "alert"); el.textContent = m; var nb = app.querySelector(".bar, .title-row"); app.insertBefore(el, nb ? nb.nextSibling : app.firstChild); window.scrollTo(0, 0); }
+  function sheet(title, items) {
+    var html = '<div class="sheet-group">' + (title ? '<div class="sheet-title">' + esc(title) + "</div>" : "");
+    for (var i = 0; i < items.length; i++) html += '<button class="sheet-btn' + (items[i].destructive ? " destructive" : "") + '" type="button" data-sheet="' + i + '">' + esc(items[i].label) + "</button>";
+    html += '</div><div class="sheet-group"><button class="sheet-btn cancel" type="button" data-sheet="cancel">Cancel</button></div>';
+    $("sheet-box").innerHTML = html; $("sheet").className = "sheet";
+    $("sheet").onclick = function (ev) { var t = ev.target, k = t.getAttribute && t.getAttribute("data-sheet"); if (t === $("sheet") || k === "cancel") return closeSheet(); if (k != null) { closeSheet(); items[+k].run(); } };
+  }
+  function closeSheet() { $("sheet").className = "sheet hidden"; }
+  function copy(text, what) {
+    touch();
+    function fallback() { var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.className = "offscreen"; document.body.appendChild(ta); ta.select(); try { ta.setSelectionRange(0, text.length); } catch (e) {} var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} document.body.removeChild(ta); if (ok) toast(what + " copied"); else window.prompt("Select and copy by hand:", text); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast(what + " copied"); }, fallback); else fallback();
+  }
+  function pickFile(accept, done) {
+    var inp = document.createElement("input"); inp.type = "file"; if (accept) inp.accept = accept; inp.className = "offscreen"; document.body.appendChild(inp);
+    inp.onchange = function () { var f = inp.files && inp.files[0]; document.body.removeChild(inp); if (!f) return; var r = new FileReader(); r.onload = function () { done(r.result, f.name); }; r.onerror = function () { showError("That file could not be read."); }; r.readAsArrayBuffer(f); };
+    inp.click();
+  }
+  // A strong random password: 20 characters from letters, digits and symbols, drawn without bias.
+  function generate() {
+    var set = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*-_=+?", out = "", buf = new Uint8Array(1);
+    while (out.length < 20) { crypto.getRandomValues(buf); if (buf[0] < 256 - 256 % set.length) out += set.charAt(buf[0] % set.length); }
+    return out;
+  }
+
+  /* ---------- start, create, open, unlock ---------- */
+  function screenStart() {
+    app.innerHTML = '<div class="title-row"><div class="title-text"><h1 class="title-large">Passwords</h1></div></div>' + (problem ? '<div class="msg msg-warn">' + esc(problem) + "</div>" : "") +
+      (!secure ? '<div class="msg msg-warn">This page is not on a secure (https) address, so the browser does not allow the encryption a password file needs. Open Passwords from an https address.</div>' : "") +
+      '<div class="empty">' + resoleIcon("lock_shield") + '<div class="empty-title">Keep your passwords in one file</div>Passwords keeps them in a KeePass file, encrypted with one main password. The same file opens in KeePass, KeePassXC, KeePassDX and Strongbox on other devices.</div>' +
+      '<button class="btn" type="button" data-act="create">Create a Password File</button><button class="btn btn-tinted" type="button" data-act="open">Open a KeePass File</button>';
+  }
+  function screenCreate() {
+    app.innerHTML = navbar(backBtn("Back"), "New File", "") +
+      '<div class="group"><label class="field"><span>Name of the file</span><input type="text" id="c-name" maxlength="60" value="Passwords" autocomplete="off"></label>' +
+      '<label class="field"><span>Main password</span><input type="password" id="c-pw" autocomplete="new-password"></label>' +
+      '<label class="field"><span>Main password again</span><input type="password" id="c-pw2" autocomplete="new-password"></label></div>' +
+      '<p class="footnote">Choose a main password you will remember: it cannot be recovered or reset, and without it the file cannot be opened. A long phrase of several unrelated words is strong and easy to remember.</p>' +
+      '<button class="btn" type="button" id="c-go">Create File</button>';
+    $("c-go").onclick = function () {
+      var name = $("c-name").value.trim() || "Passwords", pw = $("c-pw").value;
+      if (pw.length < 8) return showError("Use a main password of at least 8 characters.");
+      if (pw !== $("c-pw2").value) return showError("The two passwords do not match.");
+      var b = this; b.disabled = true; b.textContent = "Creating…";
+      try {
+        db = K.Kdbx.create(new K.Credentials(K.ProtectedValue.fromString(pw)), name);
+        // KDBX 4 with Argon2id, sized so that an older phone opens the file in a few seconds.
+        db.setKdf(K.Consts.KdfId.Argon2id);
+        // 0x05 is the UInt64 type code in the KeePass KDF parameter dictionary; kdbxweb does not export the enum.
+        db.header.kdfParameters.set("M", 0x05, new K.Int64(16 * 1024 * 1024));
+        db.header.kdfParameters.set("I", 0x05, new K.Int64(4));
+      } catch (e) { b.disabled = false; b.textContent = "Create File"; return showError("The file could not be created: " + (e.message || e)); }
+      meta = emptyMeta(); meta.name = name;
+      persist("create", "new file").then(function () { opened(); toast("File created"); }, function () { db = null; b.disabled = false; b.textContent = "Create File"; });
+    };
+  }
+  var pendingOpen = null;
+  function screenOpen() {
+    app.innerHTML = navbar(backBtn("Back"), "Open File", "") +
+      '<p class="footnote">Choose a KeePass file (.kdbx, version 3 or 4) and enter its main password. A key file is needed only if the file was made with one.</p>' +
+      '<div class="group"><button class="cell with-icon" type="button" id="o-file"><span class="cell-icon tint-1">' + resoleIcon("folder") + '</span><div class="cell-main" id="o-fname">Choose File</div><span class="cell-chev">' + CHEV + "</span></button>" +
+      '<button class="cell with-icon" type="button" id="o-key"><span class="cell-icon tint-7">' + resoleIcon("lock") + '</span><div class="cell-main" id="o-kname">Key File (optional)</div><span class="cell-chev">' + CHEV + "</span></button>" +
+      '<label class="field"><span>Main password</span><input type="password" id="o-pw" autocomplete="current-password"></label>' +
+      '<label class="field"><span>Or paste a file copied as text from Passwords</span><input type="text" id="o-text" autocapitalize="none" autocorrect="off" autocomplete="off" placeholder="KDBX-BASE64:…"></label></div>' +
+      (hasFile() ? '<p class="footnote">The file now kept on this device is set aside under its own name, not deleted, before the new one takes its place.</p>' : "") +
+      '<button class="btn" type="button" id="o-go">Open</button>';
+    pendingOpen = { data: null, key: null };
+    $("o-file").onclick = function () { pickFile(".kdbx,application/octet-stream", function (buf, name) { pendingOpen.data = buf; $("o-fname").textContent = name; }); };
+    $("o-key").onclick = function () { pickFile("", function (buf, name) { pendingOpen.key = buf; $("o-kname").textContent = name; }); };
+    $("o-go").onclick = function () {
+      var pasted = $("o-text").value.trim();
+      if (!pendingOpen.data && /^KDBX-BASE64:/.test(pasted)) { try { pendingOpen.data = unb64(pasted.slice(12).replace(/\s+/g, "")); } catch (e) { return showError("The pasted text is not a complete file."); } }
+      if (!pendingOpen.data) return showError("Choose a KeePass file first.");
+      var b = this; b.disabled = true; b.textContent = "Opening…";
+      K.Kdbx.load(pendingOpen.data, new K.Credentials(K.ProtectedValue.fromString($("o-pw").value), pendingOpen.key || null)).then(function (d) {
+        // The file already here is kept under its own name before the new one takes its place; if it cannot be kept, nothing changes.
+        var old = kvGet(KEY), stamp = Date.now(), keep = old !== null ? kvCommit([["passwords.replaced." + stamp, old]]) : Promise.resolve();
+        return keep.then(function () {
+          var oldLog = meta ? meta.log : [];
+          db = d; meta = emptyMeta(); meta.name = d.meta.name || "Passwords"; meta.log = oldLog;
+          if (old !== null) meta.log.push({ at: now(), action: "set-aside", detail: "the earlier file was kept on this device as passwords.replaced." + stamp });
+          return persist("open", "KeePass file version " + d.header.versionMajor).then(function () { opened(); toast("File opened"); });
+        }, function () { throw new Error("there is not enough room to keep the file already here as well, so nothing was changed"); });
+      })["catch"](function (e) { b.disabled = false; b.textContent = "Open"; showError(e && e.code === "InvalidKey" ? "The password or key file is not right for this file." : "That file could not be opened: " + (e && e.message || "it may not be a KeePass file") + "."); });
+    };
+  }
+  function screenLock() {
+    app.innerHTML = '<div class="lock"><div class="icon lg glyph hue-black">' + resoleIcon("lock_fill") + '</div><h1 class="title-large">' + esc(meta.name || "Passwords") + '</h1><p class="footnote center">Enter the main password to unlock.</p>' +
+      (problem ? '<div class="msg msg-warn">' + esc(problem) + "</div>" : "") +
+      '<div class="group"><label class="field"><span>Main password</span><input type="password" id="u-pw" autocomplete="current-password"></label></div>' +
+      '<button class="btn" type="button" id="u-go">Unlock</button><button class="btn btn-tinted" type="button" data-act="key">Use a Key File</button><button class="btn btn-tinted" type="button" data-act="open">Open Another File</button></div>';
+    var key = null;
+    app.querySelector("[data-act=key]").onclick = function (ev) { ev.stopPropagation(); pickFile("", function (buf, name) { key = buf; toast("Key file " + name + " chosen"); }); };
+    function go2() {
+      var b = $("u-go"); b.disabled = true; b.textContent = "Unlocking…";
+      K.Kdbx.load(unb64(kvGet(KEY)), new K.Credentials(K.ProtectedValue.fromString($("u-pw").value), key)).then(function (d) { db = d; opened(); }, function (e) {
+        b.disabled = false; b.textContent = "Unlock"; showError(e && e.code === "InvalidKey" ? "That password is not right." : "The file could not be opened: " + (e && e.message || "it may be damaged") + ".");
+      });
+    }
+    $("u-go").onclick = go2; $("u-pw").onkeydown = function (ev) { if (ev.key === "Enter") go2(); };
+  }
+  function opened() { problem = ""; screen = "list"; arg = null; if (history.replaceState) history.replaceState({ s: "list" }, "", location.pathname + location.search); render(); slide("go-forward"); touch(); }
+
+  /* ---------- the list and an entry ---------- */
+  function screenList() {
+    var q = query.trim().toLowerCase(), all = allEntries(false).sort(function (a, b) { return titleOf(a).toLowerCase() < titleOf(b).toLowerCase() ? -1 : 1; });
+    var list = q ? all.filter(function (e) { return (titleOf(e) + " " + field(e, "UserName") + " " + field(e, "URL")).toLowerCase().indexOf(q) >= 0; }) : all, html;
+    html = '<div class="tool-row">' + iconBtn("lock", "lock_fill", "Lock") + '<span class="tool-gap"></span>' + iconBtn("settings", "gear_alt", "Settings") + iconBtn("new", "plus", "New entry") + "</div>" +
+      '<div class="title-row"><div class="title-text"><h1 class="title-large">Passwords</h1></div></div>' +
+      '<div class="bar bar-float" aria-hidden="true"><div class="bar-side"></div><div class="bar-title">Passwords</div><div class="bar-side end"></div></div>' +
+      '<div class="search-wrap">' + resoleIcon("search") + '<input class="search" type="search" id="q" placeholder="Search" value="' + esc(query) + '" aria-label="Search passwords" autocapitalize="none" autocorrect="off"></div>';
+    if (!all.length) html += '<div class="empty">' + resoleIcon("lock_shield") + '<div class="empty-title">No passwords yet</div>Tap the plus sign to add the first one.</div><button class="btn" type="button" data-act="new">Add a Password</button>';
+    else if (!list.length) html += '<div class="empty">Nothing matches “' + esc(query) + '”.</div>';
+    else html += '<div class="group">' + list.map(function (e) { return '<button class="pw-row" type="button" data-entry="' + esc(e.uuid.id) + '">' + tile(e) + '<span class="pw-text"><span class="pw-title">' + esc(titleOf(e)) + '</span><span class="pw-sub">' + esc(field(e, "UserName") || "No username") + '</span></span><span class="cell-chev">' + CHEV + "</span></button>"; }).join("") + '</div><p class="footnote center">' + all.length + (all.length === 1 ? " entry" : " entries") + " in " + esc(meta.name || "Passwords") + "</p>";
+    app.innerHTML = html;
+    $("q").oninput = function () { query = this.value; var pos = this.selectionStart; render(); var n = $("q"); n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} touch(); };
+  }
+  var revealed = false;
+  function screenEntry(id) {
+    var e = findEntry(id); if (!e) { screen = "list"; return render(); }
+    var pw = field(e, "Password"), url = field(e, "URL"), notes = field(e, "Notes"), user = field(e, "UserName"), bin = inBin(e.parentGroup);
+    app.innerHTML = navbar(backBtn(bin ? "Recycle Bin" : "Passwords"), "", bin ? "" : textBtn("edit", "Edit")) +
+      '<div class="pw-head">' + tile(e).replace("pw-tile", "pw-tile lg") + '<h1 class="pw-name">' + esc(titleOf(e)) + "</h1></div>" +
+      '<div class="group">' +
+      '<button class="cell stack pw-field" type="button" data-copy="UserName"><div class="cell-label">Username</div><div class="cell-value">' + (esc(user) || "None") + "</div></button>" +
+      '<div class="cell pw-field"><button class="pw-copy" type="button" data-copy="Password"><div class="cell-label">Password</div><div class="cell-value mono">' + (pw ? (revealed ? esc(pw) : "••••••••••••") : "None") + '</div></button><button class="pw-eye" type="button" data-act="reveal" aria-label="' + (revealed ? "Hide password" : "Show password") + '">' + resoleIcon(revealed ? "eye_slash" : "eye_fill") + "</button></div>" +
+      (url ? '<a class="cell stack pw-field" href="' + esc(/^[a-z]+:/i.test(url) ? url : "https://" + url) + '" target="_blank" rel="noopener noreferrer"><div class="cell-label">Website</div><div class="cell-value accent-text">' + esc(url) + "</div></a>" : "") +
+      (notes ? '<div class="cell stack pw-field"><div class="cell-label">Notes</div><div class="cell-value pre">' + esc(notes) + "</div></div>" : "") + "</div>" +
+      '<p class="footnote">Tap the username or password to copy it. ' + (e.times.lastModTime ? "Changed " + esc(e.times.lastModTime.toISOString().slice(0, 10)) + ". " : "") + (e.history && e.history.length ? e.history.length + (e.history.length === 1 ? " earlier version is" : " earlier versions are") + " kept in the file." : "") + "</p>" +
+      (bin ? '<button class="btn" type="button" data-act="restore">Restore</button>' : "");
+    var cp = app.querySelectorAll("[data-copy]");
+    for (var i = 0; i < cp.length; i++) cp[i].onclick = function () { var f = this.getAttribute("data-copy"), v = field(e, f); if (v) copy(v, f === "Password" ? "Password" : "Username"); };
+  }
+  function screenEdit(id) {
+    var e = id ? findEntry(id) : null;
+    app.innerHTML = navbar(textBtn("back", "Cancel"), e ? "Edit" : "New Password", textBtn("save", "Save", true)) +
+      '<div class="group"><label class="field"><span>Title</span><input type="text" id="e-title" maxlength="200" value="' + esc(e ? field(e, "Title") : "") + '" placeholder="Example Bank" autocomplete="off"></label>' +
+      '<label class="field"><span>Username</span><input type="text" id="e-user" maxlength="200" value="' + esc(e ? field(e, "UserName") : "") + '" autocapitalize="none" autocorrect="off" autocomplete="off"></label>' +
+      '<div class="field pw-genrow"><label for="e-pw">Password</label><div class="pw-genline"><input type="text" id="e-pw" class="mono" value="' + esc(e ? field(e, "Password") : generate()) + '" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false"><button class="cell-action" type="button" id="e-gen">Generate</button></div></div>' +
+      '<label class="field"><span>Website</span><input type="url" id="e-url" value="' + esc(e ? field(e, "URL") : "") + '" autocapitalize="none" autocorrect="off" placeholder="https://"></label>' +
+      '<label class="field"><span>Notes</span><textarea id="e-notes">' + esc(e ? field(e, "Notes") : "") + "</textarea></label></div>" +
+      (e ? '<p class="footnote">The earlier version is kept in the file\'s history when you save.</p><button class="btn btn-destructive" type="button" data-act="delete">Move to Recycle Bin</button>' : "");
+    $("e-gen").onclick = function () { $("e-pw").value = generate(); touch(); };
+  }
+  function saveEntry() {
+    var id = arg, e = id ? findEntry(id) : null, title = $("e-title").value.trim();
+    if (!title && !$("e-url").value.trim()) return showError("Give the entry a title or a website.");
+    if (e) e.pushHistory(); else e = db.createEntry(db.getDefaultGroup());
+    e.fields.set("Title", title); e.fields.set("UserName", $("e-user").value); e.fields.set("Password", K.ProtectedValue.fromString($("e-pw").value));
+    e.fields.set("URL", $("e-url").value.trim()); e.fields.set("Notes", $("e-notes").value); e.times.update();
+    persist(id ? "edit" : "add", id ? "an entry, earlier version kept in its history" : "an entry").then(function () { toast("Saved"); if (id) back(); else { screen = "entry"; arg = e.uuid.id; if (history.replaceState) history.replaceState({ s: "entry", a: arg }, "", "#entry"); render(); } });
+  }
+
+  /* ---------- settings, recycle bin, change log, export ---------- */
+  function screenSettings() {
+    var words = { "0": "Never", "1": "After 1 minute", "5": "After 5 minutes", "15": "After 15 minutes" }, binCount = allEntries(true).length;
+    app.innerHTML = navbar(backBtn("Passwords"), "Settings", "") +
+      '<div class="section-label">File</div><div class="group">' + '<div class="cell with-icon"><span class="cell-icon tint-black">' + resoleIcon("lock_fill") + '</span><div class="cell-main">' + esc(meta.name || "Passwords") + '</div><div class="cell-value">KeePass ' + db.header.versionMajor + "</div></div>" +
+      cell("password", "Change Main Password", null, "lock_shield", 6) + cell("autolock", "Lock", words[String(lockAfter)], "clock", 8) + cell("lock", "Lock Now", null, "lock", 7, "accent") + "</div>" +
+      '<div class="section-label">Entries</div><div class="group">' + cell("bin", "Recycle Bin", binCount, "trash", 7) + cell("log", "Change Log", null, "clock", 3) + "</div>" +
+      '<div class="section-label">Backup</div><div class="group">' + cell("export", "Export the KeePass File", null, "tray_arrow_up", 2) + cell("open", "Open Another File", null, "folder", 1) + "</div>" +
+      '<p class="footnote">The file stays encrypted on this device and is kept in two places in the browser. Export it regularly and keep the copy somewhere else: it opens in any KeePass app with your main password.</p>' +
+      '<div class="section-label">About</div><div class="group"><a class="cell with-icon" href="THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener"><span class="cell-icon tint-5">' + resoleIcon("doc_text") + '</span><div class="cell-main">Licences and Credits</div><span class="cell-chev">' + CHEV + "</span></a></div>" +
+      '<p class="footnote">Passwords is part of Resole, free software under the MIT licence. KeePass files are read and written with kdbxweb and argon2-browser, both MIT. It never connects to the internet.</p>';
+  }
+  function screenPassword() {
+    app.innerHTML = navbar(backBtn("Settings"), "Main Password", "") + '<div class="group"><label class="field"><span>New main password</span><input type="password" id="p1" autocomplete="new-password"></label><label class="field"><span>New main password again</span><input type="password" id="p2" autocomplete="new-password"></label></div>' +
+      '<p class="footnote">Copies of the file exported earlier keep the old password.</p><button class="btn" type="button" id="p-go">Change Password</button>';
+    $("p-go").onclick = function () {
+      var a = $("p1").value; if (a.length < 8) return showError("Use a main password of at least 8 characters."); if (a !== $("p2").value) return showError("The two passwords do not match.");
+      db.credentials.setPassword(K.ProtectedValue.fromString(a)).then(function () { return persist("password", "main password changed"); }).then(function () { toast("Main password changed"); back(); });
+    };
+  }
+  function screenBin() {
+    var list = allEntries(true);
+    app.innerHTML = navbar(backBtn("Settings"), "Recycle Bin", "") + (list.length ? '<div class="group">' + list.map(function (e) { return '<button class="pw-row" type="button" data-entry="' + esc(e.uuid.id) + '">' + tile(e) + '<span class="pw-text"><span class="pw-title">' + esc(titleOf(e)) + '</span><span class="pw-sub">' + esc(field(e, "UserName") || "No username") + '</span></span><span class="cell-chev">' + CHEV + "</span></button>"; }).join("") + '</div><p class="footnote">Entries stay here until you restore them, as in KeePass.</p>' : '<div class="empty">' + resoleIcon("trash") + '<div class="empty-title">Nothing here</div>Entries moved to the Recycle Bin wait here, ready to be restored.</div>');
+  }
+  function screenLog() {
+    var words = { create: "Created the file", open: "Opened a KeePass file", add: "Added", edit: "Edited", "delete": "Moved to the Recycle Bin", restore: "Restored", password: "Changed the main password", "export": "Exported the file", "set-aside": "Set aside the earlier file", setting: "Changed a setting" }, rows = "";
+    for (var i = meta.log.length - 1; i >= 0; i--) { var l = meta.log[i]; rows += '<div class="cell"><div class="cell-main"><div class="cell-title">' + esc(words[l.action] || l.action) + (l.detail ? '</div><div class="cell-sub">' + esc(l.detail) + ", " : '</div><div class="cell-sub">') + esc(String(l.at).replace("T", " ").slice(0, 16)) + " UTC</div></div></div>"; }
+    app.innerHTML = navbar(backBtn("Settings"), "Change Log", "") + '<p class="footnote">Every change, newest first. Entry names are not recorded here, only inside the encrypted file. The log cannot be edited.</p>' + (rows ? '<div class="group">' + rows + "</div>" : "");
+  }
+  function screenExport() {
+    var canSave = "download" in document.createElement("a"), text = kvGet(KEY), name = (meta.name || "Passwords").replace(/[^\w .-]/g, "") + " " + today() + ".kdbx";
+    app.innerHTML = navbar(backBtn("Settings"), "Export", "") + '<p class="footnote">The exported file is encrypted with your main password and opens in KeePass, KeePassXC, KeePassDX or Strongbox, or here again with Open Another File.</p>' +
+      (canSave ? '<a class="btn" download="' + esc(name) + '" href="data:application/octet-stream;base64,' + esc(text) + '" id="x-save">Save the KeePass File</a>' : '<div class="msg msg-warn">This browser cannot save files. Use Share, where offered, or copy the encrypted file as text and keep it in a note; Passwords can open that text again.</div>') +
+      (navigator.share && window.File ? '<button class="btn btn-tinted" type="button" id="x-share">Share…</button>' : "") +
+      '<button class="btn btn-tinted" type="button" id="x-copy">Copy as Text</button>';
+    if ($("x-save")) $("x-save").onclick = function () { meta.log.push({ at: now(), action: "export", detail: "saved as a file" }); kvSetQuiet(META, JSON.stringify(meta)); };
+    if ($("x-share")) $("x-share").onclick = function () { try { navigator.share({ files: [new File([unb64(text)], name, { type: "application/octet-stream" })], title: name })["catch"](function () {}); } catch (e) { showError("Sharing is not available here."); } };
+    $("x-copy").onclick = function () { copy("KDBX-BASE64:" + text, "Encrypted file"); };
+    // Files set aside when another file was opened: still here, encrypted with their own main passwords.
+    var olds = earlierFiles();
+    if (olds.length) {
+      var h = '<div class="section-label">Earlier files on this device</div><p class="footnote">Each was set aside when another file was opened, and opens with the main password it had then.</p>';
+      olds.forEach(function (k, i) { var when = new Date(+k.slice(19)).toISOString().slice(0, 10), v = kvGet(k) || kv.mem[k];
+        h += canSave ? '<a class="btn btn-tinted" download="Earlier file ' + when + '.kdbx" href="data:application/octet-stream;base64,' + esc(v) + '">Save File Set Aside ' + when + "</a>" : '<button class="btn btn-tinted" type="button" data-old="' + i + '">Copy File Set Aside ' + when + "</button>"; });
+      app.insertAdjacentHTML("beforeend", h);
+      Array.prototype.forEach.call(app.querySelectorAll("[data-old]"), function (bt) { bt.onclick = function () { var k = olds[+bt.getAttribute("data-old")]; copy("KDBX-BASE64:" + (kvGet(k) || kv.mem[k]), "Earlier file"); }; });
+    }
+  }
+  function earlierFiles() {
+    var out = [], k;
+    try { for (var i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k && k.indexOf("passwords.replaced.") === 0) out.push(k); } } catch (e) {}
+    for (k in kv.mem) if (k.indexOf("passwords.replaced.") === 0 && out.indexOf(k) < 0) out.push(k);
+    return out.sort().reverse();
+  }
+
+  /* ---------- wiring ---------- */
+  function render() { renderScreen(); resoleFit(app); }
+  function renderScreen() {
+    if (!db && ["start", "create", "open", "lock"].indexOf(screen) < 0) screen = hasFile() ? "lock" : "start";
+    switch (screen) {
+      case "start": return screenStart();
+      case "create": return screenCreate();
+      case "open": return screenOpen();
+      case "lock": return screenLock();
+      case "entry": return screenEntry(arg);
+      case "edit": return screenEdit(arg);
+      case "settings": return screenSettings();
+      case "password": return screenPassword();
+      case "bin": return screenBin();
+      case "log": return screenLog();
+      case "export": return screenExport();
+      default: return screenList();
+    }
+  }
+  document.addEventListener("click", function (ev) {
+    var t = ev.target; while (t && t !== document && !(t.getAttribute && (t.getAttribute("data-act") || t.getAttribute("data-entry")))) t = t.parentNode;
+    if (!t || t === document) return; touch();
+    var ent = t.getAttribute("data-entry"); if (ent) { revealed = false; return go("entry", ent); }
+    var act = t.getAttribute("data-act");
+    if (act === "back") return back();
+    if (act === "create" || act === "open" || act === "settings" || act === "password" || act === "bin" || act === "log" || act === "export") return go(act);
+    if (act === "new") return go("edit", null);
+    if (act === "edit") return go("edit", arg);
+    if (act === "save") return saveEntry();
+    if (act === "lock") return lock();
+    if (act === "reveal") { revealed = !revealed; return render(); }
+    if (act === "delete") { var e = findEntry(arg); return sheet("Move this entry to the Recycle Bin? It can be restored from there.", [{ label: "Move to Recycle Bin", destructive: true, run: function () { db.remove(e); persist("delete", "an entry").then(function () { toast("Moved to the Recycle Bin"); screen = "list"; arg = null; if (history.replaceState) history.replaceState({ s: "list" }, "", location.pathname + location.search); render(); }); } }]); }
+    if (act === "restore") { var r = findEntry(arg); db.move(r, db.getDefaultGroup()); return persist("restore", "an entry").then(function () { toast("Restored"); render(); }); }
+    if (act === "autolock") return sheet("Lock Passwords", [[1, "After 1 Minute"], [5, "After 5 Minutes"], [15, "After 15 Minutes"], [0, "Never"]].map(function (o) { return { label: o[1], run: function () { lockAfter = meta.lockAfter = o[0]; meta.log.push({ at: now(), action: "setting", detail: "lock " + (o[0] ? "after " + o[0] + " min" : "never") }); kvSetQuiet(META, JSON.stringify(meta)); touch(); render(); } }; }));
+  });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape" && $("sheet").className.indexOf("hidden") < 0) closeSheet(); });
+  window.addEventListener("storage", function (ev) { if (ev.key === KEY && db) lock("The file was changed in another window, so it was locked. Unlock to see the latest version."); });
+
+  kvOpen(function () {
+    loadMeta();
+    if (!K || !window.argon2) problem = "Part of Passwords did not load. Reload the page.";
+    screen = hasFile() ? "lock" : "start";
+    if (history.replaceState) history.replaceState({ s: screen }, "", location.pathname + location.search);
+    render();
+  });
+  window.ResolePasswords = { generate: generate };
+})();
+</script>
+</body>
+</html>

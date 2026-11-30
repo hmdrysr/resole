@@ -2,7 +2,7 @@
 // Builds the downloadable app bundles, screenshots and offline file list.
 //
 //   node tools/build.mjs                       clone each app at its pinned commit
-//   node tools/build.mjs --src keeweb=../keeweb  use a local checkout (must be at the pinned commit)
+//   node tools/build.mjs --src pdfjs=../pdfjs    use a local checkout (must be at the pinned commit)
 //   node tools/build.mjs --no-shots            skip screenshots (keeps existing ones)
 //
 // Steps, per app in tools/bundles.json:
@@ -219,6 +219,9 @@ if (!noShots) {
     if (b.shotStorage) await page.addInitScript((items) => { for (const k in items) if (localStorage.getItem(k) === null) localStorage.setItem(k, items[k]); }, b.shotStorage);
     await page.goto(`http://localhost:8799/apps/${b.id}/${b.entry}`, { waitUntil: "load" }).catch(() => {});
     await page.waitForTimeout(2500);
+    // Steps such as unlocking a sample file whose password is in bundles.json, so the shot shows the app in use.
+    for (const s of b.shotSteps || []) { if (s.fill) await page.fill(s.fill, s.value); if (s.click) await page.click(s.click); if (s.wait) await page.waitForSelector(s.wait, { timeout: 30000 }); }
+    if (b.shotSteps) await page.waitForTimeout(500);
     await mkdir(path.join(work, "media", b.id), { recursive: true });
     await page.screenshot({ path: path.join(work, "media", b.id, "shot-1.jpg"), type: "jpeg", quality: 70 });
     await page.close();

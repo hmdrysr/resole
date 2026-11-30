@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in Resole or Vault does not work as it should.
+description: Something in Resole or one of its own apps (Passwords, Notes, Vault) does not work as it should.
 labels: ["bug"]
 body:
   - type: markdown

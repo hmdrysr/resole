@@ -2,7 +2,7 @@
 
 Resole works on iPhones and iPads, on Android phones and tablets, and on computers running Linux, Windows, macOS or ChromeOS. On the home screen it is called Store, and its icon is a white hammer and wrench on black. Where the steps differ from one kind of device to another, each is given. On a computer, "tap" means click, and the tabs sit down the left side of the window rather than along the bottom.
 
-The store and Vault are built from the same parts and behave the same way. Each main page has a large title with buttons beside it: the gear opens Settings, and in Vault the pencil edits accounts and the plus sign adds one. When the large title scrolls out of sight, the page name stays in a bar at the top. A page opened from a main page slides in from the right and has a Back button at the top left, and going back returns you to the place you left. Anything that deletes or removes asks first, in a panel that rises from the bottom of the screen, where Cancel is always the last choice.
+The store and Resole's own apps, Passwords, Notes and Vault, are built from the same parts and behave the same way. Each main page has a large title with buttons beside or above it: the gear opens Settings, and the plus sign or pencil adds something new. When the large title scrolls out of sight, the page name stays in a bar at the top. A page opened from a main page slides in from the right and has a Back button at the top left, and going back returns you to the place you left. Anything that deletes or removes asks first, in a panel that rises from the bottom of the screen, where Cancel is always the last choice.
 
 ## 1. Putting the store on your device
 
@@ -22,7 +22,7 @@ The bar at the bottom of the screen has five sections. Today shows a few apps wo
 
 The panel near the top of an app's page answers the first questions. This device says whether the app should run on the device you are holding: the store measures what your browser supports and compares it with what the app needs. Fits means nothing in the app's code is beyond your browser; Likely means it uses a feature your browser lacks, which may or may not matter; No means the app needs a newer browser and will probably not start, and the store warns you before you download it. This is a reading of the code, not a promise. Reports shows how many people have tried the app on a real device and how many said it works. Size shows how much space the download takes, and Offline whether the app runs with no connection once downloaded.
 
-An app whose makers publish no licence or source code, such as Chokka, carries a notice saying that it is not known to be open source and that Resole cannot check it. Below the panel come screenshots, a description and notes on anything you should know, which are worth reading, especially for KeeWeb. Under Information, On this device gives the same rating in a sentence, and Missing here names any feature your browser lacks; the section also gives the app's maker, licence and version, and any changes Resole made to it.
+An app whose makers publish no licence or source code, such as Chokka, carries a notice saying that it is not known to be open source and that Resole cannot check it. Below the panel come screenshots, a description and notes on anything you should know, which are worth reading, especially for Passwords and Vault. Under Information, On this device gives the same rating in a sentence, and Missing here names any feature your browser lacks; the section also gives the app's maker, licence and version, and any changes Resole made to it.
 
 ## 4. Downloading and opening an app
 
@@ -59,7 +59,7 @@ When a newer version of a downloaded app is available, a red number appears on U
 
 ## 8. Deleting a download
 
-Tap the round button with a cross beside OPEN, on the app's page or in Settings under Downloaded Apps, then confirm. The app's own saved data, such as Vault accounts, KeeWeb settings or game scores, is kept, and comes back if you download the app again. An app that is no longer offered by any list stays in Downloaded Apps, where it can still be opened or deleted; GAuth, withdrawn in favour of Vault, is one such app.
+Tap the round button with a cross beside OPEN, on the app's page or in Settings under Downloaded Apps, then confirm. The app's own saved data, such as Vault accounts, a Passwords file, notes or game scores, is kept, and comes back if you download the app again. An app that is no longer offered by any list stays in Downloaded Apps, where it can still be opened or deleted; GAuth, withdrawn in favour of Vault, and KeeWeb, withdrawn in favour of Passwords, are two such apps. To move a KeePass file from KeeWeb, open it in KeeWeb, save or export it, and open that file in Passwords as described in section 13.
 
 ## 9. Sending files to nearby devices
 
@@ -82,7 +82,19 @@ Go to Search, then Add an App That Is Not Listed, or open Settings, then Add an 
 
 Download Notes like any other app and open it. Tap the pencil at the top to write a new note; the first line becomes its title, and everything is saved as you type, so there is no Save button. Tap the back arrow to return to the list, where the newest note is first. To pin a note to the top, or to copy or delete it, open it and tap the round button with three dots. Deleted notes go to Recently Deleted, under Settings, where they can be restored. The search field finds notes by any word in them. To keep a copy elsewhere, open Settings, then Export Backup; to bring notes back or add text from elsewhere, use Import, which only adds.
 
-## 13. Vault, the authenticator
+## 13. Passwords
+
+Passwords keeps your passwords in a KeePass file, the open format used by KeePass, KeePassXC, KeePassDX and Strongbox, so the same file opens in any of them. Download it like any other app and open it. It needs the store's secure (https) address, which GitHub Pages provides.
+
+To start afresh, tap New File, give the file a name and choose a main password of at least eight characters. A long phrase of several unrelated words is strong and easy to remember. The main password cannot be recovered or reset: without it, nobody can open the file, you included. To use a file you already have, tap Open File, choose the .kdbx file, add its key file if it has one, and enter its main password. Where a browser cannot choose files, paste a file copied as text from Passwords instead.
+
+Tap the plus sign to add an entry. A strong 20-character password is already filled in; type your own instead if the service requires it. Tap Save. In the list, tap an entry to see it, then tap the username or password to copy it, and the eye to show the password. Edit changes an entry, and the earlier version is kept in the file's history. Move to Recycle Bin, under Edit, takes an entry out of the list; it waits in Settings, under Recycle Bin, until you restore it.
+
+Passwords locks itself after five minutes without use, and the lock at the top left locks it at once. Settings changes the time, or turns the lock off, and changes the main password; copies exported earlier keep the old one. Change Log lists every change, without naming entries, whose names stay inside the encrypted file.
+
+Keep a copy of the file somewhere else. In Settings, tap Export the KeePass File, then Save the KeePass File, Share or Copy as Text, and keep the copy in a safe place; it opens with your main password. If you open another file, the one already on the device is not deleted: it is set aside, and the Export page offers it under Earlier files on this device, where it can be saved or copied and opened again with the main password it had.
+
+## 14. Vault, the authenticator
 
 Vault makes the six-digit codes that many services ask for after your password, a step often called two-factor or two-step sign-in. Download it like any other app (Apps, then Vault, then GET) and open it.
 
@@ -102,21 +114,21 @@ To rename or delete an account, tap the pencil, then the account. Before deletin
 
 Vault keeps your accounts in two places in the browser. If the browser clears one of them, Vault restores the accounts from the other and says so. If the browser refuses to let Vault save anything at all, Vault says so on its first screen and names the setting to change; until it is changed, accounts added are lost when Vault closes.
 
-## 14. Other people's lists
+## 15. Other people's lists
 
 Anyone can publish a list of apps. To add one, open Settings, then Lists, enter the list's address and tap Check and Add List. Its apps appear beside the store's own, and the list can be turned off at any time. Apps from other lists open from their own websites and cannot be downloaded through Resole.
 
-## 15. Backing up
+## 16. Backing up
 
 Browsers can clear stored data, for example when a device runs short of space, so keep a backup. Open Settings, then Backup and Restore. Tap Save as File where your browser offers it, or tap Copy Backup and paste the text into a note or an email to yourself. The backup holds the apps you added, your lists, reports, website shortcuts, icon choices, the change log and the list of apps you downloaded.
 
 To restore, paste the text under Paste a backup here and tap Preview, which shows what will be added, then Merge Backup. Restoring only adds what is missing; it never overwrites or deletes anything. After restoring, tap GET again for the apps you want, because downloads are not part of the backup. Nor is each app's own data: keep two-factor keys and passwords backed up inside those apps, or written down somewhere safe.
 
-## 16. The change log
+## 17. The change log
 
 Open Settings, then Change Log, to see every change made on this device: apps added, edited, removed or restored, downloads, updates and deletions, icon choices, website shortcuts, reports and lists, each with its date and any reason given. The log cannot be edited.
 
-## 17. Troubleshooting
+## 18. Troubleshooting
 
 | What you see | What to do |
 |---|---|
@@ -124,20 +136,22 @@ Open Settings, then Change Log, to see every change made on this device: apps ad
 | "Changed in another window or tab" | Resole is open twice. Close one, then reload the other. |
 | "Storage may be full" | Free some space on the device (on an iPhone: Settings, General, iPhone Storage; on Android: Settings, Storage) and try again. |
 | "Your saved data was damaged" | Resole restored the last good copy and kept the damaged one. Check your apps, then make a fresh backup. |
-| The store or Vault says the browser is not letting it save anything | The browser is blocking site data. On an iPhone or iPad, open Settings, then Safari, turn off Block All Cookies, and do not use Private Browsing; elsewhere, allow the site to save data in the browser's settings. |
+| The store or one of its own apps says the browser is not letting it save anything | The browser is blocking site data. On an iPhone or iPad, open Settings, then Safari, turn off Block All Cookies, and do not use Private Browsing; elsewhere, allow the site to save data in the browser's settings. |
 | Vault says it restored your accounts from its second copy | The browser had cleared Vault's main copy. Nothing was lost, but make a fresh backup. |
 | A downloaded app shows "not downloaded" | The browser cleared it. Open the store and tap GET or REPAIR while connected. |
 | An app is marked "Not for this device" | Your browser is too old for that app. A newer browser, such as Firefox on Android, may help; otherwise choose another app. |
 | Vault codes are not accepted | The device's clock may be wrong. Set the date and time to update automatically, then try a fresh code. |
+| Passwords says the main password is not right | Check the keyboard's language and Caps Lock, and whether the file needs a key file. The main password cannot be reset; if it is lost, open a copy exported with a password you remember. |
+| Passwords says it restored the file from its second copy | The browser had cleared the main copy. Nothing was lost, but export a fresh copy. |
 | Vault says the passcode was wrong too many times | Wait the time shown; the wait grows with each wrong try. A forgotten passcode cannot be reset, so restore from a backup if you have one. |
 | An app opens but does not respond | It may not support your device after all. Please write a report saying so. |
 
-## 18. Running the store on a computer with no internet
+## 19. Running the store on a computer with no internet
 
 The store needs a web address the first time. To run it entirely from your own computer, download the project, open a terminal in its folder and run `python3 -m http.server 8000` (Python is built into Linux and macOS, and free for Windows), then open `http://localhost:8000/`. The store and its downloads then work with the network switched off.
 
-## 19. Staying safe on an old device
+## 20. Staying safe on an old device
 
-Old versions of iOS and Android receive few or no security updates, and Android 5 to 9 no longer receive updates to Chrome. Avoid using such a device for banking or other sensitive accounts if a newer one is at hand. Keep the device locked with a passcode, and never keep your only copy of two-factor keys or passwords on it. Downloaded apps share Resole's web address, so turn on Vault's passcode, which encrypts your accounts so that no other app can read them. Add lists only from people you trust, because a list can include any web address.
+Old versions of iOS and Android receive few or no security updates, and Android 5 to 9 no longer receive updates to Chrome. Avoid using such a device for banking or other sensitive accounts if a newer one is at hand. Keep the device locked with a passcode, and never keep your only copy of two-factor keys or passwords on it. Downloaded apps share Resole's web address, so turn on Vault's passcode, which encrypts your accounts so that no other app can read them; a Passwords file is always encrypted with its main password. Add lists only from people you trust, because a list can include any web address.
 
 [SECURITY.md](SECURITY.md) has more on these limits, and [PRIVACY.md](PRIVACY.md) sets out what Resole does and does not collect.

@@ -8,7 +8,7 @@ body:
       value: A report from a real device is the most useful thing you can give. The store's Write a Report button fills most of this in for you.
   - type: input
     id: app
-    attributes: { label: App, placeholder: Vault }
+    attributes: { label: App, placeholder: Passwords }
     validations: { required: true }
   - type: input
     id: device

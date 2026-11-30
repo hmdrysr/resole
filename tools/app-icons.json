@@ -1,7 +1,7 @@
 {
-  "keeweb": "lock_fill",
   "pdfjs": "doc_text_fill",
   "localsend": "paperplane_fill",
   "chokka": "person_2_fill",
-  "notes": "square_pencil_fill"
+  "notes": "square_pencil_fill",
+  "passwords": "lock_fill"
 }

@@ -1,0 +1,83 @@
+{
+ "id": "passwords",
+ "version": "1.0-3c48e4e",
+ "entry": "index.html",
+ "size": 419495,
+ "files": [
+  {
+   "path": "LICENCES/Framework7-Icons-MIT.txt",
+   "size": 1087,
+   "sha256": "61afeee2f1d59f21412901a0015ccbec0315ae4806e3f4fbd167201ebb17b2f8"
+  },
+  {
+   "path": "LICENCES/argon2-browser-MIT.txt",
+   "size": 1058,
+   "sha256": "524a1d77701975a063a590424637abbd7fa519042a113f2bbe2eaf4cde76296d"
+  },
+  {
+   "path": "LICENCES/kdbxweb-MIT.txt",
+   "size": 1050,
+   "sha256": "5328cd70623b0154a3d13ce41d57d6d4e9fda5b6db2e8ed994d29c3598c374a8"
+  },
+  {
+   "path": "RESOLE-NOTICE.txt",
+   "size": 618,
+   "sha256": "27dd0fc0e4106b9189b37753e2bc255855aa8abae45d69201d07155e53185b57"
+  },
+  {
+   "path": "THIRD-PARTY-NOTICES.txt",
+   "size": 7208,
+   "sha256": "a5fe46f452d52acc3613ae51782b112b1af5a22341dda9b789180976c7007a83"
+  },
+  {
+   "path": "argon2.js",
+   "size": 45921,
+   "sha256": "77c64b946baf1a5116dc591f4b9965d636b1b455f75edd2d4a587cb75e01687b"
+  },
+  {
+   "path": "icons.js",
+   "size": 115985,
+   "sha256": "6036e032ed3670bf214e06c79301fb69ad143449df05fa830aeb5607953be6c3"
+  },
+  {
+   "path": "icons/icon-180.png",
+   "size": 3062,
+   "sha256": "e6baedc36932b8660fe544554e391ccccee10b0f6256b275189d76c74e03623c"
+  },
+  {
+   "path": "icons/icon-192.png",
+   "size": 3182,
+   "sha256": "afd133e58201e1d898ba3938994e54728d78f4129374d76bc2941ccd4640af67"
+  },
+  {
+   "path": "icons/icon-512.png",
+   "size": 11757,
+   "sha256": "42e9bcba5b7ad6ac95ba915b9ffefe96d6a52b2a5082d64728d485f8e61d8671"
+  },
+  {
+   "path": "index.html",
+   "size": 44122,
+   "sha256": "0b5449df00e6282da35700700fb4561236f28b5e58b4511c733f6d3f90153d74"
+  },
+  {
+   "path": "kdbxweb.js",
+   "size": 134767,
+   "sha256": "d11e4d4f5316adcaadb349dad6df568e7a861faf0582bcc948a40efb21a41f98"
+  },
+  {
+   "path": "manifest.webmanifest",
+   "size": 458,
+   "sha256": "fd83bee81444cb998af94413f37e0950f417bbd3af5c95b51a9629841d7d3df3"
+  },
+  {
+   "path": "resole.css",
+   "size": 41982,
+   "sha256": "bbc621bebeeda4f2cbdd2fc1eda8d5ea8951d59670127a1d421560a55672c2f5"
+  },
+  {
+   "path": "resole.js",
+   "size": 7238,
+   "sha256": "cf32c3e2690a3c0395de12e813747314200023b901fc03dbffc80508e3316d04"
+  }
+ ]
+}

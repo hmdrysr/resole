@@ -22,12 +22,16 @@ Vault keeps its accounts in the browser's storage on the device, in two places, 
 
 Notes keeps its notes in the browser's storage on the device, in two places, and never connects to the internet. Backups are made only on request and go only where the reader puts them. Notes are stored as plain text, so anyone with access to the browser could in principle read them.
 
+## Passwords
+
+Passwords keeps its KeePass file in the browser's storage on the device, in two places, and never connects to the internet. The file is always encrypted with the reader's main password, which is never stored; it is decrypted only in memory while Passwords is unlocked. Its change log records the kind of each change and its time, never the names of entries. Exported copies go only where the reader puts them.
+
 ## The apps
 
-Downloaded apps run from the device, and the tests check that none of them contacts another site when it opens. Some can connect elsewhere when particular features are used. By Resole's reading of its code, KeeWeb may check `app.keeweb.info` for updates, and contacts Dropbox, Google, Microsoft or the Have I Been Pwned service only if the reader turns those features on. Hextris's buttons for sharing on Facebook and Twitter are hidden by the Resole skin, and before it was bundled Resole removed its Google advertising, two copies of Google Analytics, a line that sent every final score to a remote server, and a script and a font loaded from other sites. Online-only entries, apps from other lists and apps the reader adds are ordinary websites with their own privacy rules. LocalSend's web version connects through the internet to reach nearby devices. Chokka publishes no source code, so what it does with the data it receives cannot be checked; it requires no account.
+Downloaded apps run from the device, and the tests check that none of them contacts another site when it opens. Some can connect elsewhere when particular features are used. Passwords, Notes, Vault, PDF.js and 2048 make no network requests at all by Resole's reading of their code. Hextris's buttons for sharing on Facebook and Twitter are hidden by the Resole skin, and before it was bundled Resole removed its Google advertising, two copies of Google Analytics, a line that sent every final score to a remote server, and a script and a font loaded from other sites. Online-only entries, apps from other lists and apps the reader adds are ordinary websites with their own privacy rules. LocalSend's web version connects through the internet to reach nearby devices. Chokka publishes no source code, so what it does with the data it receives cannot be checked; it requires no account.
 
 ## Deleting stored data
 
-To delete a downloaded app's files, tap the cross beside its OPEN button. To delete everything Resole has stored, clear the site's data in the browser's or device's settings (on an iPhone or iPad: Settings, then Safari, then Advanced, then Website Data) and remove Resole's icon. Clearing website data also deletes the downloaded apps' own data, such as Vault accounts, so those should be backed up first.
+To delete a downloaded app's files, tap the cross beside its OPEN button. To delete everything Resole has stored, clear the site's data in the browser's or device's settings (on an iPhone or iPad: Settings, then Safari, then Advanced, then Website Data) and remove Resole's icon. Clearing website data also deletes the downloaded apps' own data, such as Vault accounts, a Passwords file and notes, so those should be backed up or exported first.
 
 Changes to this statement are listed in [CHANGELOG.md](CHANGELOG.md).

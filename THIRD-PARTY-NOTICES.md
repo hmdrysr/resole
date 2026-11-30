@@ -31,15 +31,19 @@ Screenshots in `media/` were taken by Resole's build script from these apps and 
 | Notes | MIT | Copyright (c) 2026 Hamid Yasir & Co. |
 | Framework7 Icons 5.0.5 (icon shapes) | MIT | Copyright (c) 2016 Vladimir Kharlampidi (https://github.com/framework7io/framework7-icons) |
 
-## KeeWeb
+## Passwords
 
-- Source: https://github.com/keeweb/keeweb (commit `ddd73ad740ee2a51c8c4bfb7b4617db5e076f3f3`)
+- Source: this repository (`apps-src/passwords`)
 - Modified by Resole: no
 
 | Component | Licence | Copyright |
 |---|---|---|
-| KeeWeb 1.18 (web build of July 2021) | MIT | Copyright (c) 2021 Antelle https://antelle.net |
-| Resole skin and icon | MIT | Copyright (c) 2026 Hamid Yasir & Co. |
+| Passwords | MIT | Copyright (c) 2026 Hamid Yasir & Co. |
+| kdbxweb 2.1.1 (reads and writes KeePass files) | MIT | Copyright (C) 2021 Antelle (https://github.com/keeweb/kdbxweb) |
+| fflate (compression, inside kdbxweb.js) | MIT | Copyright (c) 2020 Arjun Barrett (https://github.com/101arrowz/fflate) |
+| argon2-browser 1.18.0 (Argon2 key derivation) | MIT | Copyright (c) 2021 Antelle (https://github.com/antelle/argon2-browser) |
+| Argon2 reference implementation (compiled into argon2.js) | CC0-1.0 | Daniel Dinu, Dmitry Khovratovich, Jean-Philippe Aumasson and Samuel Neves (https://github.com/P-H-C/phc-winner-argon2); dedicated to the public domain under CC0 1.0, or available under Apache-2.0, at the user's choice; used here under CC0 1.0 |
+| Framework7 Icons 5.0.5 (icon shapes) | MIT | Copyright (c) 2016 Vladimir Kharlampidi (https://github.com/framework7io/framework7-icons) |
 
 ## PDF.js
 

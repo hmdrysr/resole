@@ -2,55 +2,65 @@
 
 <img src="icons/icon-192.png" width="72" alt="Store icon: a white hammer and wrench on black">
 
-Resole is an offline store of free and open-source web apps for phones, tablets and computers, old and new, from a password manager and a PDF reader to a notes app and an authenticator of its own. It downloads each app onto the device, checks every file against a recorded checksum, and runs the app with no connection, either inside the store or from the app's own icon on the home screen, where the store itself appears as Store. It has no server of its own, no accounts and no tracking, and it is published as plain files that any web host, GitHub Pages included, can serve. The name comes from the cobbler's trade: a good pair of shoes is resoled rather than thrown away, and older devices can likewise be put back to use.
+Resole is a store of free and open-source web apps that works offline on phones, tablets and computers, old and new. It downloads an app onto the device, checks every file against a recorded checksum, and runs it with no connection, either inside the store or from the app's own icon on the home screen, where Resole itself appears as Store. It has no server of its own, no accounts and no tracking, and it is published as plain files that any web host, GitHub Pages included, can serve. The name comes from the cobbler's trade: a good pair of shoes is resoled rather than thrown away, and an older device can likewise be put back to use.
 
 <p>
-<img src="docs/images/today.png" width="200" alt="Today page">
-<img src="docs/images/vault.png" width="200" alt="Vault, the authenticator">
-<img src="docs/images/app.png" width="200" alt="An app's page">
-<img src="docs/images/settings.png" width="200" alt="Settings, with downloaded apps and website shortcuts">
-<img src="docs/images/shortcut.png" width="200" alt="Making a website shortcut with its own name and icon">
+<img src="docs/images/today.png" width="190" alt="The Today page">
+<img src="docs/images/apps.png" width="190" alt="The Apps tab, with apps that work offline listed first">
+<img src="docs/images/app.png" width="190" alt="An app's page, with its rating for this device, size and licence">
+<img src="docs/images/downloads.png" width="190" alt="Downloaded Apps, with Open and Delete beside each app">
 </p>
-<p><img src="docs/images/desktop.png" width="820" alt="The store on a computer, with the tabs down the side"></p>
 
-The store runs on iPhone and iPad, on Android phones and tablets, and on computers running Linux, Windows, macOS or ChromeOS, in Safari, Chrome, Firefox, Edge, Samsung Internet or any other browser of the last several years. It does not guess from the name of a device what that device can do. It measures which features the browser in hand supports, compares them with what each app needs, and warns before a download that would not start.
+It is laid out like a phone's app store, with a Today page, Games and Apps tabs, Updates and Search. Each app has a page with its icon, screenshots, size, licence, a rating for the device in hand, reports from real devices and a section of information. Get downloads an app; Open runs it; the round button with a cross beside Open deletes it, while keeping the app's own saved data. On a computer the tabs move to a sidebar.
 
-It is laid out like a phone's app store, with a Today page, Games and Apps tabs, Updates and Search, and for each app an icon, screenshots, a size, a rating for the device in use, reports from real devices and a section of information. On a computer the tabs move to a sidebar. Get downloads an app; Open runs it; the round button with a cross beside Open deletes it. Settings lists every downloaded app with the same two buttons, and lets the reader choose the name and icon each app shows on the home screen, either its own icon or a symbol on a colour.
+<p><img src="docs/images/desktop.png" width="780" alt="The store on a computer, with the tabs down the side"></p>
 
-Settings also makes website shortcuts. Any website can be given a name, a colour and a symbol, and added to the home screen, from where it opens directly. A web page cannot block advertising or trackers on someone else's website, because only a browser can do that; the store says so plainly and names, for each kind of device, a browser or content blocker that does. The [user manual](USER-MANUAL.md) gives the steps for iPhone, Android and computers.
+The store runs on iPhone and iPad, on Android phones and tablets, and on computers running Linux, Windows, macOS or ChromeOS, in Safari, Chrome, Firefox, Edge, Samsung Internet or any other browser of the last several years, back to Safari 12 on iOS 12. It does not guess from a device's name what the device can do. It measures which features the browser in hand supports, compares them with what each app needs, lists first the apps that will run, and warns before a download that would not start.
 
-## Notes
+<p>
+<img src="docs/images/customize.png" width="190" alt="Choosing the name and icon an app shows on the home screen">
+<img src="docs/images/shortcut.png" width="190" alt="Making a website shortcut with its own name, colour and symbol">
+<img src="docs/images/updates.png" width="190" alt="Updates, with downloaded apps and their sizes">
+<img src="docs/images/settings.png" width="190" alt="Settings">
+</p>
 
-Notes is Resole's own notes app, written in the manner of a phone's notes app rather than adapted from a program with other habits. The list shows the newest note first, with its first line as the title and the next as a preview, pinned notes above the rest, and a search field. The editor saves as you type, and a new note is kept only once it has text. Deleted notes wait in Recently Deleted until restored, every change is recorded, and the notes are kept in two places in the browser, like Vault's accounts. Backups can be copied, saved as a file where the browser allows, or copied as plain text, and pasting a backup or any text into Import adds without overwriting. Its source is in `apps-src/notes/`.
+Every downloaded app can be given its own icon on the home screen, with a name of the reader's choosing and either the app's own icon or a symbol on a colour. Settings also makes website shortcuts: any website can be given a name, a colour and a symbol and put on the home screen, from where it opens directly. A web page cannot block advertising or trackers on someone else's website, because only a browser can do that; the store says so and names, for each kind of device, a browser or content blocker that does. Updates downloads a new version beside the old one and switches over only when it is complete, and Repair restores files a browser has cleared to save space. Anyone can publish a list of apps, which the store adds beside its own, and anyone can add an app that is not listed. The [user manual](USER-MANUAL.md) gives the steps for iPhone, Android and computers.
 
-## Vault
+## Resole's own apps
 
-<img src="apps-src/vault/icons/icon-192.png" width="64" alt="Vault icon: a white key on black">
+<p>
+<img src="docs/images/passwords.png" width="190" alt="Passwords, with a list of sample entries">
+<img src="docs/images/passwords-entry.png" width="190" alt="An entry in Passwords">
+<img src="docs/images/notes.png" width="190" alt="Notes, with pinned notes above the rest">
+<img src="docs/images/vault.png" width="190" alt="Vault, with sample accounts and their codes">
+</p>
 
-Vault is Resole's own authenticator. It makes the six-digit sign-in codes that banks, email providers and other services ask for, and it was written to be as simple as Google Authenticator: one tap on an account copies its code. Accounts are added by scanning a QR code, by choosing a photo or screenshot of one, or by typing the setup key. Vault reads Google Authenticator's transfer codes, Aegis and 2FAS exports and its own backups, and writes backups in its own format (encrypted with a password if wished), in the Aegis format and as plain setup links, so that nobody is locked in.
+Three apps in the store are Resole's own, written in its design and with its rules for keeping data safe. Each keeps its data in two places in the browser, so that it survives if the browser clears one; records every change in a log that cannot be edited; keeps deleted items until they are restored; and never connects to the internet.
 
-An optional passcode encrypts the accounts on the device with AES-256, behind PBKDF2 with 200,000 rounds. Deleted accounts can be restored, every change is recorded, and nothing leaves the device. Vault keeps every account in two places in the browser, localStorage and IndexedDB, so that the accounts survive if the browser refuses or clears one of them; if the browser refuses both, Vault says so on its first screen and names the setting to change.
+Passwords is a password manager for KeePass files. It creates new files and opens existing ones (KDBX versions 3 and 4), so the same file also works in KeePass, KeePassXC, KeePassDX and Strongbox. The file stays encrypted on the device and is decrypted only in memory while unlocked, and Passwords locks itself after a few minutes without use. New files use KDBX 4 with Argon2id, set to open in a few seconds on an older phone. A new entry starts with a strong generated password, one tap copies a username or password, each edit keeps the earlier version in the file's history, and deleted entries go to the Recycle Bin. Opening another file never discards the one already there. The file is read and written with kdbxweb and argon2-browser (both MIT), and the tests check that a file saved by Passwords opens in another KeePass program with every entry intact. Its source is in `apps-src/passwords/`.
 
-Vault follows the design of Aegis, the open-source authenticator for Android, and reads and writes its file format, but shares no code with it. Its code generator is checked against the official test values in RFC 4226 and RFC 6238 for SHA-1, SHA-256 and SHA-512, and against an independent calculation. QR codes are read with jsQR (Apache-2.0). Vault's source is in `apps-src/vault/`.
+Notes keeps notes on the device, newest first, with pinned notes above the rest and a search field. The editor saves as one types, deleted notes wait in Recently Deleted, and backups can be saved as a file, shared or copied as text; importing only adds. Its source is in `apps-src/notes/`.
+
+Vault makes the six-digit sign-in codes that banks, email providers and other services ask for, and one tap copies a code. Accounts are added by scanning a QR code, by choosing a photo of one or by typing the setup key. Vault reads Google Authenticator's transfer codes and Aegis and 2FAS exports, and writes its own backups (encrypted if wished), Aegis files and plain setup links, so that nobody is locked in. An optional passcode encrypts the accounts with AES-256 behind PBKDF2 with 200,000 rounds. Its code generator is checked against the official test values in RFC 4226 and RFC 6238. QR codes are read with jsQR (Apache-2.0). Its source is in `apps-src/vault/`.
 
 ## What is in the store
 
 | App | What it does | Download | Licence | Author |
 |---|---|---|---|---|
-| Notes | notes kept on the device | 212 KB | MIT | Resole (Hamid Yasir & Co.) |
-| Vault | two-factor sign-in codes | 530 KB | MIT | Resole (Hamid Yasir & Co.) |
-| KeeWeb | password manager for KeePass files | 1.8 MB | MIT | Antelle |
+| Passwords | password manager for KeePass files | 408 KB | MIT | Resole (Hamid Yasir & Co.) |
+| Notes | notes kept on the device | 215 KB | MIT | Resole (Hamid Yasir & Co.) |
+| Vault | two-factor sign-in codes | 534 KB | MIT | Resole (Hamid Yasir & Co.) |
 | PDF.js | PDF reader | 6.3 MB | Apache-2.0 | Mozilla |
 | LocalSend | sending files to nearby devices | online only | Apache-2.0 | Tien Do Nam and the LocalSend contributors |
 | 2048 | number puzzle | 597 KB | MIT | Gabriele Cirulli |
 | Hextris | puzzle game | 1.3 MB | GPL-3.0 | Logan Engstrom, Garrett Finucane, Noah Moroze, Michael Yang |
 | Chokka | board, card and party games | online only | not published | not stated |
 
-Each outside app was copied from its own source, pinned to a fixed commit or, for PDF.js, to a release archive identified by its checksum, and keeps its licence, its credits and a notice listing every change Resole made ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)). The apps for work, KeeWeb and PDF.js, were redesigned in Resole's manner: KeeWeb as a clean, quiet password manager with large touch targets, rounded icon tiles and grouped detail cards, and PDF.js with Resole's colours, type and rounded controls. Each follows the device's light or dark setting where the app allows, and each has a white symbol on black for its home-screen icon, drawn from the Framework7 Icons set. The redesign is done with a style sheet and icons added beside each app's own files, and an edit to the head of its start page; it removes no feature, and the apps keep their own code. The designs are Resole's own and borrow no other product's branding.
+Each outside app was copied from its own source, pinned to a fixed commit or, for PDF.js, to a release archive identified by its checksum, and keeps its licence, its credits and a notice listing every change Resole made ([THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)). PDF.js was given Resole's colours, type and rounded controls with a style sheet added beside its own files; it removes no feature, and the app keeps its own code. Games, and anything whose look is part of its authors' work, keep their original design and icons. 2048 is unchanged; Hextris had its advertising, analytics, a score beacon, code and a font loaded from other sites, and its sharing buttons removed, and is otherwise as its authors made it. The home-screen icons drawn for the outside apps use symbols from the Framework7 Icons set (MIT).
 
-Games, and anything whose look is part of its authors' work, keep their original design and icons. 2048 is unchanged; Hextris had its advertising, analytics, a score beacon, code and a font loaded from other sites, and its sharing buttons removed, and is otherwise as its authors made it.
+Two entries run only online. LocalSend's web version sends files between the browser and nearby devices running LocalSend; the LocalSend app itself, which works on a local network with no internet, is free for every major system and is named on the entry. Chokka, a site of board, card and party games, is listed at the request of this store's publisher; it publishes no licence or source code, so the store marks it as not known to be open source, and Resole cannot check what it does.
 
-Two entries run only online. LocalSend's web version sends files between the browser and nearby devices running LocalSend; the LocalSend app itself, which works on a local network with no internet, is free for every major system and is named on the entry. Chokka, a site of board, card and party games, is listed at the request of this store's publisher; it publishes no licence or source code, so it is marked in the store as not known to be open source, and Resole cannot check what it does. Some apps have been withdrawn as better ones arrived: GAuth in version 1.7, in favour of Vault; PairDrop in 1.9, in favour of LocalSend; and in 1.10 TiddlyWiki, in favour of Notes, and miniPaint. Anyone who downloaded one keeps it under Downloaded Apps, where it can still be opened or deleted.
+Some apps have been withdrawn as better ones arrived: GAuth in version 1.7, in favour of Vault; PairDrop in 1.9, in favour of LocalSend; TiddlyWiki and miniPaint in 1.10, the first in favour of Notes; and KeeWeb in 1.11, in favour of Passwords. Anyone who downloaded one keeps it under Downloaded Apps, where it can still be opened or deleted. A KeePass file kept in KeeWeb opens in Passwords once exported from KeeWeb.
 
 ## How the store protects its users
 
@@ -79,7 +89,8 @@ Service workers need a web address, not a file opened from disk. With Python ins
 ```
 npm install                  # acorn and Playwright, for building and testing only
 npx playwright install chromium
-npm test                     # syntax, design system, bundles, layout on every screen, downloads, icons, shortcuts, offline use, privacy, Vault, zip unpacking
+pip install pykeepass        # optional: lets the tests open Passwords' files in another KeePass program
+npm test                     # syntax, design system, bundles, layout on every screen, downloads, icons, shortcuts, offline use, privacy, Passwords, Notes, Vault, zip unpacking
 BROWSER=webkit npm test      # the same in WebKit (Safari's engine), or BROWSER=firefox
 npm run build                # rebuild bundles, screenshots and the offline file list
 node tools/check.mjs https://app.example/   # read an app's scripts and record what they need
@@ -87,12 +98,12 @@ node tools/app-icons.mjs     # redraw the outside apps' icons after changing too
 node tools/readme-images.mjs # retake the pictures in docs/images
 ```
 
-The store is `index.html` and Vault is `apps-src/vault/index.html`. Both are styled only by `ui/resole.css`, Resole's one design system, which follows iOS measurements, keeps every colour, size and component in one place, and sets type in fluid sizes that follow the reader's own text-size setting. Both share the behaviour in `ui/resole.js` and the icons in `ui/icons.js`, drawn from the MIT-licensed Framework7 Icons set, and both are written in plain ES5 JavaScript with no framework or build step, so that the oldest browsers still in use, such as Safari 12, can run every line. The tests compare the two apps so that they cannot drift apart, and check every screen at five widths, and again with enlarged text, for anything that scrolls sideways, overlaps or is cut off.
+The store is `index.html`; Resole's own apps are in `apps-src/`. All are styled only by `ui/resole.css`, Resole's one design system, which follows iOS measurements, keeps every colour, size and component in one place, and sets type in fluid sizes that follow the reader's own text-size setting. They share the behaviour in `ui/resole.js` and the icons in `ui/icons.js`, drawn from the MIT-licensed Framework7 Icons set, and are written in plain JavaScript with no framework, so that the oldest browsers still in use, such as Safari 12, can run them; the store, Notes and Vault use ES5 throughout. The tests check every screen at five widths, and again with enlarged text, for anything that scrolls sideways, overlaps or is cut off.
 
-Website shortcuts open through `links/index.html`. The skins for outside apps are in `skins/` and their icons in `icons-src/`. `sw.js` provides offline use, and `tools/bundles.json` pins every outside app to a commit, with its exclusions, patches, makeover and licence components. [docs/MAINTAINING.md](docs/MAINTAINING.md) explains how the parts fit together and how to make a release, and [CONTRIBUTING.md](CONTRIBUTING.md) sets out the rules for apps and code. GitHub runs the tests in Chromium, WebKit and Firefox on every change.
+Website shortcuts open through `links/index.html`. The skins for outside apps are in `skins/` and their icons in `icons-src/`. `sw.js` provides offline use, and `tools/bundles.json` pins every outside app to a commit, with its exclusions, patches, restyling and licence components. [docs/MAINTAINING.md](docs/MAINTAINING.md) explains how the parts fit together and how to make a release, and [CONTRIBUTING.md](CONTRIBUTING.md) sets out the rules for apps and code. GitHub runs the tests in Chromium, WebKit and Firefox on every change.
 
 ## Licence and credits
 
-Resole's own code, Vault, the skins, and the Store and Vault icons (original drawings, not emoji artwork) are released under the [MIT licence](LICENSE), copyright 2026 Hamid Yasir & Co. The outside apps and libraries are not covered by that licence; each keeps its own, as set out in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and in each app's folder. [LEGAL.md](LEGAL.md) explains how the pieces fit together, the position on trademarks, and what a rights holder can do.
+Resole's own code, Passwords, Notes, Vault, the skins, and the icons drawn for Resole (original drawings, not emoji artwork) are released under the [MIT licence](LICENSE), copyright 2026 Hamid Yasir & Co. The outside apps and libraries are not covered by that licence; each keeps its own, as set out in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) and in each app's folder. [LEGAL.md](LEGAL.md) explains how the pieces fit together, the position on trademarks, and what a rights holder can do.
 
-iPhone, iPad, iOS, macOS and Safari are trademarks of Apple Inc.; Android, Chrome, ChromeOS and Google Authenticator of Google LLC; Windows and Edge of Microsoft Corporation; Firefox of the Mozilla Foundation; Brave of Brave Software; Linux of Linus Torvalds. Aegis, 2FAS and uBlock Origin are the names of their respective projects. Resole is not affiliated with or endorsed by any of them, or by the authors of any listed app.
+KeePass is a project of Dominik Reichl; KeePassXC, KeePassDX and Strongbox are the names of their respective projects. iPhone, iPad, iOS, macOS and Safari are trademarks of Apple Inc.; Android, Chrome, ChromeOS and Google Authenticator of Google LLC; Windows and Edge of Microsoft Corporation; Firefox of the Mozilla Foundation; Brave of Brave Software; Linux of Linus Torvalds. Aegis, 2FAS and uBlock Origin are the names of their respective projects. Resole is not affiliated with or endorsed by any of them, or by the authors of any listed app.

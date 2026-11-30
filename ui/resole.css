@@ -336,6 +336,28 @@ button.cell:active, a.cell:active, .acct:active { background: var(--press); }
 .footnote.center { text-align: center; }
 .offscreen { position: fixed; left: -9999px; top: 0; }
 
+/* ---------- 12c. Passwords: entry rows, the entry card and the password field ---------- */
+.pw-row { position: relative; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; width: 100%; min-height: 60px; padding: var(--sp-2) var(--sp-4); border: 0; background: transparent; color: var(--text); text-align: left; cursor: pointer; --sep: 64px; }
+.pw-row:active { background: var(--press); }
+.pw-tile { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; -webkit-justify-content: center; justify-content: center; -webkit-flex: 0 0 auto; flex: 0 0 auto; width: 36px; height: 36px; margin-right: var(--sp-3); border-radius: 9px; color: var(--white); font-size: 17px; font-weight: 700; }
+.pw-tile.lg { width: 72px; height: 72px; margin: 0 auto var(--sp-3); border-radius: 18px; font-size: 32px; }
+.pw-text { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; }
+.pw-title { display: block; font-size: var(--fs-body); font-weight: 600; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pw-sub { display: block; margin-top: 1px; font-size: var(--fs-footnote); color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pw-head { padding: var(--sp-4) 0 var(--sp-4); text-align: center; }
+.pw-name { margin: 0; font-size: var(--fs-title2); font-weight: 700; overflow-wrap: break-word; word-wrap: break-word; }
+.pw-field { width: 100%; border: 0; background: transparent; color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.pw-field .cell-label { font-size: var(--fs-footnote); color: var(--muted); }
+.pw-field .cell-value { color: var(--text); text-align: left; }
+.pw-copy { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; padding: 0; border: 0; background: transparent; color: var(--text); text-align: left; font: inherit; cursor: pointer; }
+.pw-copy .cell-label, .pw-copy .cell-value { display: block; }
+.pw-eye { -webkit-flex: 0 0 auto; flex: 0 0 auto; width: var(--tap); height: var(--tap); margin: -6px -10px -6px var(--sp-2); padding: 0; border: 0; background: transparent; color: var(--accent); font-size: 22px; cursor: pointer; }
+.pw-genline { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+.pw-genline input { -webkit-flex: 1 1 auto; flex: 1 1 auto; min-width: 0; }
+.pw-genrow > label { display: block; font-size: var(--fs-footnote); color: var(--muted); }
+.accent-text { color: var(--accent) !important; }
+.pre { white-space: pre-wrap; }
+
 /* ---------- 13. Screen sizes ---------- */
 @media (max-width: 320px) {
   :root { --fs-caption2: 0.6875rem; --fs-caption: 0.75rem; --fs-footnote: 0.8125rem; --fs-subhead: 0.9375rem; --fs-body: 1.0625rem; --fs-title3: 1.25rem; --fs-title2: 1.375rem; --fs-title1: 1.75rem; --fs-code: 1.875rem; --fs-large: 2rem; }
@@ -369,3 +391,9 @@ button.cell:active, a.cell:active, .acct:active { background: var(--press); }
   .bar-float { left: var(--sidebar); }
   .with-tabbar ~ .toast { left: calc(50% + var(--sidebar) / 2); bottom: var(--sp-6); }
 }
+
+/* A row of icon buttons above a large title, used when the title row has no room for them. */
+.tool-row { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding-top: env(safe-area-inset-top); min-height: var(--tap); }
+.tool-row > .icon-btn:first-child { margin-left: calc(-1 * var(--sp-2)); }
+.tool-gap { -webkit-flex: 1 1 auto; flex: 1 1 auto; }
+.tool-row + .title-row { padding-top: 0; }

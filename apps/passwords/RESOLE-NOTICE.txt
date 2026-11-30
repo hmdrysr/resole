@@ -1,0 +1,12 @@
+Passwords, as packaged by Resole
+
+Source: this repository, folder apps-src/passwords
+Licence: MIT (see the source repository)
+
+Copyright and licence details for every part: THIRD-PARTY-NOTICES.txt and the LICENCES folder.
+
+No changes were made to the original files.
+
+Files left out of this copy: repository housekeeping files (names starting with a dot).
+
+Files added by Resole: THIRD-PARTY-NOTICES.txt, this notice, bundle.json, resole.css, icons.js, resole.js, LICENCES/Framework7-Icons-MIT.txt, LICENCES/kdbxweb-MIT.txt, LICENCES/argon2-browser-MIT.txt, icons/icon-180.png, icons/icon-192.png, icons/icon-512.png.
